@@ -55,7 +55,7 @@ export default async function MenuPage() {
         </form>
       </details>
 
-      {groups.size === 0 && <Empty>{t.none}</Empty>}
+      {groups.size === 0 && <Empty icon="calculator" title={t.emptyMenuTitle}>{t.emptyMenu}</Empty>}
       {[...groups.entries()].map(([cat, rows]) => (
         <section key={cat} className="mb-5">
           {cat && <h2 className="eyebrow mb-2.5 px-1">{cat}</h2>}

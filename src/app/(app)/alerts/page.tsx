@@ -89,7 +89,7 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
           })}
         </ul>
       ) : (
-        <Empty>{t.none}</Empty>
+        <Empty icon="alert" title={t.emptyAlertsTitle}>{t.emptyAlerts}</Empty>
       )}
     </>
   );

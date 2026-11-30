@@ -4,7 +4,7 @@ import { fmtAED, fmtDate, fmtNum } from "@/lib/format";
 import { localName } from "@/lib/i18n";
 import { missingTable } from "@/lib/pos";
 import { DbUpdateNeeded } from "@/components/db-update";
-import { PageHeader, Panel } from "@/components/ui";
+import { Empty, PageHeader, Panel } from "@/components/ui";
 import SubmitButton from "@/components/submit-button";
 import { recordWaste, setMinStock } from "./actions";
 
@@ -83,7 +83,10 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
       <form className="mb-3">
         <input name="q" defaultValue={sp.q} placeholder={t.search} className="input" />
       </form>
-      <ul className="space-y-1.5">
+      {all.length === 0 && !sp.q && (
+        <Empty icon="leaf" title={t.emptyItemsTitle} action={{ href: "/invoices/new", label: t.emptyItemsAdd, icon: "plus" }}>{t.emptyItems}</Empty>
+      )}
+      <ul className="grid gap-1.5 @4xl:grid-cols-2 @7xl:grid-cols-3">
         {all.map((i) => {
           const qty = onHand.get(i.id) ?? 0;
           const isLow = i.track_stock && i.min_stock != null && qty < Number(i.min_stock);
@@ -109,6 +112,9 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
       </ul>
 
       <Panel title={t.stockMoves} className="mt-6">
+        {(moves.data ?? []).length === 0 && (
+          <Empty icon="box" title={t.emptyStockTitle} action={{ href: "/stock/count", label: t.emptyStockCount, icon: "plus" }}>{t.emptyStock}</Empty>
+        )}
         <ul className="divide-y divide-bean-100 text-sm">
           {((moves.data ?? []) as unknown as { id: string; qty: number; kind: string; note: string | null; created_at: string; items: { name: string; name_ar: string | null; base_unit: string } | null }[]).map((m) => (
             <li key={m.id} className="flex justify-between gap-2 py-1.5">

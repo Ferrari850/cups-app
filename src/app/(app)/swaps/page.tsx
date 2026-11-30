@@ -91,7 +91,7 @@ export default async function SwapsPage() {
             ))}
           </ul>
         ) : (
-          <Empty>{t.none}</Empty>
+          <Empty icon="swap" action={{ href: "/schedule", label: t.emptySwapsOpen }}>{t.emptySwapsOut}</Empty>
         )}
       </Section>
 

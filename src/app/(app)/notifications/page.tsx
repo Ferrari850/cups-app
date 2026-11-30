@@ -52,7 +52,7 @@ export default async function NotificationsPage() {
           ))}
         </ul>
       ) : (
-        <Empty>{t.none}</Empty>
+        <Empty icon="bell" title={t.emptyNotificationsTitle}>{t.emptyNotifications}</Empty>
       )}
     </>
   );

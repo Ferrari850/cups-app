@@ -157,7 +157,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
           </ul>
         </section>
       )}
-      {shifts.length === 0 && !isManager && <Empty>{t.noShifts}</Empty>}
+      {shifts.length === 0 && !isManager && <Empty icon="calendar" title={t.emptyShiftsTitle}>{t.emptyShifts}</Empty>}
     </>
   );
 }

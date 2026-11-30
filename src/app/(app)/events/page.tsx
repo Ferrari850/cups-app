@@ -46,7 +46,13 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
             })}
           </ul>
         ) : (
-          <Empty>{t.noEvents}</Empty>
+          past ? (
+            <Empty>{t.emptyPastEvents}</Empty>
+          ) : (
+            <Empty icon="star" title={t.emptyEventsTitle} action={isManager ? { href: "/events/new", label: t.emptyEventsAdd, icon: "plus" } : undefined}>
+              {isManager ? t.emptyEventsMgr : t.emptyEventsStaff}
+            </Empty>
+          )
         )}
       </div>
     </>

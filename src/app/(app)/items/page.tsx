@@ -65,7 +65,7 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
           ))}
         </ul>
       ) : (
-        <Empty>{t.none}</Empty>
+        q ? <Empty>{t.none}</Empty> : <Empty icon="leaf" title={t.emptyItemsTitle} action={{ href: "/invoices/new", label: t.emptyItemsAdd, icon: "plus" }}>{t.emptyItems}</Empty>
       )}
     </>
   );

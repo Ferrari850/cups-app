@@ -38,7 +38,7 @@ export default async function InvoicesPage() {
           ))}
         </ul>
       ) : (
-        <Empty>{t.none}</Empty>
+        <Empty icon="receipt" title={t.emptyInvoicesTitle}>{t.emptyInvoices}</Empty>
       )}
     </>
   );
