@@ -42,6 +42,12 @@ Roles: **owner** (everything, the only one who can make managers), **manager** (
 
 How it fits together: every sale is priced by the database from the menu and channel rule, takes stock out by recipe (and add-ons), and records cash, card or app payment against the open cash drawer. Confirmed invoices put stock in. Weekly counts and waste correct it.
 
+## Database updates, tests and crash alerts
+
+Database changes in `supabase/migrations` are applied automatically when merged into `main`, after the
+tests pass and a backup is taken. Screen crashes alert the owner. Setup and details:
+[docs/database-updates.md](docs/database-updates.md).
+
 ## Development
 
 ```bash

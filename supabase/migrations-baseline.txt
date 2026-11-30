@@ -1,0 +1,14 @@
+# Database updates that were applied to the live database by hand (pasted into the Supabase SQL
+# Editor) before automatic updates existed. The first automatic run records these as done
+# instead of running them again. Never add to this list: from now on, updates only go through
+# the "Database update" GitHub workflow.
+0001
+0002
+0003
+0004
+0005
+0006
+0007
+0008
+0009
+0011
