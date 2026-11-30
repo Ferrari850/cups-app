@@ -1,0 +1,77 @@
+# Database update: when a change reaches main, run the tests, back up the live database, then
+# apply any new files in supabase/migrations. Nobody needs to paste SQL into Supabase any more.
+#
+# Needs one repository secret (Settings > Secrets and variables > Actions):
+#   SUPABASE_DB_URL  the "Session pooler" connection string from Supabase (Connect button),
+#                    with the database password filled in.
+name: Database update
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One update at a time, in order. Never cancel one half way.
+concurrency:
+  group: db-update
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  update:
+    name: Back up and update the live database
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0
+      - name: Check the database secret is set
+        run: |
+          if [ -z "$DB_URL" ]; then
+            echo "::error::Add the SUPABASE_DB_URL secret (GitHub > Settings > Secrets and variables > Actions). See docs/database-updates.md"
+            exit 1
+          fi
+      - name: What needs updating
+        id: plan
+        run: scripts/db-update.sh plan
+      - name: Back up the live database
+        if: steps.plan.outputs.pending == 'true'
+        run: scripts/db-update.sh backup
+      - name: Keep the backup (30 days, in this run's Artifacts)
+        if: steps.plan.outputs.pending == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ github.run_number }}-${{ github.sha }}
+          path: backup/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Apply the updates
+        if: steps.plan.outputs.pending == 'true'
+        run: scripts/db-update.sh apply
+      - name: Summary
+        if: always()
+        env:
+          PENDING: ${{ steps.plan.outputs.pending }}
+          LIST: ${{ steps.plan.outputs.list }}
+        run: |
+          {
+            echo "### Database update"
+            if [ "$PENDING" = "true" ]; then
+              echo "Backed up, then applied:"
+              echo "$LIST" | sed 's/^/- /'
+            elif [ "$PENDING" = "false" ]; then
+              echo "Nothing to apply: the live database was already up to date."
+            else
+              echo "Stopped before changing anything. See the failed step."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

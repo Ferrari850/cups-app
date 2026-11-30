@@ -56,7 +56,8 @@ export function channelPrice(base: number | null | undefined, ch: Pick<Channel, 
   if (base == null) return null;
   const raw = Math.round(Number(base) * Number(ch.price_multiplier) * 10000) / 10000;
   const step = Number(ch.round_to) || 0;
-  if (step > 0) return Math.round(Math.ceil(raw / step - 1e-9) * step * 100) / 100;
+  // "+ 0" turns -0 (from ceil of a tiny negative) into 0, so a free item never shows "-0.00".
+  if (step > 0) return Math.round(Math.ceil(raw / step - 1e-9) * step * 100) / 100 + 0;
   return Math.round(raw * 100) / 100;
 }
 

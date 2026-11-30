@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Dict } from "@/lib/i18n";
 import type { Locale } from "@/lib/format";
 import { fmtAED } from "@/lib/format";
+import { cashChange, parseAmount, splitPayments } from "@/lib/money";
 import { channelPrice, itemPrice, type Channel, type ModGroup, type PosItem, type Settings } from "@/lib/pos";
 import { eposPrint } from "@/lib/epos";
 import { Icon } from "@/components/icons";
@@ -193,18 +194,15 @@ export default function Till({
     if (mode === "app") payments = [{ method: "app", amount: total }];
     if (mode === "card") payments = [{ method: "card", amount: total }];
     if (mode === "cash") {
-      const given = tendered ? Number(tendered.replace(",", ".")) : total;
-      if (!(given >= total)) return setError(t.notEnoughCash);
-      change = r2(given - total);
+      const back = cashChange(total, tendered ? parseAmount(tendered) : total);
+      if (back == null) return setError(t.notEnoughCash);
+      change = back;
       payments = [{ method: "cash", amount: total }];
     }
     if (mode === "split") {
-      const c = r2(Number(splitCash.replace(",", ".")) || 0);
-      if (c <= 0 || c >= total) return setError(t.splitHint);
-      payments = [
-        { method: "cash", amount: c },
-        { method: "card", amount: r2(total - c) },
-      ];
+      const split = splitPayments(total, parseAmount(splitCash));
+      if (!split) return setError(t.splitHint);
+      payments = split;
     }
     // Prize draw: optional, but if the cashier started filling it in it must be valid.
     const drawFilled = drawOn && total > drawMin && !!(draw.name.trim() || draw.phone.trim());
@@ -586,9 +584,9 @@ export default function Till({
                     </button>
                   ))}
               </div>
-              {tendered && Number(tendered) >= total && (
+              {tendered && cashChange(total, parseAmount(tendered)) != null && (
                 <p className="mb-3 rounded-2xl bg-green-50 px-3 py-2 text-lg font-bold text-green-800">
-                  {t.change}: <span className="num">{fmtAED(Number(tendered) - total, locale)}</span>
+                  {t.change}: <span className="num">{fmtAED(cashChange(total, parseAmount(tendered)), locale)}</span>
                 </p>
               )}
             </>

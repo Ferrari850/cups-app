@@ -266,6 +266,7 @@ const en = {
   n_swap_rejected: "A shift swap was rejected",
   n_event_assigned: "You've been assigned to an event",
   n_price_changed: "Price changed",
+  n_app_error: "A screen crashed",
   n_shift_added: "Your schedule was updated",
   // POS
   barIncoming: "Incoming",
@@ -937,6 +938,7 @@ const ar: Dict = {
   n_swap_rejected: "تم رفض تبديل مناوبة",
   n_event_assigned: "تم تعيينك في فعالية",
   n_price_changed: "تغيّر سعر",
+  n_app_error: "تعطّلت شاشة",
   n_shift_added: "تم تحديث جدولك",
   till: "نقطة البيع",
   barDisplay: "شاشة البار",

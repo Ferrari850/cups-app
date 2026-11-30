@@ -1,0 +1,48 @@
+# Checks prices, VAT, refunds, change and the cash drawer before anything goes live.
+# Runs on every pull request, and again inside "Database update" before it touches the live database.
+name: Tests
+
+on:
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: App checks (prices, VAT, change)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
+
+  database:
+    name: Database checks (orders, VAT, refunds, cash drawer)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0
+      - name: Start a throwaway database with every update applied
+        run: supabase db start
+      - name: Database tests
+        run: supabase test db
