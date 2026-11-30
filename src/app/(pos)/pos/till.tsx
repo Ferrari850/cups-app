@@ -9,9 +9,13 @@ import { cashChange, parseAmount, splitPayments } from "@/lib/money";
 import { channelPrice, itemPrice, type Channel, type ModGroup, type PosItem, type Settings } from "@/lib/pos";
 import { eposPrint } from "@/lib/epos";
 import { Icon } from "@/components/icons";
-import { enterDraw, lookupPlate, placeOrder, setSoldOut, type PastOrder, type PlacedOrder } from "./actions";
+import { enterDraw, lookupPlate, setSoldOut, type PastOrder } from "./actions";
 import { getPrintJob } from "../receipt/actions";
-import { effectiveMode, getPrintPrefs, markPrinted, printInFrame, startPlacing, type PrintPrefs } from "@/lib/device-print";
+import { effectiveMode, getPrintPrefs, markPrinted, printInFrame, printLocal, type PrintPrefs } from "@/lib/device-print";
+import { markOffline, onSavedOrders, removeSaved, saveOrder, savedOrders, sendSaved, sentOrderId, updateSaved, type OrderPayload, type PlacedOrder, type SavedOrder } from "@/lib/offline-orders";
+import { toTicket, type ReceiptOrder } from "@/lib/receipt";
+import { ticketXml } from "@/lib/epos";
+import ReceiptView from "@/components/receipt-view";
 
 type Line = { key: string; itemId: string; options: string[]; qty: number; note: string };
 type PayMode = "cash" | "card" | "split" | "app";
@@ -61,17 +65,19 @@ export default function Till({
   const [tendered, setTendered] = useState("");
   const [splitCash, setSplitCash] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ order: PlacedOrder; change: number; drawn: boolean } | null>(null);
+  // local: the order was taken offline and is saved on this device (receipt drawn here).
+  const [done, setDone] = useState<{ order: PlacedOrder; change: number; drawn: boolean; local?: SavedOrder } | null>(null);
   // Prize draw details asked on the payment screen (optional).
   const [draw, setDraw] = useState({ name: "", phone: "" });
   const [drawErr, setDrawErr] = useState<string | null>(null);
   const [printMsg, setPrintMsg] = useState<string | null>(null);
   const [soldOutMode, setSoldOutMode] = useState(false);
   const [online, setOnline] = useState(true);
+  const [waiting, setWaiting] = useState(0); // orders saved on this device, not sent yet
   const [pending, start] = useTransition();
   // When the order can go in the prize draw, the Wi-Fi receipt waits until the cashier
   // enters or skips the draw, so the printed receipt shows the entry and the phone.
-  const heldPrint = useRef<string | null>(null);
+  const heldPrint = useRef<{ id: string; local?: SavedOrder } | null>(null);
   // This device's receipt printer (set in Settings > This device's printer).
   const [prefs, setPrefs] = useState<PrintPrefs>({ mode: "auto", auto: true, feed: 0, station: false });
   useEffect(() => setPrefs(getPrintPrefs()), []);
@@ -92,7 +98,11 @@ export default function Till({
     update();
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
+    const count = () => setWaiting(savedOrders().length);
+    count();
+    const off = onSavedOrders(count);
     return () => {
+      off();
       window.removeEventListener("online", update);
       window.removeEventListener("offline", update);
     };
@@ -145,21 +155,28 @@ export default function Till({
   }
 
   function releasePrint() {
-    const id = heldPrint.current;
+    const held = heldPrint.current;
     heldPrint.current = null;
-    if (id) autoPrint(id);
+    if (held) autoPrint(held.id, held.local && latest(held.local));
   }
 
   /** Prints the receipt by itself after a sale, on whatever printer this device uses. */
-  function autoPrint(orderId: string) {
-    if (printMode === "wifi") wifiPrint(orderId).catch(() => setPrintMsg(t.printFailed));
-    else if (printMode === "computer" && prefs.auto) computerPrint(orderId);
+  function autoPrint(orderId: string, local?: SavedOrder) {
+    if (printMode === "wifi") wifiPrint(orderId, local).catch(() => setPrintMsg(t.printFailed));
+    else if (printMode === "computer" && prefs.auto) computerPrint(orderId, local);
   }
 
-  async function computerPrint(orderId: string) {
-    markPrinted(orderId);
+  async function computerPrint(orderId: string, local?: SavedOrder) {
     setPrintMsg(t.printing);
-    const ok = await printInFrame(`/receipt/${orderId}`);
+    let ok: boolean;
+    if (local) {
+      // Offline: the receipt is drawn on this device, no server needed.
+      updateSaved(local.ref, { printed: true });
+      ok = await printLocal(<ReceiptView o={local.receipt} st={local.settings} />);
+    } else {
+      markPrinted(orderId);
+      ok = await printInFrame(`/receipt/${orderId}`);
+    }
     setPrintMsg(ok ? t.sentToPrinter : t.printFailed);
   }
 
@@ -179,8 +196,10 @@ export default function Till({
     setDrawErr(null);
   }
 
-  async function wifiPrint(orderId: string) {
-    const job = await getPrintJob(orderId);
+  async function wifiPrint(orderId: string, local?: SavedOrder) {
+    const job = local
+      ? { ip: settings?.printer_ip ?? null, xml: ticketXml(toTicket(local.receipt, local.settings)) }
+      : await getPrintJob(orderId);
     if (!job?.ip) return;
     setPrintMsg(t.printing);
     const res = await eposPrint(job.ip, job.xml);
@@ -213,33 +232,107 @@ export default function Till({
     }
     setDrawErr(null);
     const needsCar = ch.needs_car;
+    const willPrint = prefs.station || printMode === "wifi" || (printMode === "computer" && prefs.auto);
     start(async () => {
-      const placed = startPlacing();
-      const res = await placeOrder({
+      // Saved on this device first: if the internet is down the sale goes on and it is sent later.
+      const ref = crypto.randomUUID();
+      const takenAt = new Date().toISOString();
+      const payload: OrderPayload = {
         channel_id: ch.id,
-        lines: lines.map((l) => ({ menu_item_id: l.itemId, qty: l.qty, options: l.options, note: l.note || undefined })),
+        lines: lines.map((l) => ({ menu_item_id: l.itemId, qty: l.qty, options: l.options, note: l.note || undefined, unit_price: unitPrice(l) })),
         payments,
         ...(needsCar ? car : {}),
         ...cust,
-      }, drawFilled ? draw : undefined).catch((e) => {
-        placed();
-        throw e;
-      });
-      // On a print-station till, this till handles its own receipt; the station skips it.
-      if (res.ok && prefs.station) markPrinted(res.order.id);
-      placed();
-      if (!res.ok) {
+        client_ref: ref,
+        taken_at: takenAt,
+      };
+      const saved: SavedOrder = {
+        ref,
+        localNo: 0,
+        takenAt,
+        payload,
+        draw: drawFilled ? { name: draw.name.trim(), phone: draw.phone.trim() } : undefined,
+        receipt: localReceipt(ref, takenAt, payments, drawFilled),
+        settings,
+        printed: willPrint,
+        tries: 0,
+      };
+      saveOrder(saved);
+      const res = navigator.onLine ? await sendSaved(saved, 8000) : null;
+      if (res?.kind === "refused") {
+        // The customer is still here: show what is wrong (e.g. sold out) and let the cashier fix it.
+        removeSaved(ref);
         setError(explain(res.error, t));
         return;
       }
       setPaying(null);
-      const drawn = drawFilled && !res.drawError;
-      if (res.drawError) setDrawErr(explainDraw(res.drawError, t));
-      setDone({ order: res.order, change, drawn });
-      // Not entered on the payment screen: the done screen offers it again, so the receipt waits.
-      if (drawOn && res.order.total > drawMin && !drawn) heldPrint.current = res.order.id;
-      else autoPrint(res.order.id);
+      if (res?.kind === "sent") {
+        const drawn = drawFilled && !res.drawError;
+        if (res.drawError) setDrawErr(explainDraw(res.drawError, t));
+        setDone({ order: res.order, change, drawn });
+        // Not entered on the payment screen: the done screen offers it again, so the receipt waits.
+        if (drawOn && res.order.total > drawMin && !drawn) heldPrint.current = { id: res.order.id };
+        else autoPrint(res.order.id);
+        return;
+      }
+      // No connection: the order stays saved here and is sent by itself later.
+      const local = markOffline(ref) ?? saved;
+      const order = { id: ref, ticket_no: local.localNo, invoice_no: 0, total };
+      setDone({ order, change, drawn: drawFilled, local });
+      if (drawOn && total > drawMin && !drawFilled) heldPrint.current = { id: ref, local };
+      else autoPrint(ref, local);
     });
+  }
+
+  /** The saved copy of an offline order as it is now (draw entered since), or the one given if it was sent meanwhile. */
+  function latest(o: SavedOrder): SavedOrder {
+    return savedOrders().find((x) => x.ref === o.ref) ?? o;
+  }
+
+  /** The receipt for an order, drawn from what is on screen (for printing with no connection). */
+  function localReceipt(ref: string, takenAt: string, payments: { method: string; amount: number }[], drawFilled: boolean): ReceiptOrder {
+    const s = (v: string) => v.trim() || null;
+    return {
+      id: ref,
+      invoice_no: 0,
+      ticket_no: 0,
+      created_at: takenAt,
+      taken_at: takenAt,
+      status: "paid",
+      total,
+      vat: r2(total - total / 1.05),
+      refunded: 0,
+      refund_reason: null,
+      car_plate: ch.needs_car ? s(car.car_plate.toUpperCase()) : null,
+      car_color: ch.needs_car ? s(car.car_color) : null,
+      parking_spot: ch.needs_car ? s(car.parking_spot) : null,
+      customer_name: s(cust.customer_name) ?? (drawFilled ? s(draw.name) : null),
+      customer_phone: drawFilled ? s(draw.phone) : s(cust.customer_phone),
+      in_draw: drawFilled,
+      external_ref: s(cust.external_ref),
+      notes: s(cust.notes),
+      staff_id: null,
+      channels: { name: ch.name, name_ar: ch.name_ar, code: ch.code },
+      order_lines: lines.map((l, i) => {
+        const it = byId.get(l.itemId)!;
+        return {
+          id: l.key,
+          name: it.name,
+          name_ar: it.name_ar,
+          qty: l.qty,
+          unit_price: unitPrice(l),
+          line_total: r2(unitPrice(l) * l.qty),
+          unit_cost: 0,
+          note: l.note.trim() || null,
+          sort: i + 1,
+          modifiers: l.options.map((id) => {
+            const o = optById.get(id);
+            return { id, name: o?.name ?? "", name_ar: o?.name_ar ?? null, price: optPrice(id) };
+          }),
+        };
+      }),
+      payments: payments.map((p) => ({ ...p, created_at: takenAt })),
+    };
   }
 
   function repeat(o: PastOrder) {
@@ -257,7 +350,10 @@ export default function Till({
     <div className="grid gap-3 lg:grid-cols-[1fr_400px]">
       {/* Menu side */}
       <section className="min-w-0">
-        {!online && <p className="mb-2 rounded-2xl bg-red-100 px-3 py-2 text-sm font-semibold text-red-800">{t.offline}</p>}
+        {!online && <p className="mb-2 rounded-2xl bg-amber-100 px-3 py-2 text-sm font-semibold text-amber-800">{t.offline}</p>}
+        {online && waiting > 0 && (
+          <p className="mb-2 rounded-2xl bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800">{t.offlineWaiting.replace("{n}", String(waiting))}</p>
+        )}
         {!drawerOpen && (
           <Link href="/drawer" className="mb-2 block rounded-2xl bg-amber-100 px-3 py-2 text-sm font-semibold text-amber-800">
             {t.drawerClosedHint}
@@ -629,7 +725,9 @@ export default function Till({
         <Sheet onClose={reset}>
           <div className="text-center">
             <div className="eyebrow">{t.ticket}</div>
-            <div className="num text-6xl font-extrabold text-accent-ink">#{done.order.ticket_no}</div>
+            <div className="num text-6xl font-extrabold text-accent-ink">#{done.local ? `L${done.order.ticket_no}` : done.order.ticket_no}</div>
+            {done.local && <p className="muted mt-1 text-xs">{t.offlineTicketHint}</p>}
+            {done.local && <p className="mt-3 rounded-2xl bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800">{t.offlineSaved}</p>}
             {done.change > 0 && (
               <p className="mt-3 rounded-2xl bg-green-50 px-3 py-3 text-2xl font-extrabold text-green-800">
                 {t.change}: <span className="num">{fmtAED(done.change, locale)}</span>
@@ -643,6 +741,7 @@ export default function Till({
               key={done.order.id}
               t={t}
               orderId={done.order.id}
+              local={done.local}
               minTotal={drawMin}
               onEntered={releasePrint}
               locale={locale}
@@ -655,8 +754,12 @@ export default function Till({
               // No printer on this device (staff phones): the receipt prints at the till's print station.
               <p className="muted flex items-center justify-center rounded-2xl bg-bean-50 px-2 text-center text-sm">{t.receiptAtCounter}</p>
             ) : printMode === "computer" ? (
-              <button type="button" className="btn-secondary py-3" onClick={() => computerPrint(done.order.id)}>
+              <button type="button" className="btn-secondary py-3" onClick={() => computerPrint(done.order.id, done.local && latest(done.local))}>
                 {prefs.auto ? t.printAgain : t.printReceipt}
+              </button>
+            ) : done.local ? (
+              <button type="button" className="btn-secondary py-3" onClick={() => wifiPrint(done.order.id, latest(done.local!)).catch(() => setPrintMsg(t.printFailed))}>
+                {t.printReceipt}
               </button>
             ) : (
               <a href={`/receipt/${done.order.id}?print=1`} target="_blank" className="btn-secondary py-3">
@@ -667,7 +770,7 @@ export default function Till({
               {t.newOrder}
             </button>
           </div>
-          {printMode === "wifi" && (
+          {printMode === "wifi" && !done.local && (
             <button type="button" className="btn-secondary btn-sm mt-2 w-full" onClick={() => wifiPrint(done.order.id)}>
               <Icon name="receipt" className="h-4 w-4" /> {t.printAgainWifi}
             </button>
@@ -679,7 +782,7 @@ export default function Till({
 }
 
 /** Optional: the customer gives a name and phone to enter the prize draw. Skipping is just "New order". */
-function DrawEntry({ t, orderId, minTotal, locale, initial, onEntered, firstError }: { t: Dict; orderId: string; minTotal: number; locale: Locale; initial: { name: string; phone: string }; onEntered: () => void; firstError?: string | null }) {
+function DrawEntry({ t, orderId, local, minTotal, locale, initial, onEntered, firstError }: { t: Dict; orderId: string; local?: SavedOrder; minTotal: number; locale: Locale; initial: { name: string; phone: string }; onEntered: () => void; firstError?: string | null }) {
   const [open, setOpen] = useState(!!firstError);
   const [name, setName] = useState(initial.name);
   const [phone, setPhone] = useState(initial.phone);
@@ -703,7 +806,7 @@ function DrawEntry({ t, orderId, minTotal, locale, initial, onEntered, firstErro
   async function submit() {
     setErr(null);
     setState("saving");
-    const res = await enterDraw(orderId, name, phone);
+    const res = local ? await drawOffline(local, name, phone) : await enterDraw(orderId, name, phone);
     if (res.ok) {
       setState("done");
       onEntered();
@@ -752,6 +855,26 @@ function explain(msg: string, t: Dict) {
   if (msg.includes("payment_mismatch")) return t.paymentMismatch;
   if (msg.includes("item_not_available")) return t.itemNotAvailable;
   return `${t.error}: ${msg}`;
+}
+
+/** Offline: the draw entry is saved with the order and entered when it is sent. */
+async function drawOffline(o: SavedOrder, name: string, phone: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const digits = phone.replace(/\D/g, "").length;
+  if (name.trim().length < 2) return { ok: false, error: "draw_bad_name" };
+  if (digits < 7 || digits > 15) return { ok: false, error: "draw_bad_phone" };
+  const draw = { name: name.trim(), phone: phone.trim() };
+  const cur = savedOrders().find((x) => x.ref === o.ref);
+  if (!cur) {
+    // Sent meanwhile (the connection came back): enter it like a normal order.
+    const id = sentOrderId(o.ref);
+    return id ? enterDraw(id, name, phone) : { ok: false, error: "order_not_found" };
+  }
+  const r = cur.receipt;
+  updateSaved(o.ref, {
+    draw,
+    receipt: { ...r, in_draw: true, customer_name: r.customer_name ?? draw.name, customer_phone: draw.phone },
+  });
+  return { ok: true };
 }
 
 function explainDraw(m: string, t: Dict) {

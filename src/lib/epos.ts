@@ -14,7 +14,7 @@ export type Ticket = {
   trn?: string | null;
   address?: string | null;
   invoice: string;
-  ticket: number;
+  ticket: number | string;
   date: string;
   channel: string;
   car?: string | null;

@@ -6,6 +6,8 @@ export type ReceiptOrder = {
   invoice_no: number;
   ticket_no: number;
   created_at: string;
+  taken_at?: string | null; // after migration 0011: when it was sold (earlier than created_at if sent after an outage)
+  local_no?: number; // only on an order still saved on the POS device (taken offline, not sent yet)
   status: string;
   total: number;
   vat: number;
@@ -42,7 +44,7 @@ export const RECEIPT_SELECT =
 const money = (n: number) => Number(n).toFixed(2);
 
 export function toTicket(o: ReceiptOrder, s: Settings | null): Ticket {
-  const d = new Date(o.created_at);
+  const d = new Date(o.taken_at ?? o.created_at);
   const date = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Dubai",
     day: "2-digit",
@@ -58,8 +60,8 @@ export function toTicket(o: ReceiptOrder, s: Settings | null): Ticket {
     title: s?.trn ? "TAX INVOICE" : "RECEIPT",
     trn: s?.trn,
     address: s?.address,
-    invoice: invoiceNo(s?.invoice_prefix, o.invoice_no),
-    ticket: o.ticket_no,
+    invoice: o.local_no != null ? "OFFLINE (invoice no. when sent)" : invoiceNo(s?.invoice_prefix, o.invoice_no),
+    ticket: o.local_no != null ? `L${o.local_no}` : o.ticket_no,
     date,
     channel: o.channels?.name ?? "",
     car: car || null,

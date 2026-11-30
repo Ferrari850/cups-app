@@ -1,5 +1,9 @@
 "use client";
 
+import type { ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
+
 /**
  * Which receipt printer this device uses. Saved in the browser of each device (till, tablet),
  * because the printer is plugged into one device, not the whole cafe.
@@ -87,6 +91,67 @@ function printOne(path: string): Promise<boolean> {
     frame.src = url;
     document.body.appendChild(frame);
   });
+}
+
+/**
+ * Prints a receipt drawn on this device (an order taken offline): no server needed. The receipt is
+ * drawn into a hidden frame with the app's own styles and printed from there, like printInFrame.
+ */
+export function printLocal(node: ReactNode): Promise<boolean> {
+  const job = queue.then(async () => {
+    const ok = await printNodeOnce(node);
+    if (ok) await helperCut();
+    return ok;
+  });
+  queue = job.catch(() => false);
+  return job;
+}
+
+async function printNodeOnce(node: ReactNode): Promise<boolean> {
+  const frame = document.createElement("iframe");
+  frame.setAttribute("aria-hidden", "true");
+  frame.tabIndex = -1;
+  Object.assign(frame.style, { position: "fixed", left: "-10000px", top: "0", width: "400px", height: "800px", border: "0", visibility: "hidden" });
+  document.body.appendChild(frame);
+  const win = frame.contentWindow;
+  const doc = frame.contentDocument;
+  if (!win || !doc) {
+    frame.remove();
+    return false;
+  }
+  doc.open();
+  doc.write('<!doctype html><html lang="en" dir="ltr" data-theme="light"><head><meta charset="utf-8"></head><body style="margin:0;background:#fff"><div id="receipt-root"></div></body></html>');
+  doc.close();
+  // The app's styles, copied in (they are already loaded, so this works with no connection).
+  let css = "";
+  for (const sheet of Array.from(document.styleSheets)) {
+    try {
+      css += Array.from(sheet.cssRules, (r) => r.cssText).join("\n") + "\n";
+    } catch {}
+  }
+  const style = doc.createElement("style");
+  style.textContent = css + "\n@page { size: auto; margin: 0; }\nhtml, body { background: #fff !important; }";
+  doc.head.appendChild(style);
+  const root = createRoot(doc.getElementById("receipt-root")!);
+  try {
+    flushSync(() => root.render(node));
+    doc.querySelector<HTMLElement>(".receipt")?.style.setProperty("--tail", `${getPrintPrefs().feed}mm`);
+    // Wait for the Arabic font, but never long.
+    await Promise.race([doc.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 1500))]);
+    await new Promise((r) => setTimeout(r, 50));
+    win.focus();
+    win.print();
+    return true;
+  } catch {
+    return false;
+  } finally {
+    // Leave the frame a moment so the print job finishes spooling, and space out back-to-back receipts.
+    setTimeout(() => {
+      root.unmount();
+      frame.remove();
+    }, 10000);
+    await new Promise((r) => setTimeout(r, 800));
+  }
 }
 
 /* Cut helper: a small program on the Windows till (public/print-helper) that sends the printer's
