@@ -1,9 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/manifest.webmanifest", "/icon", "/apple-icon", "/print-helper/"];
+const PUBLIC_PATHS = ["/login", "/manifest.webmanifest", "/icon", "/apple-icon", "/print-helper/", "/sw.js"];
 // Paths that never need a login check, so the middleware skips the auth call for them entirely.
-const STATIC_PATHS = ["/manifest.webmanifest", "/icon", "/apple-icon", "/print-helper/"];
+const STATIC_PATHS = ["/manifest.webmanifest", "/icon", "/apple-icon", "/print-helper/", "/sw.js"];
 
 export async function middleware(request: NextRequest) {
   if (STATIC_PATHS.some((p) => request.nextUrl.pathname.startsWith(p))) return NextResponse.next();
