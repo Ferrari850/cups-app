@@ -6,10 +6,12 @@ import LangToggle from "@/components/lang-toggle";
 import Clock from "@/components/clock";
 import PosTabs from "./pos-tabs";
 import PrintStation from "@/components/print-station";
+import OfflineOrders from "@/components/offline-orders";
+import { offlineLabels } from "@/components/offline-labels";
 
 /** Full-width layout for the counter tablets: till, bar display and receipts. */
 export default async function PosLayout({ children }: { children: React.ReactNode }) {
-  const { t, locale } = await getSession();
+  const { t, locale, isManager } = await getSession();
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-20 bg-page/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl print:hidden">
@@ -21,6 +23,7 @@ export default async function PosLayout({ children }: { children: React.ReactNod
             <PosTabs labels={{ pos: t.till, bar: t.barDisplay, kitchen: t.kitchenDisplay, orders: t.orders, drawer: t.drawer }} />
           </div>
           <div className="flex shrink-0 items-center gap-2">
+            <OfflineOrders t={offlineLabels(t)} locale={locale} isManager={isManager} />
             <PrintStation label={t.printStationOn} />
             <Clock className="me-1 hidden text-xl font-extrabold tracking-tight text-bean-900 sm:inline" />
             <LangToggle locale={locale} label={locale === "ar" ? "EN" : "ع"} className="icon-btn hidden text-sm font-bold sm:inline-flex" />
