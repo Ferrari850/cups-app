@@ -40,7 +40,7 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
         </form>
       </details>
       {items.length ? (
-        <ul className="space-y-2">
+        <ul className="grid gap-2 @4xl:grid-cols-2 @7xl:grid-cols-3">
           {items.map((i) => (
             <li key={i.id}>
               <RowLink href={`/items/${i.id}`}>
@@ -65,7 +65,7 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
           ))}
         </ul>
       ) : (
-        <Empty>{t.none}</Empty>
+        q ? <Empty>{t.none}</Empty> : <Empty icon="leaf" title={t.emptyItemsTitle} action={{ href: "/invoices/new", label: t.emptyItemsAdd, icon: "plus" }}>{t.emptyItems}</Empty>
       )}
     </>
   );

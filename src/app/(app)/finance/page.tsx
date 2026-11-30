@@ -82,13 +82,13 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
 
       {tab === "summary" && (
         <>
-          <div className="mb-4 grid grid-cols-2 gap-2 md:grid-cols-4">
+          <div className="mb-4 grid grid-cols-2 gap-2 @2xl:grid-cols-4">
             <Kpi label={t.revenueNet} value={a(pl.revenue)} sub={`${t.salesInclVat} ${a(pl.salesGross)}`} />
             <Kpi label={t.grossMargin} value={pl.grossMargin == null ? "–" : `${pl.grossMargin.toFixed(1)}%`} sub={a(pl.grossProfit)} />
             <Kpi label={t.netProfit} value={a(pl.netProfit)} sub={pl.netMargin == null ? undefined : `${pl.netMargin.toFixed(1)}%`} bad={pl.netProfit < 0} />
             <Kpi label={v.box14 < 0 ? t.vatRefundable : t.vatPayable} value={a(Math.abs(v.box14))} sub={`${t.vatOnSales} ${a(v.box12)}`} />
           </div>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 @2xl:grid-cols-2">
             <Panel title={t.plTitle} aside={`${fmtDate(r.from, locale)} – ${fmtDate(r.to, locale, { year: "numeric" })}`}>
               <PnlTable pl={pl} t={t} locale={locale} />
               <p className="muted mt-3 text-xs">{t.purchasesInfo}: <span className="num font-semibold">{a(pl.purchasesNet)}</span>. {t.purchasesInfoHint}</p>
@@ -107,8 +107,8 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
       )}
 
       {tab === "vat" && (
-        <div className="grid gap-4 md:grid-cols-5">
-          <Panel title={t.vat201Title} className="md:col-span-3" aside={settings.trn ? <span className="num">TRN {settings.trn}</span> : undefined}>
+        <div className="grid gap-4 @2xl:grid-cols-5">
+          <Panel title={t.vat201Title} className="@2xl:col-span-3" aside={settings.trn ? <span className="num">TRN {settings.trn}</span> : undefined}>
             <p className="mb-2 text-sm">
               {t.period}: <span className="num font-semibold">{r.from} – {r.to}</span>
             </p>
@@ -116,7 +116,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
             {periodOpen && <p className="muted mb-2 text-xs">{t.periodNotEnded}</p>}
             <Vat201Table v={v} t={t} locale={locale} />
           </Panel>
-          <div className="space-y-4 md:col-span-2">
+          <div className="space-y-4 @2xl:col-span-2">
             <Panel title={t.checksTitle}>
               <ul className="list-disc space-y-1.5 ps-5 text-sm">
                 {vatChecks(v, t).map((c) => <li key={c}>{c}</li>)}
@@ -140,8 +140,8 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
       )}
 
       {tab === "sales" && (
-        <div className="grid gap-4 md:grid-cols-2">
-          <Panel title={t.byChannel} className="md:col-span-2">
+        <div className="grid gap-4 @2xl:grid-cols-2">
+          <Panel title={t.byChannel} className="@2xl:col-span-2">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[30rem] text-sm">
                 <thead className="text-xs text-bean-600">
@@ -211,12 +211,12 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
               </tbody>
             </table>
           </Panel>
-          <div className="md:col-span-2"><Exports t={t} qs={qs} /></div>
+          <div className="@2xl:col-span-2"><Exports t={t} qs={qs} /></div>
         </div>
       )}
 
       {tab === "costs" && (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 @2xl:grid-cols-2">
           <div className="space-y-4">
             <Panel title={t.addExpense}>
               {sp.added && <p className="mb-2 text-sm text-green-700">✓ {t.saved}</p>}

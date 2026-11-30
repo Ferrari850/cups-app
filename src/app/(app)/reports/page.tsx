@@ -45,7 +45,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <a href={`/api/reports/export?${qs}&kind=orders`} className="btn-secondary">⬇ {t.exportOrders}</a>
       </form>
 
-      <div className="mb-4 grid grid-cols-2 gap-2 md:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-2 @2xl:grid-cols-4">
         <Kpi label={t.sales} value={fmtAED(tot.sales, locale)} sub={`${fmtNum(tot.orders, locale)} ${t.ordersWord}`} />
         <Kpi label={t.avgTicket} value={tot.orders ? fmtAED(Number(tot.sales) / Number(tot.orders), locale) : "–"} />
         <Kpi label={t.foodCost} value={foodPct != null ? `${foodPct.toFixed(1)}%` : "–"} sub={fmtAED(tot.cost, locale)} />
@@ -56,7 +56,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         {Number(rep.refunds.orders) > 0 && <> · {t.refunds} {rep.refunds.orders} ({fmtAED(rep.refunds.amount, locale)})</>}
       </p>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 @2xl:grid-cols-2">
         <Panel title={t.byChannel}>
           <table className="w-full text-sm">
             <thead className="text-xs text-bean-600">
@@ -85,7 +85,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           </ul>
         </Panel>
 
-        <Panel title={t.byHour} className="md:col-span-2">
+        <Panel title={t.byHour} className="@2xl:col-span-2">
           <div className="flex h-32 items-stretch gap-1" dir="ltr">
             {Array.from({ length: 24 }, (_, h) => rep.by_hour.find((x) => x.hour === h)).map((x, h) => (
               <div key={h} className="flex flex-1 flex-col items-center gap-1" title={x ? `${h}:00 · ${fmtAED(x.sales, locale)} · ${x.orders}` : `${h}:00`}>
@@ -98,7 +98,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           </div>
         </Panel>
 
-        <Panel title={t.byItem} className="md:col-span-2">
+        <Panel title={t.byItem} className="@2xl:col-span-2">
           <table className="w-full text-sm">
             <thead className="text-xs text-bean-600">
               <tr><th className="text-start">{t.item}</th><th className="text-end">{t.qty}</th><th className="text-end">{t.sales}</th><th className="text-end">{t.foodCost}</th></tr>

@@ -36,7 +36,7 @@ export default async function NotificationsPage() {
         }
       />
       {data?.length ? (
-        <ul className="space-y-2">
+        <ul className="grid gap-2 @4xl:grid-cols-2 @7xl:grid-cols-3">
           {data.map((n) => (
             <li key={n.id}>
               <Link href={n.link ?? "#"} className={`card block ${n.read_at ? "opacity-60" : "ring-bean-300"}`}>
@@ -52,7 +52,7 @@ export default async function NotificationsPage() {
           ))}
         </ul>
       ) : (
-        <Empty>{t.none}</Empty>
+        <Empty icon="bell" title={t.emptyNotificationsTitle}>{t.emptyNotifications}</Empty>
       )}
     </>
   );

@@ -89,7 +89,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
         </div>
       )}
 
-      <div className="space-y-3">
+      <div className="grid gap-3 @4xl:grid-cols-2 @7xl:grid-cols-4">
         {days.map((d) => {
           const list = byDay.get(d)!;
           return (
@@ -157,7 +157,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
           </ul>
         </section>
       )}
-      {shifts.length === 0 && !isManager && <Empty>{t.noShifts}</Empty>}
+      {shifts.length === 0 && !isManager && <Empty icon="calendar" title={t.emptyShiftsTitle}>{t.emptyShifts}</Empty>}
     </>
   );
 }

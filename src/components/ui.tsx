@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Icon } from "./icons";
+import { Icon, type IconName } from "./icons";
 
 export function PageHeader({ title, back, action }: { title: string; back?: string; action?: React.ReactNode }) {
   return (
@@ -17,8 +17,40 @@ export function PageHeader({ title, back, action }: { title: string; back?: stri
   );
 }
 
-export function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-3xl border-2 border-dashed border-bean-200 p-6 text-center text-sm text-bean-600">{children}</p>;
+/**
+ * What a list shows before it has anything in it: a line on what goes here and, where it helps,
+ * a button to add the first one. `children` alone keeps the old one-line look.
+ */
+export function Empty({
+  children,
+  title,
+  icon,
+  action,
+}: {
+  children?: React.ReactNode;
+  title?: string;
+  icon?: IconName;
+  action?: { href: string; label: string; icon?: IconName };
+}) {
+  if (!title && !icon && !action) {
+    return <p className="rounded-3xl border-2 border-dashed border-bean-200 p-6 text-center text-sm text-bean-600">{children}</p>;
+  }
+  return (
+    <div className="flex flex-col items-center gap-2 rounded-3xl border-2 border-dashed border-bean-200 px-6 py-8 text-center">
+      {icon && (
+        <span className="mb-1 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent-ink">
+          <Icon name={icon} className="h-6 w-6" />
+        </span>
+      )}
+      {title && <p className="font-bold text-bean-900">{title}</p>}
+      {children && <p className="max-w-sm text-sm text-bean-600">{children}</p>}
+      {action && (
+        <Link href={action.href} className="btn-primary btn-sm mt-2">
+          {action.icon && <Icon name={action.icon} className="h-4 w-4" />} {action.label}
+        </Link>
+      )}
+    </div>
+  );
 }
 
 export function Section({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
@@ -58,7 +90,7 @@ const statusColors: Record<string, string> = {
 /** White rounded card with a small capital-letter label and an optional note or link on the other side. */
 export function Panel({ title, aside, children, className = "" }: { title: string; aside?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`card ${className}`}>
+    <section className={`card min-w-0 ${className}`}>
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="eyebrow">{title}</h2>
         {aside && <div className="text-xs text-bean-600">{aside}</div>}

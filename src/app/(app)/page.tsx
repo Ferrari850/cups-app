@@ -55,8 +55,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       {isManager ? (
         <ManagerDashboard supabase={supabase} t={t} locale={locale} range={sp.range === "7d" || sp.range === "month" ? sp.range : "today"} />
       ) : (
-      <div className="grid gap-4 md:grid-cols-2">
-        <Panel title={t.quickActions} className="md:col-span-2">
+      <div className="grid gap-4 @2xl:grid-cols-2">
+        <Panel title={t.quickActions} className="@2xl:col-span-2">
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             {actions.map((a) => {
               const hot = !!a.n;

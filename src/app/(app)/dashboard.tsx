@@ -193,8 +193,8 @@ export default async function ManagerDashboard({
       </div>
 
       {/* Headline figures */}
-      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
-        <Kpi className="col-span-2 md:col-span-4" label={t.sales} value={fmtAED(a.sales, locale)} d={delta(a.sales, b.sales)} cmp={cmpLabel} big />
+      <div className="grid grid-cols-2 gap-2.5 @2xl:grid-cols-4">
+        <Kpi className="col-span-2 @2xl:col-span-4" label={t.sales} value={fmtAED(a.sales, locale)} d={delta(a.sales, b.sales)} cmp={cmpLabel} big />
         <Kpi label={t.orders} value={fmtNum(a.orders, locale, 0)} d={delta(a.orders, b.orders)} cmp={cmpLabel} />
         <Kpi label={t.avgTicket} value={a.orders ? fmtAED(a.avg, locale) : "–"} d={delta(a.avg, b.avg)} cmp={cmpLabel} />
         <Kpi label={t.profitAfterCosts} value={fmtAED(a.profit, locale, Math.abs(a.profit) >= 1000 ? 0 : 2)} d={delta(a.profit, b.profit)} cmp={cmpLabel} />
@@ -209,9 +209,9 @@ export default async function ManagerDashboard({
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 @3xl:grid-cols-3">
         {/* Alerts */}
-        <Panel title={t.needsAttention} className="lg:col-span-1 lg:row-span-2" aside={alerts.length ? <span className="num">{alerts.length}</span> : undefined}>
+        <Panel title={t.needsAttention} className="@3xl:col-span-1 @3xl:row-span-2" aside={alerts.length ? <span className="num">{alerts.length}</span> : undefined}>
           {alerts.length ? (
             <ul className="space-y-1.5">
               {alerts.map((x) => (
@@ -248,7 +248,7 @@ export default async function ManagerDashboard({
         </Panel>
 
         {/* Right now */}
-        <Panel title={t.rightNow} className="lg:col-span-2">
+        <Panel title={t.rightNow} className="@3xl:col-span-2">
           <div className="grid grid-cols-3 gap-2">
             <Link href="/bar" className="tile text-center hover:bg-bean-100">
               <div className="num text-2xl font-extrabold">{liveCounts.incoming}</div>
@@ -282,7 +282,7 @@ export default async function ManagerDashboard({
         </Panel>
 
         {/* Sales by hour / trend */}
-        <Panel title={range === "today" ? t.byHour : t.salesTrend} className="lg:col-span-2">
+        <Panel title={range === "today" ? t.byHour : t.salesTrend} className="@3xl:col-span-2">
           {range === "today" ? (
             a.sales ? (
               <Bars
@@ -309,7 +309,7 @@ export default async function ManagerDashboard({
         </Panel>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 @2xl:grid-cols-2 @6xl:grid-cols-4">
         <Panel title={t.topItems} aside={<Link href="/reports" className="font-medium hover:text-accent-ink">{t.seeAll}</Link>}>
           {top.length ? (
             <ul className="space-y-2">
@@ -423,25 +423,6 @@ export default async function ManagerDashboard({
           )}
         </Panel>
 
-        <Panel title={t.quickActions} className="md:col-span-2">
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-            {(
-              [
-                ["/pos", "cart", t.till],
-                ["/invoices/new", "camera", t.scanInvoice],
-                ["/schedule", "calendar", t.addShift],
-                ["/stock/count", "box", t.stockCount],
-                ["/reports", "chart", t.reports],
-                ["/events/new", "star", t.newEvent],
-              ] as [string, IconName, string][]
-            ).map(([href, icon, label]) => (
-              <Link key={href} href={href} className="flex flex-col items-center gap-1.5 rounded-2xl bg-bean-50 px-1 py-3 text-center hover:bg-bean-100">
-                <Icon name={icon} className="h-5 w-5 text-bean-700" />
-                <span className="line-clamp-2 text-xs leading-tight font-semibold">{label}</span>
-              </Link>
-            ))}
-          </div>
-        </Panel>
       </div>
     </div>
   );

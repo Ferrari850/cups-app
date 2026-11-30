@@ -64,7 +64,7 @@ export default async function AddonsPage() {
           <SubmitButton className="btn-primary col-span-2">{t.add}</SubmitButton>
         </form>
       </details>
-      {(groups.data ?? []).length === 0 && <Empty>{t.none}</Empty>}
+      {(groups.data ?? []).length === 0 && <Empty icon="plusCircle" title={t.emptyAddonsTitle}>{t.emptyAddons}</Empty>}
       <div className="space-y-4">
         {(groups.data ?? []).map((g) => (
           <section key={g.id} className="card space-y-3">
