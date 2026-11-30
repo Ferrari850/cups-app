@@ -90,7 +90,7 @@ const statusColors: Record<string, string> = {
 /** White rounded card with a small capital-letter label and an optional note or link on the other side. */
 export function Panel({ title, aside, children, className = "" }: { title: string; aside?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`card ${className}`}>
+    <section className={`card min-w-0 ${className}`}>
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="eyebrow">{title}</h2>
         {aside && <div className="text-xs text-bean-600">{aside}</div>}

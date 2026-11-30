@@ -309,7 +309,7 @@ export default async function ManagerDashboard({
         </Panel>
       </div>
 
-      <div className="grid gap-4 @2xl:grid-cols-2 @3xl:grid-cols-3">
+      <div className="grid gap-4 @2xl:grid-cols-2 @6xl:grid-cols-4">
         <Panel title={t.topItems} aside={<Link href="/reports" className="font-medium hover:text-accent-ink">{t.seeAll}</Link>}>
           {top.length ? (
             <ul className="space-y-2">
@@ -423,25 +423,6 @@ export default async function ManagerDashboard({
           )}
         </Panel>
 
-        <Panel title={t.quickActions} className="@2xl:col-span-2">
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-            {(
-              [
-                ["/pos", "cart", t.till],
-                ["/invoices/new", "camera", t.scanInvoice],
-                ["/schedule", "calendar", t.addShift],
-                ["/stock/count", "box", t.stockCount],
-                ["/reports", "chart", t.reports],
-                ["/events/new", "star", t.newEvent],
-              ] as [string, IconName, string][]
-            ).map(([href, icon, label]) => (
-              <Link key={href} href={href} className="flex flex-col items-center gap-1.5 rounded-2xl bg-bean-50 px-1 py-3 text-center hover:bg-bean-100">
-                <Icon name={icon} className="h-5 w-5 text-bean-700" />
-                <span className="line-clamp-2 text-xs leading-tight font-semibold">{label}</span>
-              </Link>
-            ))}
-          </div>
-        </Panel>
       </div>
     </div>
   );

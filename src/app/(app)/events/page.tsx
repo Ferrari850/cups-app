@@ -26,7 +26,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
       </div>
       <div>
         {events.length ? (
-          <ul className="space-y-2">
+          <ul className="grid gap-2 @4xl:grid-cols-2 @7xl:grid-cols-3">
             {events.map((e) => {
               const mine = e.event_staff.some((s) => s.staff_id === profile.id);
               return (

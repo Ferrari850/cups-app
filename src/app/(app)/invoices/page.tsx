@@ -14,11 +14,11 @@ export default async function InvoicesPage() {
   return (
     <>
       <PageHeader title={t.invoices} />
-      <Link href="/invoices/new" className="btn-primary mb-4 w-full py-4 text-base">
+      <Link href="/invoices/new" className="btn-primary mb-4 w-full py-4 text-base @4xl:w-auto @4xl:px-8">
         <Icon name="camera" className="h-6 w-6" /> {t.newInvoice}
       </Link>
       {data?.length ? (
-        <ul className="space-y-2">
+        <ul className="grid gap-2 @4xl:grid-cols-2 @7xl:grid-cols-3">
           {data.map((i) => (
             <li key={i.id}>
               <RowLink href={`/invoices/${i.id}`}>

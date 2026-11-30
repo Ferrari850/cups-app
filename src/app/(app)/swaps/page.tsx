@@ -43,7 +43,7 @@ export default async function SwapsPage() {
       {isManager && (
         <Section title={t.toApprove}>
           {toApprove.length ? (
-            <ul className="space-y-2">
+            <ul className="grid gap-2 @4xl:grid-cols-2 @7xl:grid-cols-3">
               {toApprove.map((s) => (
                 <SwapCard key={s.id} s={s} t={t} locale={locale}>
                   <TwoButtons
@@ -64,7 +64,7 @@ export default async function SwapsPage() {
 
       <Section title={t.incoming}>
         {incoming.length ? (
-          <ul className="space-y-2">
+          <ul className="grid gap-2 @4xl:grid-cols-2 @7xl:grid-cols-3">
             {incoming.map((s) => (
               <SwapCard key={s.id} s={s} t={t} locale={locale}>
                 <TwoButtons action={respondSwap} id={s.id} field="accept" yes={t.accept} no={t.decline} />
@@ -78,7 +78,7 @@ export default async function SwapsPage() {
 
       <Section title={t.outgoing}>
         {mine.length ? (
-          <ul className="space-y-2">
+          <ul className="grid gap-2 @4xl:grid-cols-2 @7xl:grid-cols-3">
             {mine.map((s) => (
               <SwapCard key={s.id} s={s} t={t} locale={locale}>
                 {s.requester_id === profile.id && (s.status === "pending_colleague" || s.status === "pending_manager") && (
@@ -97,7 +97,7 @@ export default async function SwapsPage() {
 
       {others.length > 0 && (
         <Section title={t.everyone}>
-          <ul className="space-y-2">
+          <ul className="grid gap-2 @4xl:grid-cols-2 @7xl:grid-cols-3">
             {others.map((s) => (
               <SwapCard key={s.id} s={s} t={t} locale={locale} />
             ))}

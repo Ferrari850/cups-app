@@ -2,11 +2,14 @@
 
 import { usePathname } from "next/navigation";
 
-/** Pages with tables and side-by-side panels get the full width on a computer; the rest stay readable. */
-const WIDE = ["/finance", "/reports", "/stock"];
+/**
+ * Pages use the whole screen on a computer: lists and panels flow into columns.
+ * Forms and one-off settings pages stay a comfortable reading width.
+ */
+const NARROW = [/^\/more$/, /^\/profile/, /\/new$/, /\/edit$/, /^\/stock\/count/, /^\/settings/];
 
 export default function PageWidth({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   const path = usePathname();
-  const wide = WIDE.some((p) => path === p || path.startsWith(`${p}/`));
-  return <div className={`mx-auto w-full ${wide ? "max-w-7xl" : "max-w-4xl"} ${className}`}>{children}</div>;
+  const narrow = NARROW.some((r) => r.test(path));
+  return <div className={`mx-auto w-full ${narrow ? "max-w-3xl" : "max-w-[100rem]"} ${className}`}>{children}</div>;
 }

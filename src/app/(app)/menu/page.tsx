@@ -59,7 +59,7 @@ export default async function MenuPage() {
       {[...groups.entries()].map(([cat, rows]) => (
         <section key={cat} className="mb-5">
           {cat && <h2 className="eyebrow mb-2.5 px-1">{cat}</h2>}
-          <ul className="space-y-2">
+          <ul className="grid gap-2 @4xl:grid-cols-2 @7xl:grid-cols-3">
             {rows.map((m) => {
               const c = costOf.get(m.id);
               const cost = Number(c?.portion_cost ?? 0);

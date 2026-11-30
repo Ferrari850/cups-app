@@ -57,7 +57,7 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
         {all ? t.alerts : t.showDismissed}
       </Link>
       {alerts.length ? (
-        <ul className="space-y-2">
+        <ul className="grid gap-2 @4xl:grid-cols-2 @7xl:grid-cols-3">
           {alerts.map((a) => {
             const mult = a.items?.base_unit === "pcs" ? 1 : 1000;
             const per = a.items?.base_unit === "pcs" ? t.unit_pcs : a.items?.base_unit === "g" ? "kg" : "L";
