@@ -33,7 +33,7 @@ Nobody pastes SQL into Supabase any more. A new database change is just a new fi
 ### 2. First run
 
 GitHub → **Actions → Database update → Run workflow** (branch `main`). The first run records the
-updates 0001 to 0009 that were pasted by hand as already done (it checks 0009 is really there first),
+updates pasted by hand (0001 to 0009 and 0011) as already done (it checks they are really there first),
 then backs up and applies anything newer.
 
 ### 3. Vercel waits for the checks

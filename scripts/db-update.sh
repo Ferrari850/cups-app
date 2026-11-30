@@ -32,9 +32,10 @@ baseline() {
     echo "Empty database: every update will be applied from the start."
     return 0
   fi
-  # Safety check: the last hand-applied update (0009, packaging) must really be there.
-  if [ "$(q "select exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'items' and column_name = 'is_packaging')")" != "t" ]; then
-    echo "::error::The live database is missing update 0009 (packaging). Not marking hand-applied updates; please check by hand."
+  # Safety check: the hand-applied updates must really be there (0009 packaging, 0011 offline POS).
+  if [ "$(q "select exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'items' and column_name = 'is_packaging')
+             and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'orders' and column_name = 'client_ref')")" != "t" ]; then
+    echo "::error::The live database is missing update 0009 or 0011. Not marking hand-applied updates; please check by hand."
     exit 1
   fi
   versions=$(grep -v '^\s*#' supabase/migrations-baseline.txt | xargs)
