@@ -5,11 +5,13 @@ import { Icon } from "@/components/icons";
 import { ThemeButton } from "@/components/theme";
 import Clock from "@/components/clock";
 import PrintStation from "@/components/print-station";
+import OfflineOrders from "@/components/offline-orders";
+import { offlineLabels } from "@/components/offline-labels";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { supabase, userId } = await getAuth();
   // Load the profile and the unread count at the same time instead of one after the other.
-  const [{ t, isManager }, { count: unread }] = await Promise.all([
+  const [{ t, locale, isManager }, { count: unread }] = await Promise.all([
     getSession(),
     supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).is("read_at", null),
   ]);
@@ -41,6 +43,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             {t.appName}
           </Link>
           <div className="flex items-center gap-2">
+            <OfflineOrders t={offlineLabels(t)} locale={locale} isManager={isManager} />
             <PrintStation label={t.printStationOn} />
             <Clock className="me-2 hidden text-3xl font-extrabold tracking-tight text-bean-900 md:inline" />
             <ThemeButton label={t.switchTheme} />
