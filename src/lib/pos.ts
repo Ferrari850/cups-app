@@ -1,4 +1,5 @@
 /** Shared POS types and the price rule (mirrors public.channel_price in the database). */
+import type { LoyaltySettings } from "./customers";
 
 export type Channel = {
   id: string;
@@ -50,7 +51,7 @@ export type Settings = {
   margin_alert_pct: number;
   draw_enabled?: boolean;
   draw_min_total?: number;
-};
+} & LoyaltySettings;
 
 export function channelPrice(base: number | null | undefined, ch: Pick<Channel, "price_multiplier" | "round_to">) {
   if (base == null) return null;

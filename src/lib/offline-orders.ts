@@ -13,16 +13,19 @@ import { createClient } from "@/lib/supabase/client";
 import { markPrinted, startPlacing } from "@/lib/device-print";
 import type { ReceiptOrder } from "@/lib/receipt";
 import type { Settings } from "@/lib/pos";
+import type { OrderCustomer } from "@/lib/customers";
+import { welcomeCustomer } from "@/app/(pos)/pos/actions";
 
 export type OrderPayload = {
   channel_id: string;
-  lines: { menu_item_id: string; qty: number; options: string[]; note?: string; unit_price?: number }[];
+  lines: { menu_item_id: string; qty: number; options: string[]; note?: string; unit_price?: number; reward?: boolean }[];
   payments: { method: "cash" | "card" | "app"; amount: number }[];
   car_plate?: string;
   car_color?: string;
   parking_spot?: string;
   customer_name?: string;
   customer_phone?: string;
+  loyalty_phone?: string; // stamp card (migration 0013): the customer is found or added by this phone
   external_ref?: string;
   notes?: string;
   client_ref: string;
@@ -45,7 +48,7 @@ export type SavedOrder = {
   busyUntil?: number; // being sent right now (by this tab or another one)
 };
 
-export type PlacedOrder = { id: string; ticket_no: number; invoice_no: number; total: number };
+export type PlacedOrder = { id: string; ticket_no: number; invoice_no: number; total: number; customer?: OrderCustomer | null };
 export type SendResult =
   | { kind: "sent"; order: PlacedOrder; drawError?: string }
   | { kind: "offline"; error: string }
@@ -154,6 +157,8 @@ export async function sendSaved(o: SavedOrder, timeoutMs = 10_000): Promise<Send
     if (fresh.printed) markPrinted(order.id);
     sentIds.set(o.ref, order.id);
     removeSaved(o.ref);
+    // Just joined the stamp card: one welcome message with their link (only if messages are set up).
+    if (order.customer?.new) welcomeCustomer(order.customer.id).catch(() => undefined);
     let drawError: string | undefined;
     if (fresh.draw && fresh.draw.name.trim() && fresh.draw.phone.trim()) {
       const r = await supabase

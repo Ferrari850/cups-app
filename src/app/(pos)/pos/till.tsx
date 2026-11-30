@@ -10,6 +10,10 @@ import { channelPrice, itemPrice, type Channel, type ModGroup, type PosItem, typ
 import { eposPrint } from "@/lib/epos";
 import { Icon } from "@/components/icons";
 import { enterDraw, lookupPlate, setSoldOut, type PastOrder } from "./actions";
+import StampBox, { type Member } from "./stamp-box";
+import StampDone from "./stamp-done";
+import { earnsStamps, freeDrinks, stampsFor } from "@/lib/customers";
+import { dubaiDate } from "@/lib/format";
 import { getPrintJob } from "../receipt/actions";
 import { effectiveMode, getPrintPrefs, markPrinted, printInFrame, printLocal, type PrintPrefs } from "@/lib/device-print";
 import { markOffline, onSavedOrders, removeSaved, saveOrder, savedOrders, sendSaved, sentOrderId, updateSaved, type OrderPayload, type PlacedOrder, type SavedOrder } from "@/lib/offline-orders";
@@ -17,7 +21,8 @@ import { toTicket, type ReceiptOrder } from "@/lib/receipt";
 import { ticketXml } from "@/lib/epos";
 import ReceiptView from "@/components/receipt-view";
 
-type Line = { key: string; itemId: string; options: string[]; qty: number; note: string };
+// reward: a free drink from the stamp card (one cup; the drink is free, add-ons are still charged).
+type Line = { key: string; itemId: string; options: string[]; qty: number; note: string; reward?: boolean };
 type PayMode = "cash" | "card" | "split" | "app";
 
 const nm = (r: { name: string; name_ar: string | null }, l: Locale) => (l === "ar" && r.name_ar ? r.name_ar : r.name);
@@ -61,12 +66,15 @@ export default function Till({
   const [car, setCar] = useState({ car_plate: "", car_color: "", parking_spot: "" });
   const [cust, setCust] = useState({ customer_name: "", customer_phone: "", external_ref: "", notes: "" });
   const [usual, setUsual] = useState<PastOrder[]>([]);
+  // Stamp card: the customer's phone and what the database knows about them.
+  const [member, setMember] = useState<Member | null>(null);
+  const loyaltyOn = settings?.loyalty_enabled !== undefined && !!settings.loyalty_enabled;
   const [paying, setPaying] = useState<PayMode | null>(null);
   const [tendered, setTendered] = useState("");
   const [splitCash, setSplitCash] = useState("");
   const [error, setError] = useState<string | null>(null);
   // local: the order was taken offline and is saved on this device (receipt drawn here).
-  const [done, setDone] = useState<{ order: PlacedOrder; change: number; drawn: boolean; local?: SavedOrder } | null>(null);
+  const [done, setDone] = useState<{ order: PlacedOrder; change: number; drawn: boolean; local?: SavedOrder; member?: Member | null; earn?: number } | null>(null);
   // Prize draw details asked on the payment screen (optional).
   const [draw, setDraw] = useState({ name: "", phone: "" });
   const [drawErr, setDrawErr] = useState<string | null>(null);
@@ -122,13 +130,19 @@ export default function Till({
   if (!ch) return <p className="card mt-4">{t.noChannels}</p>;
 
   const optPrice = (id: string) => channelPrice(optById.get(id)?.price_delta ?? 0, ch) ?? 0;
-  const unitPrice = (l: Pick<Line, "itemId" | "options">) => {
+  const unitPrice = (l: Pick<Line, "itemId" | "options" | "reward">) => {
     const it = byId.get(l.itemId);
     if (!it) return 0;
-    return r2((itemPrice(it, ch) ?? 0) + l.options.reduce((s, o) => s + optPrice(o), 0));
+    return r2((l.reward ? 0 : itemPrice(it, ch) ?? 0) + l.options.reduce((s, o) => s + optPrice(o), 0));
   };
   const total = r2(lines.reduce((s, l) => s + unitPrice(l) * l.qty, 0));
   const count = lines.reduce((s, l) => s + l.qty, 0);
+  // Stamp card: stamps this order earns, and free drinks still left to use on it.
+  const stampLines = lines.map((l) => ({ category: byId.get(l.itemId)?.category, qty: l.qty, reward: l.reward }));
+  const willEarn = member && loyaltyOn && settings ? stampsFor(stampLines, settings, dubaiDate()) : 0;
+  const rewardsUsed = lines.filter((l) => l.reward).length;
+  const freeLeft = member?.card?.found ? freeDrinks(member.card) - rewardsUsed : 0;
+  const canBeFree = (l: Line) => !l.reward && freeLeft > 0 && online && earnsStamps(byId.get(l.itemId)?.category, settings?.stamp_categories);
 
   const shown = items.filter(
     (i) =>
@@ -138,10 +152,26 @@ export default function Till({
 
   function addLine(itemId: string, options: string[], qty = 1) {
     setLines((ls) => {
-      const same = ls.find((l) => l.itemId === itemId && l.options.join() === [...options].sort().join() && !l.note);
+      const same = ls.find((l) => l.itemId === itemId && l.options.join() === [...options].sort().join() && !l.note && !l.reward);
       if (same) return ls.map((l) => (l === same ? { ...l, qty: Math.min(99, l.qty + qty) } : l));
       return [...ls, { key: crypto.randomUUID(), itemId, options: [...options].sort(), qty, note: "" }];
     });
+  }
+
+  /** One cup of this line becomes the customer's free drink. */
+  function makeFree(key: string) {
+    setLines((ls) =>
+      ls.flatMap((l) => {
+        if (l.key !== key) return [l];
+        if (l.qty === 1) return [{ ...l, reward: true }];
+        return [{ ...l, qty: l.qty - 1 }, { ...l, key: crypto.randomUUID(), qty: 1, reward: true }];
+      }),
+    );
+  }
+  /** The customer changed (or left the stamp card): free drinks go back to normal price. */
+  function changeMember(m: Member | null) {
+    setMember(m);
+    if (!m?.card?.found) setLines((ls) => ls.map((l) => (l.reward ? { ...l, reward: false } : l)));
   }
 
   function tapItem(it: PosItem) {
@@ -186,6 +216,7 @@ export default function Till({
     setCar({ car_plate: "", car_color: "", parking_spot: "" });
     setCust({ customer_name: "", customer_phone: "", external_ref: "", notes: "" });
     setUsual([]);
+    setMember(null);
     setPaying(null);
     setTendered("");
     setSplitCash("");
@@ -223,6 +254,8 @@ export default function Till({
       if (!split) return setError(t.splitHint);
       payments = split;
     }
+    // Only free drinks (no add-ons): nothing to pay.
+    if (total === 0) payments = [];
     // Prize draw: optional, but if the cashier started filling it in it must be valid.
     const drawFilled = drawOn && total > drawMin && !!(draw.name.trim() || draw.phone.trim());
     if (drawFilled) {
@@ -239,10 +272,11 @@ export default function Till({
       const takenAt = new Date().toISOString();
       const payload: OrderPayload = {
         channel_id: ch.id,
-        lines: lines.map((l) => ({ menu_item_id: l.itemId, qty: l.qty, options: l.options, note: l.note || undefined, unit_price: unitPrice(l) })),
+        lines: lines.map((l) => ({ menu_item_id: l.itemId, qty: l.qty, options: l.options, note: l.note || undefined, unit_price: unitPrice(l), reward: l.reward || undefined })),
         payments,
         ...(needsCar ? car : {}),
         ...cust,
+        ...(member && loyaltyOn ? { loyalty_phone: member.phone } : {}),
         client_ref: ref,
         taken_at: takenAt,
       };
@@ -269,7 +303,7 @@ export default function Till({
       if (res?.kind === "sent") {
         const drawn = drawFilled && !res.drawError;
         if (res.drawError) setDrawErr(explainDraw(res.drawError, t));
-        setDone({ order: res.order, change, drawn });
+        setDone({ order: res.order, change, drawn, member, earn: willEarn });
         // Not entered on the payment screen: the done screen offers it again, so the receipt waits.
         if (drawOn && res.order.total > drawMin && !drawn) heldPrint.current = { id: res.order.id };
         else autoPrint(res.order.id);
@@ -278,7 +312,7 @@ export default function Till({
       // No connection: the order stays saved here and is sent by itself later.
       const local = markOffline(ref) ?? saved;
       const order = { id: ref, ticket_no: local.localNo, invoice_no: 0, total };
-      setDone({ order, change, drawn: drawFilled, local });
+      setDone({ order, change, drawn: drawFilled, local, member, earn: willEarn });
       if (drawOn && total > drawMin && !drawFilled) heldPrint.current = { id: ref, local };
       else autoPrint(ref, local);
     });
@@ -323,7 +357,7 @@ export default function Till({
           unit_price: unitPrice(l),
           line_total: r2(unitPrice(l) * l.qty),
           unit_cost: 0,
-          note: l.note.trim() || null,
+          note: [l.reward ? t.freeDrink : "", l.note.trim()].filter(Boolean).join(" · ") || null,
           sort: i + 1,
           modifiers: l.options.map((id) => {
             const o = optById.get(id);
@@ -476,6 +510,10 @@ export default function Till({
             />
           )}
 
+          {loyaltyOn && (
+            <StampBox t={t} locale={locale} online={online} isManager={isManager} member={member} onChange={changeMember} willEarn={willEarn} freeLeft={freeLeft} />
+          )}
+
           {lines.length === 0 ? (
             <p className="muted py-6 text-center">{t.tapToAdd}</p>
           ) : (
@@ -487,7 +525,10 @@ export default function Till({
                   <li key={l.key} className="rounded-2xl bg-bean-50 p-2">
                     <div className="flex items-start gap-2">
                       <div className="min-w-0 flex-1">
-                        <div className="font-semibold leading-tight">{nm(it, locale)}</div>
+                        <div className="font-semibold leading-tight">
+                          {nm(it, locale)}
+                          {l.reward && <span className="badge ms-1.5 bg-green-100 text-green-800">{t.freeDrink}</span>}
+                        </div>
                         {l.options.length > 0 && (
                           <div className="text-xs text-bean-600">
                             {l.options.map((o) => (optById.get(o) ? nm(optById.get(o)!, locale) : "")).join(" · ")}
@@ -516,10 +557,25 @@ export default function Till({
                       <button
                         type="button"
                         className="btn-secondary btn-sm w-10"
+                        disabled={l.reward}
                         onClick={() => setLines((ls) => ls.map((x) => (x.key === l.key ? { ...x, qty: Math.min(99, x.qty + 1) } : x)))}
                       >
                         +
                       </button>
+                      {canBeFree(l) && (
+                        <button type="button" className="btn-sm rounded-xl bg-green-100 px-2 font-semibold text-green-800" onClick={() => makeFree(l.key)}>
+                          <Icon name="gift" className="h-4 w-4" /> {t.makeFree}
+                        </button>
+                      )}
+                      {l.reward && (
+                        <button
+                          type="button"
+                          className="btn-sm rounded-xl px-2 text-sm font-semibold text-bean-600"
+                          onClick={() => setLines((ls) => ls.map((x) => (x.key === l.key ? { ...x, reward: false } : x)))}
+                        >
+                          {t.undoFree}
+                        </button>
+                      )}
                       {it.groups.length > 0 && (
                         <button
                           type="button"
@@ -735,6 +791,7 @@ export default function Till({
             )}
             {printMsg && <p className="muted mt-2">{printMsg}</p>}
           </div>
+          {done.member && <StampDone t={t} locale={locale} member={done.member} placed={done.order.customer ?? null} offline={!!done.local} earn={done.earn ?? 0} />}
           {done.drawn && <p className="mt-4 rounded-2xl bg-green-50 px-3 py-3 text-center font-bold text-green-800">✓ {t.drawEntered}</p>}
           {drawOn && done.order.total > drawMin && !done.drawn && (
             <DrawEntry
@@ -854,6 +911,7 @@ function explain(msg: string, t: Dict) {
   if (msg.includes("no_price")) return `${t.noPriceSet}: ${msg.split(":").slice(1).join(":").trim()}`;
   if (msg.includes("payment_mismatch")) return t.paymentMismatch;
   if (msg.includes("item_not_available")) return t.itemNotAvailable;
+  if (msg.includes("no_reward") || msg.includes("reward_")) return t.noFreeDrink;
   return `${t.error}: ${msg}`;
 }
 

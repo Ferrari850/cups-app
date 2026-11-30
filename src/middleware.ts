@@ -1,12 +1,15 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/manifest.webmanifest", "/icon", "/apple-icon", "/print-helper/", "/sw.js"];
+const PUBLIC_PATHS = ["/login", "/manifest.webmanifest", "/icon", "/apple-icon", "/print-helper/", "/sw.js", "/my/", "/api/cron/"];
+// Exact public paths (a prefix would also open e.g. /menu for "/me").
+const PUBLIC_EXACT = ["/my"];
 // Paths that never need a login check, so the middleware skips the auth call for them entirely.
-const STATIC_PATHS = ["/manifest.webmanifest", "/icon", "/apple-icon", "/print-helper/", "/sw.js"];
+// Customers' stamp card pages (/my) and the daily birthday job have no staff login either.
+const STATIC_PATHS = ["/manifest.webmanifest", "/icon", "/apple-icon", "/print-helper/", "/sw.js", "/my/", "/api/cron/"];
 
 export async function middleware(request: NextRequest) {
-  if (STATIC_PATHS.some((p) => request.nextUrl.pathname.startsWith(p))) return NextResponse.next();
+  if (STATIC_PATHS.some((p) => request.nextUrl.pathname.startsWith(p)) || PUBLIC_EXACT.includes(request.nextUrl.pathname)) return NextResponse.next();
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -31,7 +34,7 @@ export async function middleware(request: NextRequest) {
   const user = data?.claims?.sub;
 
   const path = request.nextUrl.pathname;
-  if (!user && !PUBLIC_PATHS.some((p) => path.startsWith(p))) {
+  if (!user && !PUBLIC_PATHS.some((p) => path.startsWith(p)) && !PUBLIC_EXACT.includes(path)) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
