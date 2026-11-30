@@ -5,6 +5,9 @@ A phone-friendly web app for running the cafe, in English and Arabic:
 - **Schedule:** weekly shifts, "copy last week", hours per person, and shift swaps (staff ask a colleague, the colleague accepts, a manager approves).
 - **Events:** special events with assigned staff and duties. Staff get a notification, and managers can see who has seen it.
 - **Invoices:** take one or several photos (or upload a PDF). Claude reads the supplier, items and prices (Arabic or English, AED). You check each line, link it to an ingredient once, and the app remembers it next time. When the same ingredient's price changes, owners and managers get an alert.
+- **Customers & stamp card:** customers join at the POS with just their phone, get a stamp per coffee,
+  a free drink every 9 stamps, a birthday drink, and their own private page with their receipts.
+  See [docs/customers.md](docs/customers.md).
 - **Menu costs:** each menu item has a recipe page. Ingredient costs come from the latest invoice prices, so you see the cost per portion, margin and cost % of the selling price (before VAT).
 
 Roles: **owner** (everything, the only one who can make managers), **manager** (everything except changing roles), **staff** (own schedule, swaps, events).

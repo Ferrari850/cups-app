@@ -25,6 +25,16 @@ export async function saveSettings(form: FormData) {
       margin_alert_pct: n("margin_alert_pct", 35),
       // Only sent once the prize draw columns exist (migration 0004).
       ...(form.has("draw_min_total") ? { draw_enabled: form.get("draw_enabled") === "on", draw_min_total: n("draw_min_total", 50) } : {}),
+      // Stamp card fields exist once migration 0013 has run.
+      ...(form.has("stamps_per_reward")
+        ? {
+            loyalty_enabled: form.get("loyalty_enabled") === "on",
+            stamps_per_reward: Math.min(50, Math.max(2, Math.round(n("stamps_per_reward", 9)))),
+            birthday_gift_days: Math.min(31, Math.max(1, Math.round(n("birthday_gift_days", 7)))),
+            stamp_categories: form.getAll("stamp_categories").map(String).filter(Boolean),
+            birthday_messages: form.get("birthday_messages") === "on",
+          }
+        : {}),
       // VAT fields exist once migration 0006 has run.
       ...(form.has("vat_emirate")
         ? {

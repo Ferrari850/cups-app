@@ -24,6 +24,7 @@ const GROUPS: { id: string; key: Key; entries: Entry[] }[] = [
       { href: "/prices", key: "priceList", icon: "tag", staff: false, extra: "talabat" },
       { href: "/channels", key: "channels", icon: "store", staff: false, extra: "talabat delivery" },
       { href: "/addons", key: "addons", icon: "plusCircle", staff: false, extra: "milk extra" },
+      { href: "/customers", key: "customers", icon: "heart", staff: false, extra: "stamp card loyalty birthday" },
       { href: "/draw", key: "prizeDraw", icon: "gift", staff: false },
     ],
   },
