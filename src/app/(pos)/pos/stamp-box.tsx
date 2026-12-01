@@ -6,6 +6,7 @@ import type { Locale } from "@/lib/format";
 import { formatPhone, normalizePhone, type FoundCustomer } from "@/lib/customers";
 import { Icon } from "@/components/icons";
 import StampDots from "@/components/stamp-card";
+import CardQr from "@/components/card-qr";
 import { findCustomer, giveBonusStamps } from "./actions";
 
 /**
@@ -118,6 +119,7 @@ export default function StampBox({
           )}
         </>
       )}
+      {c?.found && online && <CardQr t={t} customerId={c.id} className="block" />}
       {willEarn > 0 && <p className="text-sm font-semibold text-accent-ink">{t.stampsThisOrder.replace("{n}", String(willEarn))}</p>}
       {isManager && c?.found && online && (
         <div className="flex items-center gap-2">

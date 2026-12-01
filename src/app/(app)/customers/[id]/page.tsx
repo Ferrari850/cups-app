@@ -4,6 +4,7 @@ import { requireManager } from "@/lib/session";
 import { PageHeader } from "@/components/ui";
 import SubmitButton from "@/components/submit-button";
 import StampDots from "@/components/stamp-card";
+import CardQr from "@/components/card-qr";
 import { dubaiDate, fmtAED, fmtDate, fmtTime } from "@/lib/format";
 import { birthdayLabel, formatPhone } from "@/lib/customers";
 import { messagingReady } from "@/lib/messaging";
@@ -75,6 +76,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
             <SubmitButton className="btn-primary w-full">{t.giveStamps}</SubmitButton>
           </form>
           <div className="flex flex-wrap gap-2 border-t border-bean-100 pt-3">
+            <CardQr t={t} customerId={c.id} className="w-full" />
             {messagingReady() && (
               <form action={resendLink}>
                 <input type="hidden" name="id" value={c.id} />
