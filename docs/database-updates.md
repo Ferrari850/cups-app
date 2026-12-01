@@ -19,22 +19,21 @@ Nobody pastes SQL into Supabase any more. A new database change is just a new fi
 
 ## One-time setup (Fahad)
 
-### 1. The database connection (GitHub secret)
+### 1. The database password (GitHub secret)
 
-1. Supabase → project **cups-cafe** → **Connect** (top of the page).
-2. Under **Connection string**, pick **Session pooler** (not "Direct connection": GitHub's computers
-   can't reach that one). Copy the URI. It looks like
-   `postgresql://postgres.xxxx:[YOUR-PASSWORD]@aws-1-ap-south-1.pooler.supabase.com:5432/postgres`.
-3. Replace `[YOUR-PASSWORD]` with the database password. If you don't have it: Supabase → Project
-   Settings → Database → **Reset database password** (the app is not affected; it uses API keys).
-4. GitHub → `cups-app` → **Settings → Secrets and variables → Actions → New repository secret**.
-   Name: `SUPABASE_DB_URL`, value: the full URI. Save.
+1. Supabase → project **cups-cafe** → **Project Settings → Database**. If you don't have the database
+   password, click **Reset database password → Generate a password** and copy it (the app is not
+   affected; it uses API keys).
+2. GitHub → `cups-app` → **Settings → Secrets and variables → Actions → New repository secret**.
+   Name: `SUPABASE_DB_PASSWORD`, Secret: paste the password. Save.
+
+The workflow already knows the address of cups-cafe (Session pooler, Mumbai). Instead of the password
+you can also save the whole Session pooler connection string as `SUPABASE_DB_URL`.
 
 ### 2. First run
 
-GitHub → **Actions → Database update → Run workflow** (branch `main`). The first run records the
-updates pasted by hand (0001 to 0009 and 0011) as already done (it checks they are really there first),
-then backs up and applies anything newer.
+GitHub → **Actions → Database update → Run workflow** (branch `main`). The live database already records which updates it has (0001 to 0013), so the run only backs up
+and applies anything newer.
 
 ### 3. Vercel waits for the checks
 
