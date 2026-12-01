@@ -2,9 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { requireManager } from "@/lib/session";
 import { createServiceClient } from "@/lib/supabase/server";
 import { customerLink, messagingReady, sendCustomerMessage, siteUrl } from "@/lib/messaging";
+import { syncWallets } from "@/lib/wallet/sync";
 
 /** Bonus stamps (or a correction with a negative number), with a note. */
 export async function giveStamps(form: FormData) {
@@ -13,7 +15,28 @@ export async function giveStamps(form: FormData) {
   const n = Math.trunc(Number(form.get("stamps")));
   const { error } = await supabase.rpc("give_stamps", { p_customer: id, p_stamps: n, p_note: String(form.get("note") ?? "").slice(0, 120) });
   revalidatePath(`/customers/${id}`);
+  if (!error) syncSoon(id);
   redirect(`/customers/${id}?${error ? "err=1" : "given=" + n}`);
+}
+
+function syncSoon(id: string) {
+  after(async () => {
+    await syncWallets(await siteUrl(), [id]).catch(() => undefined);
+  });
+}
+
+/** A short note on this customer's Wallet card; it shows on their lock screen. Empty clears it. */
+export async function sendWalletMessage(form: FormData) {
+  await requireManager();
+  const id = String(form.get("id") ?? "");
+  const text = String(form.get("message") ?? "").trim().slice(0, 140);
+  const { error } = await createServiceClient()
+    .from("customers")
+    .update({ wallet_message: text || null, wallet_message_at: text ? new Date().toISOString() : null })
+    .eq("id", id);
+  if (!error) syncSoon(id);
+  revalidatePath(`/customers/${id}`);
+  redirect(`/customers/${id}?${error ? "err=1" : "wmsg=1"}`);
 }
 
 /** Switches "double stamps today" on or off (from the customers page). */

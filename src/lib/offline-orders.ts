@@ -14,7 +14,7 @@ import { markPrinted, startPlacing } from "@/lib/device-print";
 import type { ReceiptOrder } from "@/lib/receipt";
 import type { Settings } from "@/lib/pos";
 import type { OrderCustomer } from "@/lib/customers";
-import { welcomeCustomer } from "@/app/(pos)/pos/actions";
+import { walletNudge, welcomeCustomer } from "@/app/(pos)/pos/actions";
 
 export type OrderPayload = {
   channel_id: string;
@@ -159,6 +159,8 @@ export async function sendSaved(o: SavedOrder, timeoutMs = 10_000): Promise<Send
     removeSaved(o.ref);
     // Just joined the stamp card: one welcome message with their link (only if messages are set up).
     if (order.customer?.new) welcomeCustomer(order.customer.id).catch(() => undefined);
+    // New stamps: update the card in their Apple / Google Wallet right away.
+    else if (order.customer) walletNudge(order.customer.id).catch(() => undefined);
     let drawError: string | undefined;
     if (fresh.draw && fresh.draw.name.trim() && fresh.draw.phone.trim()) {
       const r = await supabase

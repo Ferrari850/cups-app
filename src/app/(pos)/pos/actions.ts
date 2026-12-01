@@ -1,10 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { getSession, requireManager } from "@/lib/session";
 import { createServiceClient } from "@/lib/supabase/server";
 import { customerLink, messagingReady, sendCustomerMessage, siteUrl } from "@/lib/messaging";
 import type { CustomerCard, FoundCustomer } from "@/lib/customers";
+import { syncWallets } from "@/lib/wallet/sync";
 
 export type OrderInput = {
   channel_id: string;
@@ -95,7 +97,21 @@ export async function giveBonusStamps(customerId: string, stamps: number): Promi
   const { data, error } = await supabase.rpc("give_stamps", { p_customer: customerId, p_stamps: stamps, p_note: "POS bonus" });
   if (error) return { ok: false, error: error.message };
   revalidatePath("/customers");
+  walletSoon(customerId);
   return { ok: true, card: data as CustomerCard };
+}
+
+/** Sends this customer's new card to their Wallet after the response (the every-minute job is the backup). */
+function walletSoon(customerId: string) {
+  after(async () => {
+    await syncWallets(await siteUrl(), [customerId]).catch(() => undefined);
+  });
+}
+
+/** After a sale with a stamp card: update the card in the customer's Wallet now. */
+export async function walletNudge(customerId: string): Promise<void> {
+  await getSession(); // signed-in staff only
+  walletSoon(customerId);
 }
 
 /** A customer who just joined gets one welcome message with their link (if messages are set up). */

@@ -1,12 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/manifest.webmanifest", "/icon", "/apple-icon", "/print-helper/", "/sw.js", "/my/", "/api/cron/"];
+const PUBLIC_PATHS = ["/login", "/manifest.webmanifest", "/icon", "/apple-icon", "/print-helper/", "/sw.js", "/my/", "/api/cron/", "/api/wallet/"];
 // Exact public paths (a prefix would also open e.g. /menu for "/me").
 const PUBLIC_EXACT = ["/my"];
 // Paths that never need a login check, so the middleware skips the auth call for them entirely.
-// Customers' stamp card pages (/my) and the daily birthday job have no staff login either.
-const STATIC_PATHS = ["/manifest.webmanifest", "/icon", "/apple-icon", "/print-helper/", "/sw.js", "/my/", "/api/cron/"];
+// Customers' stamp card pages (/my), their Wallet cards (/api/wallet) and the scheduled jobs have no staff login either.
+const STATIC_PATHS = ["/manifest.webmanifest", "/icon", "/apple-icon", "/print-helper/", "/sw.js", "/my/", "/api/cron/", "/api/wallet/"];
 
 export async function middleware(request: NextRequest) {
   if (STATIC_PATHS.some((p) => request.nextUrl.pathname.startsWith(p)) || PUBLIC_EXACT.includes(request.nextUrl.pathname)) return NextResponse.next();
