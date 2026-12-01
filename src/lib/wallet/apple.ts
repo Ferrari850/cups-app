@@ -75,7 +75,12 @@ export function passJson(card: WalletCard, cfg: WalletConfig, webServiceURL: str
     { key: "stamps", label: tx.stamps, value: `${card.cardStamps} / ${card.perReward}`, changeMessage: tx.stampsChanged },
     { key: "free", label: tx.free, value: card.freeDrinks, changeMessage: tx.freeChanged },
   ];
-  const auxiliary: Record<string, unknown>[] = [{ key: "member", label: tx.member, value: card.name || `•••${card.phoneEnd}` }];
+  const auxiliary: Record<string, unknown>[] = [
+    // On the front and always there, so a new message changes its value and iOS shows it on the
+    // lock screen (changes to fields on the back of the card are not announced).
+    { key: "news", label: tx.news, value: card.message || tx.noNews, changeMessage: "%@" },
+    { key: "member", label: tx.member, value: card.name || `•••${card.phoneEnd}` },
+  ];
   if (card.giftUntil) auxiliary.push({ key: "gift", label: tx.gift, value: tx.giftValue(card.giftUntil), changeMessage: tx.giftChanged });
   return {
     formatVersion: 1,
@@ -95,8 +100,7 @@ export function passJson(card: WalletCard, cfg: WalletConfig, webServiceURL: str
       secondaryFields: secondary,
       auxiliaryFields: auxiliary,
       backFields: [
-        // Always there, so a new message changes its value and shows on the lock screen.
-        { key: "news", label: tx.news, value: card.message || "—", changeMessage: "%@" },
+        { key: "newsBack", label: tx.news, value: card.message || tx.noNews },
         { key: "link", label: tx.link, value: card.link, attributedValue: `<a href="${card.link}">${tx.link}</a>` },
         { key: "how", label: tx.how, value: tx.howText(card.perReward) },
       ],

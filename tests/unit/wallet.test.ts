@@ -83,7 +83,7 @@ describe("Apple Wallet", () => {
     const card = buildCard(row, settings, BASE);
     const j = passJson(card, { apple_team_id: "ULZ562PCJB", apple_pass_type_id: "pass.com.cups.stamps" } as never, `${BASE}/api/wallet/apple`);
     expect(j).toMatchObject({ serialNumber: row.id, authenticationToken: row.link_token, teamIdentifier: "ULZ562PCJB", webServiceURL: `${BASE}/api/wallet/apple` });
-    const fields = [...j.storeCard.secondaryFields, ...j.storeCard.backFields] as { key: string; value: unknown; changeMessage?: string }[];
+    const fields = [...j.storeCard.secondaryFields, ...j.storeCard.auxiliaryFields, ...j.storeCard.backFields] as { key: string; value: unknown; changeMessage?: string }[];
     expect(fields.find((f) => f.key === "stamps")).toMatchObject({ value: "3 / 9", changeMessage: expect.stringContaining("%@") });
     expect(fields.find((f) => f.key === "news")).toMatchObject({ value: "Double stamps today!", changeMessage: "%@" });
   });

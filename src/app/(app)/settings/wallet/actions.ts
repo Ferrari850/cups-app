@@ -104,6 +104,8 @@ export async function messageAllCards(form: FormData) {
   await requireOwner();
   const text = String(form.get("message") ?? "").trim().slice(0, 140);
   const db = createServiceClient();
+  const { data: cur } = await db.from("cafe_settings").select("wallet_message").maybeSingle();
+  if (text && text === cur?.wallet_message) back("err=same_msg#message");
   const { error } = await db
     .from("cafe_settings")
     .update({ wallet_message: text || null, wallet_message_at: text ? new Date().toISOString() : null })
