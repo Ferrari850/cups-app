@@ -9,6 +9,7 @@ import LangToggle from "@/components/lang-toggle";
 import StampDots from "@/components/stamp-card";
 import SubmitButton from "@/components/submit-button";
 import { Icon } from "@/components/icons";
+import WalletButtons from "@/components/wallet-buttons";
 import { deleteMyData, saveMyProfile } from "../actions";
 import { getMe } from "../data";
 
@@ -79,6 +80,7 @@ export default async function MyCard({ params, searchParams }: { params: Promise
           )}
         </p>
         <p className="muted text-xs">{t.myHowStamps.replace("{n}", String(per))}</p>
+        <WalletButtons token={token} t={t} />
       </section>
 
       <section className="card space-y-2">

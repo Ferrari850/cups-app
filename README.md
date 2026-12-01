@@ -8,6 +8,8 @@ A phone-friendly web app for running the cafe, in English and Arabic:
 - **Customers & stamp card:** customers join at the POS with just their phone, get a stamp per coffee,
   a free drink every 9 stamps, a birthday drink, and their own private page with their receipts.
   See [docs/customers.md](docs/customers.md).
+- **Wallet stamp card:** customers add their card to Apple Wallet or Google Wallet; stamps update by
+  themselves, with lock-screen notifications. Set up in POS settings > Wallet card. See [docs/wallet.md](docs/wallet.md).
 - **Menu costs:** each menu item has a recipe page. Ingredient costs come from the latest invoice prices, so you see the cost per portion, margin and cost % of the selling price (before VAT).
 
 Roles: **owner** (everything, the only one who can make managers), **manager** (everything except changing roles), **staff** (own schedule, swaps, events).

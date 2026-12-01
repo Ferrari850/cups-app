@@ -4,10 +4,13 @@ import { requireManager } from "@/lib/session";
 import { PageHeader } from "@/components/ui";
 import SubmitButton from "@/components/submit-button";
 import StampDots from "@/components/stamp-card";
+import CardQr from "@/components/card-qr";
 import { dubaiDate, fmtAED, fmtDate, fmtTime } from "@/lib/format";
 import { birthdayLabel, formatPhone } from "@/lib/customers";
 import { messagingReady } from "@/lib/messaging";
-import { deleteCustomer, giveStamps, resendLink } from "../actions";
+import { deleteCustomer, giveStamps, resendLink, sendWalletMessage } from "../actions";
+import { createServiceClient } from "@/lib/supabase/server";
+import { appleReady, googleReady, walletConfig } from "@/lib/wallet/config";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +18,7 @@ type Event = { id: string; kind: string; stamps: number; note: string | null; or
 type Order = { id: string; invoice_no: number; total: number; status: string; created_at: string };
 type Message = { id: string; kind: string; status: string; error: string | null; created_at: string };
 
-export default async function CustomerPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ given?: string; err?: string; msg?: string }> }) {
+export default async function CustomerPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ given?: string; err?: string; msg?: string; wmsg?: string }> }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const { supabase, t, locale } = await requireManager();
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
@@ -27,6 +30,11 @@ export default async function CustomerPage({ params, searchParams }: { params: P
     supabase.from("cafe_settings").select("stamps_per_reward").maybeSingle(),
   ]);
   if (!c) notFound();
+  const wcfg = await walletConfig();
+  const walletOn = appleReady(wcfg) || googleReady(wcfg);
+  const { count: iphones } = walletOn
+    ? await createServiceClient().from("wallet_registrations").select("device_id", { count: "exact", head: true }).eq("customer_id", id)
+    : { count: 0 };
   const per = Number(st.data?.stamps_per_reward ?? 9);
   const gift = c.birthday_gift_until && c.birthday_gift_until >= dubaiDate();
   const events = (ev.data ?? []) as Event[];
@@ -39,6 +47,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
       <PageHeader title={c.name ?? formatPhone(c.phone)} back="/customers" />
       {sp.given && <p className="card mb-3 text-green-700">✓ {t.stampsGiven.replace("{n}", sp.given)}</p>}
       {sp.err && <p className="card mb-3 text-red-700">{t.error}</p>}
+      {sp.wmsg && <p className="card mb-3 text-green-700">✓ {t.walletMessageSent}</p>}
       {sp.msg && <p className="card mb-3">{sp.msg === "sent" ? `✓ ${t.linkSent}` : sp.msg === "off" ? t.messagesOff : t.linkNotSent}</p>}
 
       <div className="grid gap-3 lg:grid-cols-2">
@@ -75,6 +84,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
             <SubmitButton className="btn-primary w-full">{t.giveStamps}</SubmitButton>
           </form>
           <div className="flex flex-wrap gap-2 border-t border-bean-100 pt-3">
+            <CardQr t={t} customerId={c.id} className="w-full" />
             {messagingReady() && (
               <form action={resendLink}>
                 <input type="hidden" name="id" value={c.id} />
@@ -87,6 +97,22 @@ export default async function CustomerPage({ params, searchParams }: { params: P
             </form>
           </div>
         </section>
+
+        {walletOn && (
+          <section className="card space-y-3">
+            <h2 className="eyebrow">{t.walletCard}</h2>
+            <p className="text-sm">
+              {iphones ? `✓ ${t.walletOnIphones.replace("{n}", String(iphones))}` : t.walletNotOnIphone}
+              {c.google_wallet_at && <> · ✓ {t.walletGoogleOpened}</>}
+            </p>
+            <form action={sendWalletMessage} className="space-y-2">
+              <input type="hidden" name="id" value={c.id} />
+              <input name="message" maxLength={140} defaultValue={c.wallet_message ?? ""} placeholder={t.walletMessagePh} className="input" />
+              <p className="muted text-xs">{t.walletMessageHint}</p>
+              <SubmitButton className="btn-secondary btn-sm">{t.walletMessageSend}</SubmitButton>
+            </form>
+          </section>
+        )}
 
         <section className="card">
           <h2 className="eyebrow mb-2">{t.stampHistory}</h2>

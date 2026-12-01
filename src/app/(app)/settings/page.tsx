@@ -113,6 +113,9 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               <input type="checkbox" name="birthday_messages" defaultChecked={s.birthday_messages} /> {t.birthdayMessagesOn}
             </label>
             <p className="muted text-xs">{t.stampSettingsHint}</p>
+            <a href="/settings/wallet" className="btn-secondary btn-sm">
+              {t.walletCard} →
+            </a>
           </section>
         )}
         <section className="card space-y-3">
