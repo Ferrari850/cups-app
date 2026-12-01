@@ -1,9 +1,9 @@
 # Database update: when a change reaches main, run the tests, back up the live database, then
 # apply any new files in supabase/migrations. Nobody needs to paste SQL into Supabase any more.
 #
-# Needs one repository secret (Settings > Secrets and variables > Actions):
-#   SUPABASE_DB_URL  the "Session pooler" connection string from Supabase (Connect button),
-#                    with the database password filled in.
+# Needs one repository secret (Settings > Secrets and variables > Actions), either:
+#   SUPABASE_DB_PASSWORD  just the database password (the address of cups-cafe is below), or
+#   SUPABASE_DB_URL       the full "Session pooler" connection string, password filled in.
 name: Database update
 
 on:
@@ -30,15 +30,33 @@ jobs:
     timeout-minutes: 20
     env:
       DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      # cups-cafe (Mumbai). Not secret: without the password it opens nothing.
+      PROJECT_REF: chqervszensbqbumvikx
+      POOLER_HOSTS: aws-1-ap-south-1.pooler.supabase.com aws-0-ap-south-1.pooler.supabase.com
     steps:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
           version: 3.4.0
-      - name: Check the database secret is set
+      - name: Connect to the live database
         run: |
+          if [ -z "$DB_URL" ] && [ -n "$DB_PASSWORD" ]; then
+            pw=$(python3 -c 'import os, urllib.parse; print(urllib.parse.quote(os.environ["DB_PASSWORD"], safe=""))')
+            for host in $POOLER_HOSTS; do
+              url="postgresql://postgres.${PROJECT_REF}:${pw}@${host}:5432/postgres"
+              echo "::add-mask::$url"
+              if PGCONNECT_TIMEOUT=15 psql "$url" -tAqc 'select 1' >/dev/null 2>&1; then
+                DB_URL="$url"
+                echo "Connected through $host"
+                break
+              fi
+            done
+            [ -n "$DB_URL" ] || { echo "::error::Could not sign in to the database with SUPABASE_DB_PASSWORD. Check the password (Supabase > Project Settings > Database)."; exit 1; }
+            echo "DB_URL=$DB_URL" >> "$GITHUB_ENV"
+          fi
           if [ -z "$DB_URL" ]; then
-            echo "::error::Add the SUPABASE_DB_URL secret (GitHub > Settings > Secrets and variables > Actions). See docs/database-updates.md"
+            echo "::error::Add the SUPABASE_DB_PASSWORD secret (GitHub > Settings > Secrets and variables > Actions). See docs/database-updates.md"
             exit 1
           fi
       - name: What needs updating
