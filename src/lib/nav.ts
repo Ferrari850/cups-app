@@ -113,3 +113,23 @@ export function navGroups(t: Dict, isManager: boolean): NavGroup[] {
       })),
   })).filter((g) => g.links.length > 0);
 }
+
+export type QuickAction = { id: string; label: string; icon: IconName; keywords: string; href?: string; run?: "theme" | "lang" | "signout" };
+
+/** Shortcuts in the page finder. Each one only for the people allowed to use it. */
+export function quickActions(t: Dict, isManager: boolean): QuickAction[] {
+  const all: (QuickAction & { staff: boolean })[] = [
+    { id: "sale", label: t.qaNewSale, icon: "cart", href: "/pos", staff: true, keywords: "new sale order pos till" },
+    { id: "invoice", label: t.newInvoice, icon: "camera", href: "/invoices/new", staff: false, keywords: "add invoice photo scan supplier" },
+    { id: "event", label: t.newEvent, icon: "star", href: "/events/new", staff: false, keywords: "new event booking" },
+    { id: "today", label: t.qaSalesToday, icon: "chart", href: "/reports?range=today", staff: false, keywords: "sales today report" },
+    { id: "month", label: t.qaSalesMonth, icon: "chart", href: "/reports?range=month", staff: false, keywords: "sales month report" },
+    { id: "theme", label: t.switchTheme, icon: "moon", run: "theme", staff: true, keywords: "dark light theme mode" },
+    { id: "lang", label: t.switchLang, icon: "globe", run: "lang", staff: true, keywords: "language arabic english عربي" },
+    { id: "signout", label: t.signOut, icon: "logout", run: "signout", staff: true, keywords: "sign out log out logout" },
+  ];
+  return all
+    .filter((a) => isManager || a.staff)
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    .map(({ staff, ...a }) => ({ ...a, keywords: `${a.label} ${a.keywords}`.toLowerCase() }));
+}

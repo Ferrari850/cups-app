@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "./icons";
 import type { NavGroup } from "@/lib/nav";
+import { OPEN_EVENT } from "./command-palette";
 
 type Labels = { find: string; noMatch: string };
 
@@ -285,7 +286,6 @@ export function AppSidebar({
         </Link>
       </aside>
       </div>
-      <CommandPalette groups={groups} home={home} labels={labels} />
     </>
   );
 }
@@ -412,7 +412,6 @@ export function PhoneTopNav({ groups, tabs, logo, labels }: { groups: NavGroup[]
 
 /* ---------- Ctrl/⌘ K: jump to any page from the keyboard ---------- */
 
-const OPEN_EVENT = "cups:palette";
 
 /** Looks like a search box; opens the page finder. Shows the keyboard shortcut on computers. */
 export function PaletteButton({ label, keys, compact }: { label: string; keys: string; compact?: boolean }) {
@@ -437,125 +436,5 @@ export function PaletteButton({ label, keys, compact }: { label: string; keys: s
         {mac ? "⌘ K" : keys}
       </kbd>
     </button>
-  );
-}
-
-function CommandPalette({ groups, home, labels }: { groups: NavGroup[]; home: string; labels: Labels & { goTo: string } }) {
-  const router = useRouter();
-  const [open, setOpen] = useState(false);
-  const [q, setQ] = useState("");
-  const [sel, setSel] = useState(0);
-  const input = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLUListElement>(null);
-
-  const all = useMemo(
-    () => [{ id: "home", label: "", links: [{ href: "/", label: home, icon: "home" as IconName, keywords: `home ${home}`.toLowerCase() }] }, ...groups],
-    [groups, home],
-  );
-  const shown = filterGroups(all, q);
-  const flat = shown.flatMap((g) => g.links);
-
-  const close = useCallback(() => {
-    setOpen(false);
-    setQ("");
-    setSel(0);
-  }, []);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setOpen((o) => !o);
-        return;
-      }
-      // "/" jumps to the page's search box, or opens the page finder when there is none.
-      const el = e.target as HTMLElement;
-      if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !el.closest("input, textarea, select, [contenteditable=true]")) {
-        e.preventDefault();
-        const search = document.querySelector<HTMLInputElement>("main input[type=search]");
-        if (search) search.focus();
-        else setOpen(true);
-      }
-    };
-    const onOpen = () => setOpen(true);
-    window.addEventListener("keydown", onKey);
-    window.addEventListener(OPEN_EVENT, onOpen);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener(OPEN_EVENT, onOpen);
-    };
-  }, []);
-  useEffect(() => {
-    if (open) requestAnimationFrame(() => input.current?.focus());
-  }, [open]);
-  useEffect(() => setSel(0), [q]);
-  useEffect(() => {
-    listRef.current?.querySelector(`[data-i="${sel}"]`)?.scrollIntoView({ block: "nearest" });
-  }, [sel]);
-
-  if (!open) return null;
-
-  const go = (href: string) => {
-    close();
-    router.push(href);
-  };
-  const onKeyDown: React.KeyboardEventHandler<HTMLInputElement> = (e) => {
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setSel((s) => Math.min(s + 1, flat.length - 1));
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setSel((s) => Math.max(s - 1, 0));
-    } else if (e.key === "Enter" && flat[sel]) {
-      e.preventDefault();
-      go(flat[sel].href);
-    } else if (e.key === "Escape") {
-      close();
-    }
-  };
-
-  let i = -1;
-  return (
-    <div className="fixed inset-0 z-[60] scrim flex animate-fade-in items-start justify-center px-4 pt-[max(1rem,12vh)]" onClick={close} role="presentation">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={labels.goTo}
-        className="glass-panel w-full max-w-lg animate-pop-in overflow-hidden rounded-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="border-b border-bean-100 p-2">
-          <SearchBox q={q} setQ={setQ} label={labels.find} inputRef={input} onKeyDown={onKeyDown} />
-        </div>
-        <ul ref={listRef} className="max-h-[min(60vh,28rem)] overflow-y-auto p-1.5" role="listbox">
-          {flat.length === 0 && <li className="muted px-3 py-6 text-center">{labels.noMatch}</li>}
-          {shown.map((g) => (
-            <li key={g.id} role="presentation">
-              {g.label && <div className="px-2.5 pt-2.5 pb-1 text-xs font-medium text-bean-500">{g.label}</div>}
-              <ul role="presentation">
-                {g.links.map((l) => {
-                  i += 1;
-                  const n = i;
-                  return (
-                    <li key={l.href} role="option" aria-selected={n === sel} data-i={n}>
-                      <button
-                        type="button"
-                        onMouseMove={() => setSel(n)}
-                        onClick={() => go(l.href)}
-                        className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-start text-sm ${n === sel ? "bg-bean-100 text-bean-900" : "text-bean-700"}`}
-                      >
-                        <Icon name={l.icon} className="h-4 w-4 shrink-0 text-bean-500" />
-                        <span className="flex-1 truncate">{l.label}</span>
-                        {n === sel && <Icon name="chevron" className="h-4 w-4 text-bean-300 rtl:rotate-180" />}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
   );
 }

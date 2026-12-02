@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { getAuth, getSession } from "@/lib/session";
-import { navGroups, phoneTabs } from "@/lib/nav";
+import { navGroups, phoneTabs, quickActions } from "@/lib/nav";
 import { cookies } from "next/headers";
 import BottomNav, { type NavItem } from "@/components/bottom-nav";
 import { AppSidebar, Breadcrumbs, PaletteButton, PhoneTopNav } from "@/components/nav-menu";
+import CommandPalette from "@/components/command-palette";
 import PageWidth from "@/components/page-width";
 import { Icon } from "@/components/icons";
 import { ThemeButton } from "@/components/theme";
@@ -63,6 +64,38 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </main>
       </div>
       <BottomNav items={items} />
+      <CommandPalette
+        groups={groups}
+        home={t.home}
+        actions={quickActions(t, isManager)}
+        locale={locale}
+        labels={{
+          goTo: t.navGoTo,
+          placeholder: isManager ? t.searchPlaceholder : t.searchPlaceholderStaff,
+          pages: t.searchPages,
+          actions: t.searchActions,
+          recent: t.searchRecent,
+          visited: t.searchVisited,
+          loading: t.searchLoading,
+          none: t.searchNone,
+          noneHint: t.searchNoneHint,
+          start: t.searchStart,
+          clear: t.clear,
+          cancel: t.searchCancel,
+          keysMove: t.searchKeysMove,
+          keysOpen: t.searchKeysOpen,
+          keysClose: t.searchKeysClose,
+          kinds: {
+            orders: t.searchOrders,
+            customers: t.searchCustomers,
+            staff: t.searchStaff,
+            products: t.searchProducts,
+            ingredients: t.searchIngredients,
+            invoices: t.searchInvoices,
+            events: t.searchEvents,
+          },
+        }}
+      />
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { Icon } from "./icons";
 export type ThemeChoice = "system" | "light" | "dark";
 
 /** Saves the choice on this device (cookie, so the server paints the right colors on first load). */
-function applyTheme(choice: ThemeChoice) {
+export function applyTheme(choice: ThemeChoice) {
   const root = document.documentElement;
   if (choice === "system") {
     root.removeAttribute("data-theme");
@@ -23,7 +23,7 @@ function currentChoice(): ThemeChoice {
   return v === "light" || v === "dark" ? v : "system";
 }
 
-function isDarkNow() {
+export function isDarkNow() {
   const c = currentChoice();
   return c === "dark" || (c === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
 }
