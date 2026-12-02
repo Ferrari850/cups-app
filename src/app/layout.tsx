@@ -12,6 +12,8 @@ import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
 import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
 import "./globals.css";
 import { getLocale } from "@/lib/session";
+import Toaster from "@/components/toaster";
+import Tooltips from "@/components/tooltips";
 
 export const metadata: Metadata = {
   title: "Cups",
@@ -41,7 +43,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       data-theme={theme === "light" || theme === "dark" ? theme : undefined}
       suppressHydrationWarning
     >
-      <body className="min-h-dvh antialiased">{children}</body>
+      <body className="min-h-dvh antialiased">
+        {children}
+        <Toaster />
+        <Tooltips />
+      </body>
     </html>
   );
 }

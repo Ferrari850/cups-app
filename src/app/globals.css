@@ -45,6 +45,45 @@
   --radius-3xl: 0.875rem;
   --font-weight-extrabold: 700;
   --font-sans: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Roboto, Tahoma, sans-serif;
+
+  /* Motion: one timing scale for the whole app. Short and decelerating, so things feel quick
+     and settle softly. Only opacity and transform move, which stays smooth on older phones. */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: var(--ease-out);
+  --animate-fade-in: fade-in 160ms var(--ease-out) backwards;
+  --animate-pop-in: pop-in 180ms var(--ease-out) backwards;
+  --animate-sheet-up: sheet-up 240ms var(--ease-out) backwards;
+  --animate-slide-in: slide-in 220ms var(--ease-out) backwards;
+  --animate-drop-down: drop-down 160ms var(--ease-out) backwards;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-check: check 360ms var(--ease-out) backwards;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  }
+  @keyframes sheet-up {
+    from { transform: translateY(100%); }
+  }
+  @keyframes slide-in {
+    from { transform: translateX(calc(-100% * var(--dir, 1))); }
+  }
+  @keyframes drop-down {
+    from { opacity: 0; transform: translateY(-4px); }
+  }
+  @keyframes shimmer {
+    from { background-position: 150% 0; }
+    to { background-position: -50% 0; }
+  }
+  @keyframes check {
+    0% { opacity: 0; transform: scale(0.6); }
+    60% { opacity: 1; transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
 }
 
 /* Dark colors. Used when the person picks Dark, or picks nothing and the device is in dark mode. */
@@ -143,6 +182,32 @@
 html {
   -webkit-tap-highlight-color: transparent;
 }
+/* Slide-ins come from the reading start: the left in English, the right in Arabic. */
+[dir="rtl"] {
+  --dir: -1;
+}
+/* Taps act at once: no double-tap zoom wait on buttons and links. */
+a,
+button,
+summary,
+label,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+/* People who ask their device for less motion get none: things just appear. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 
 body {
   background: var(--color-page);
@@ -171,8 +236,12 @@ body {
 @utility tile {
   @apply rounded-lg bg-bean-50 p-3;
 }
+/* Buttons: hover tint on a mouse (Tailwind only applies hover where the device can hover),
+   a quick press-in on every device, and a clear "can't use this" look when disabled. */
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap transition-colors select-none disabled:opacity-50 fine:min-h-9 fine:px-3.5;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap select-none fine:min-h-9 fine:px-3.5;
+  @apply transition-[background-color,border-color,color,opacity,transform] duration-150 not-disabled:active:scale-[0.97] active:duration-75;
+  @apply disabled:cursor-not-allowed disabled:opacity-45 disabled:saturate-50 aria-disabled:pointer-events-none aria-disabled:opacity-45;
 }
 @utility btn-primary {
   @apply btn bg-accent text-on-accent hover:bg-accent-strong active:bg-accent-strong;
@@ -183,11 +252,12 @@ body {
 @utility btn-danger {
   @apply btn border border-red-200 bg-surface text-red-700 hover:bg-red-50 active:bg-red-50;
 }
+/* Small buttons stay 44px tall on a touch screen, compact only for a mouse. */
 @utility btn-sm {
-  @apply min-h-9 rounded-md px-3 text-xs fine:min-h-8 fine:px-2.5;
+  @apply min-h-11 rounded-md px-3 text-xs fine:min-h-8 fine:px-2.5;
 }
 @utility icon-btn {
-  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-bean-700 transition-colors hover:bg-bean-100 hover:text-bean-900 active:bg-bean-100 fine:h-9 fine:w-9;
+  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-bean-700 transition-[background-color,color,transform] hover:bg-bean-100 hover:text-bean-900 active:scale-90 active:bg-bean-100 active:duration-75 fine:h-9 fine:w-9;
 }
 /* Page side padding that also clears the notch when a phone is turned sideways. */
 @utility px-safe {
@@ -195,7 +265,7 @@ body {
   padding-right: max(1rem, env(safe-area-inset-right));
 }
 @utility input {
-  @apply block w-full min-h-11 rounded-lg border border-bean-200 bg-surface px-3 text-base text-bean-900 outline-none transition-colors placeholder:text-bean-500 hover:border-bean-300 focus:border-accent focus:ring-3 focus:ring-accent-soft fine:min-h-9 fine:text-sm;
+  @apply block w-full min-h-11 rounded-lg border border-bean-200 bg-surface px-3 text-base text-bean-900 outline-none transition-colors placeholder:text-bean-500 hover:border-bean-300 focus:border-accent focus:ring-3 focus:ring-accent-soft disabled:cursor-not-allowed disabled:bg-bean-50 disabled:text-bean-500 fine:min-h-9 fine:text-sm;
 }
 @utility label {
   @apply mb-1.5 block text-[13px] font-medium text-bean-700;
@@ -224,7 +294,7 @@ body {
   @apply flex gap-0.5 rounded-lg bg-bean-100 p-0.5 text-sm font-medium;
 }
 @utility seg-item {
-  @apply flex min-h-10 items-center justify-center rounded-md px-3 text-center text-bean-600 transition-colors hover:text-bean-900 fine:min-h-8;
+  @apply flex min-h-11 items-center justify-center rounded-md px-3 text-center text-bean-600 transition-[background-color,color,box-shadow] hover:text-bean-900 active:bg-bean-200/60 fine:min-h-8;
 }
 @utility seg-on {
   @apply bg-raised text-bean-900 shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_rgb(0_0_0/0.04)] hover:text-bean-900;
@@ -253,7 +323,7 @@ body {
     @apply border-t border-bean-100 px-3 py-2.5 align-middle;
   }
   & :where(tbody tr) {
-    @apply transition-colors hover:bg-bean-50;
+    @apply transition-colors hover:bg-bean-50 active:bg-bean-100;
   }
   & :where(th:first-child, td:first-child) {
     @apply ps-4;
@@ -268,6 +338,17 @@ body {
 /* Space between the blocks of a page: tighter on phones, roomier on big screens. */
 @utility stack {
   @apply flex flex-col gap-4 md:gap-5;
+}
+/* A placeholder block while data loads: a soft sweep from start to end (still when motion is off). */
+@utility skeleton {
+  @apply rounded-md;
+  background: linear-gradient(90deg, var(--color-bean-100) 0%, var(--color-bean-50) 50%, var(--color-bean-100) 100%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+/* Pressed state for a whole row or tile that is one big tap target. */
+@utility pressable {
+  @apply transition-[background-color,transform] active:bg-bean-100 active:duration-75;
 }
 /* Column heading for tables. */
 @utility th {
@@ -377,5 +458,44 @@ body {
   select,
   textarea {
     font-size: 16px;
+  }
+}
+
+/* Tooltip bubble drawn by components/tooltips.tsx for any element with data-tip. */
+.tip {
+  position: fixed;
+  z-index: 80;
+  max-width: 16rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--color-bean-900);
+  color: var(--color-page);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  pointer-events: none;
+  animation: var(--animate-fade-in);
+}
+.tip kbd {
+  margin-inline-start: 6px;
+  font-family: inherit;
+  opacity: 0.65;
+}
+
+/* Folding sections open with a short fade, and their arrow turns. */
+details[open] > :not(summary) {
+  animation: var(--animate-drop-down);
+}
+details > summary {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Checkboxes and radios big enough for a thumb. */
+@media (pointer: coarse) {
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 1.25rem;
+    height: 1.25rem;
   }
 }

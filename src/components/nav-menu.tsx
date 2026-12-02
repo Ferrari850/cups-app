@@ -95,6 +95,23 @@ export function AppSidebar({
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  // Swipe the open menu back toward its edge to close it (the X button does the same).
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const swipeClose = {
+    onTouchStart: (e: React.TouchEvent) => {
+      swipe.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    },
+    onTouchEnd: (e: React.TouchEvent) => {
+      const s0 = swipe.current;
+      swipe.current = null;
+      if (!s0) return;
+      const dx = e.changedTouches[0].clientX - s0.x;
+      const dy = e.changedTouches[0].clientY - s0.y;
+      const rtl = document.documentElement.dir === "rtl";
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && (rtl ? dx > 0 : dx < 0)) setOpen(false);
+    },
+  };
+
   // Labels show on lg screens, or on md when the overlay is open.
   const text = open ? "inline" : "hidden lg:inline";
   const item = (href: string, label: string, icon: IconName) => {
@@ -102,9 +119,12 @@ export function AppSidebar({
     return (
       <Link
         href={href}
-        title={label}
+        aria-label={open ? undefined : label}
+        data-tip={open ? undefined : label}
+        data-tip-side="end"
+        data-tip-rail=""
         aria-current={on ? "page" : undefined}
-        className={`group/item relative flex items-center gap-2.5 rounded-md text-sm transition-colors ${
+        className={`group/item relative flex items-center gap-2.5 rounded-md text-sm transition-[background-color,color] active:bg-bean-100 ${
           open ? "px-2.5 py-2" : "justify-center py-2.5 lg:justify-start lg:px-2.5 lg:py-1.5"
         } ${on ? "bg-accent-soft font-medium text-accent-ink" : "text-bean-700 hover:bg-bean-100 hover:text-bean-900"}`}
       >
@@ -117,19 +137,21 @@ export function AppSidebar({
 
   return (
     <>
-      {open && <div className="fixed inset-0 z-40 bg-black/30 lg:hidden" onClick={() => setOpen(false)} aria-hidden />}
+      {open && <div className="fixed inset-0 z-40 animate-fade-in bg-black/30 lg:hidden" onClick={() => setOpen(false)} aria-hidden />}
       {/* The outer box keeps the rail's room in the layout while the full menu floats over the page. */}
       <div className="hidden w-[calc(4.25rem+env(safe-area-inset-left))] shrink-0 md:block lg:w-[calc(15rem+env(safe-area-inset-left))]">
       <aside
         className={`flex h-dvh flex-col border-e border-bean-200 bg-surface pt-[env(safe-area-inset-top)] ps-[env(safe-area-inset-left)] ${
-          open ? "fixed inset-y-0 start-0 z-50 w-72 shadow-float" : "sticky top-0 w-full"
+          open ? "fixed inset-y-0 start-0 z-50 w-72 animate-slide-in shadow-float" : "sticky top-0 w-full"
         }`}
+        {...(open ? swipeClose : {})}
       >
         <div className={`flex h-14 shrink-0 items-center gap-2 ${open ? "px-3" : "justify-center lg:justify-start lg:px-4"}`}>
           <button
             type="button"
             className="icon-btn lg:hidden"
             aria-label={open ? labels.hide : labels.show}
+            data-tip={open ? labels.hide : labels.show}
             aria-expanded={open}
             onClick={() => setOpen((o) => !o)}
           >
@@ -160,7 +182,9 @@ export function AppSidebar({
         {/* Language, theme and sign out live on the More page. */}
         <Link
           href="/more"
-          title={profile.name}
+          data-tip={open ? undefined : profile.name}
+          data-tip-side="end"
+          data-tip-rail=""
           className={`flex shrink-0 items-center gap-2.5 border-t border-bean-200 py-3 transition-colors hover:bg-bean-50 ${open ? "px-4" : "justify-center lg:justify-start lg:px-4"} pb-[max(0.75rem,env(safe-area-inset-bottom))]`}
         >
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-on-accent">{initial}</span>
@@ -186,7 +210,7 @@ export function PaletteButton({ label, keys, compact }: { label: string; keys: s
   useEffect(() => setMac(/Mac|iPhone|iPad/.test(navigator.platform)), []);
   if (compact) {
     return (
-      <button type="button" className="icon-btn" aria-label={label} title={label} onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>
+      <button type="button" className="icon-btn" aria-label={label} data-tip={label} data-tip-keys={mac ? "⌘ K" : keys} onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>
         <Icon name="search" className="h-5 w-5" />
       </button>
     );
@@ -232,6 +256,15 @@ function CommandPalette({ groups, home, labels }: { groups: NavGroup[]; home: st
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setOpen((o) => !o);
+        return;
+      }
+      // "/" jumps to the page's search box, or opens the page finder when there is none.
+      const el = e.target as HTMLElement;
+      if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !el.closest("input, textarea, select, [contenteditable=true]")) {
+        e.preventDefault();
+        const search = document.querySelector<HTMLInputElement>("main input[type=search]");
+        if (search) search.focus();
+        else setOpen(true);
       }
     };
     const onOpen = () => setOpen(true);
@@ -273,12 +306,12 @@ function CommandPalette({ groups, home, labels }: { groups: NavGroup[]; home: st
 
   let i = -1;
   return (
-    <div className="fixed inset-0 z-[60] flex items-start justify-center bg-black/30 px-4 pt-[max(1rem,12vh)]" onClick={close} role="presentation">
+    <div className="fixed inset-0 z-[60] flex animate-fade-in items-start justify-center bg-black/30 px-4 pt-[max(1rem,12vh)]" onClick={close} role="presentation">
       <div
         role="dialog"
         aria-modal="true"
         aria-label={labels.goTo}
-        className="w-full max-w-lg overflow-hidden rounded-2xl bg-surface shadow-float"
+        className="w-full max-w-lg animate-pop-in overflow-hidden rounded-2xl bg-surface shadow-float"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="border-b border-bean-100 p-2">

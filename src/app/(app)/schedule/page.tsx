@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SwipeNav from "@/components/swipe-nav";
 import { getSession } from "@/lib/session";
 import { addDays, dubaiDate, dubaiInstant, fmtDate, fmtDay, fmtTime, hoursBetween, weekStart } from "@/lib/format";
 import { Empty } from "@/components/ui";
@@ -87,7 +88,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
   };
 
   return (
-    <>
+    <SwipeNav prev={link(addDays(week, -7))} next={link(addDays(week, 7))}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 md:mb-5">
         <h1 className="h1">{t.schedule}</h1>
         <div className="seg">
@@ -99,13 +100,13 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
       {/* Toolbar: week picker, then the manager's buttons. Wraps to two lines on a phone. */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="flex flex-1 items-center rounded-lg border border-bean-200 bg-surface sm:flex-none">
-          <Link href={link(addDays(week, -7))} className="icon-btn" aria-label={t.prevWeek}>
+          <Link href={link(addDays(week, -7))} className="icon-btn" aria-label={t.prevWeek} data-tip={t.prevWeek}>
             <Icon name="chevron" className="h-5 w-5 rotate-180 rtl:rotate-0" />
           </Link>
           <span className="num flex-1 px-2 text-center text-sm font-medium whitespace-nowrap sm:min-w-40">
             {fmtDate(days[0] + "T12:00:00Z", locale)} – {fmtDate(days[6] + "T12:00:00Z", locale)}
           </span>
-          <Link href={link(addDays(week, 7))} className="icon-btn" aria-label={t.nextWeek}>
+          <Link href={link(addDays(week, 7))} className="icon-btn" aria-label={t.nextWeek} data-tip={t.nextWeek}>
             <Icon name="chevron" className="h-5 w-5 rtl:rotate-180" />
           </Link>
         </div>
@@ -227,6 +228,6 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
         </section>
       )}
       {shifts.length === 0 && !isManager && <div className="mt-4"><Empty icon="calendar" title={t.emptyShiftsTitle}>{t.emptyShifts}</Empty></div>}
-    </>
+    </SwipeNav>
   );
 }

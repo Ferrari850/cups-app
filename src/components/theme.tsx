@@ -48,7 +48,7 @@ function useThemeState() {
 export function ThemeButton({ label }: { label: string }) {
   const s = useThemeState();
   return (
-    <button type="button" className="icon-btn" aria-label={label} title={label} onClick={() => applyTheme(isDarkNow() ? "light" : "dark")}>
+    <button type="button" className="icon-btn" aria-label={label} data-tip={label} onClick={() => applyTheme(isDarkNow() ? "light" : "dark")}>
       <Icon name={s?.dark ? "moon" : "sun"} className="h-5 w-5" />
     </button>
   );

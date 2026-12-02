@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SwipeNav from "@/components/swipe-nav";
 import { getSession } from "@/lib/session";
 import { dubaiDate, fmtAED, fmtTime, addDays } from "@/lib/format";
 import { missingTable } from "@/lib/pos";
@@ -28,12 +29,13 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const open = rows.filter((r) => r.status !== "done" && r.status !== "cancelled").length;
 
   return (
+    <SwipeNav prev={`/orders?day=${addDays(day, -1)}`} next={day < today ? `/orders?day=${addDays(day, 1)}` : undefined}>
     <div className="mx-auto max-w-6xl">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="seg">
-          <Link href={`/orders?day=${addDays(day, -1)}`} className="seg-item" aria-label="‹">‹</Link>
+          <Link href={`/orders?day=${addDays(day, -1)}`} className="seg-item" aria-label={t.prevDay} data-tip={t.prevDay}><span className="inline-block rtl:rotate-180" aria-hidden>‹</span></Link>
           <span className="seg-item seg-on num">{day === today ? t.today : day}</span>
-          {day < today && <Link href={`/orders?day=${addDays(day, 1)}`} className="seg-item" aria-label="›">›</Link>}
+          {day < today && <Link href={`/orders?day=${addDays(day, 1)}`} className="seg-item" aria-label={t.nextDay} data-tip={t.nextDay}><span className="inline-block rtl:rotate-180" aria-hidden>›</span></Link>}
         </div>
         <dl className="flex items-baseline gap-5 text-end">
           <div>
@@ -102,5 +104,6 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         </>
       )}
     </div>
+    </SwipeNav>
   );
 }

@@ -14,7 +14,7 @@ export type NavItem = { href: string; label: string; icon: IconName; badge?: num
 export default function BottomNav({ items }: { items: NavItem[] }) {
   const path = usePathname();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-bean-200 bg-surface/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden print:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-bean-200 bg-surface pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
       <ul className="mx-auto flex max-w-xl px-[env(safe-area-inset-left)]">
         {items.map((it) => {
           const active = it.href === "/" ? path === "/" : path.startsWith(it.href);
@@ -23,7 +23,7 @@ export default function BottomNav({ items }: { items: NavItem[] }) {
               <Link
                 href={it.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex h-full min-h-[3.25rem] flex-col items-center justify-center gap-0.5 px-0.5 pt-1.5 pb-1 text-[11px] leading-tight font-medium transition-colors ${
+                className={`relative flex h-full min-h-[3.25rem] flex-col items-center justify-center gap-0.5 px-0.5 pt-1.5 pb-1 text-[11px] leading-tight font-medium transition-colors [&>svg]:transition-transform [&>svg]:duration-100 active:[&>svg]:scale-90 ${
                   active ? "text-accent-ink" : "text-bean-500 active:text-bean-800"
                 }`}
               >
