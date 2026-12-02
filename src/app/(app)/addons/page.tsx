@@ -92,7 +92,7 @@ export default async function AddonsPage() {
                       <summary className="flex cursor-pointer items-center justify-between gap-2">
                         <span className="font-semibold">
                           {localName(o, locale)}
-                          {!o.item_id && !o.no_stock && <span className="ms-1 text-amber-700" title={t.addonNoStockWarn}>⚠️</span>}
+                          {!o.item_id && !o.no_stock && <span className="ms-1 text-amber-700" title={t.addonNoStockWarn}>⚠</span>}
                         </span>
                         <span className="num text-sm">
                           +{fmtAED(o.price_delta, locale)}

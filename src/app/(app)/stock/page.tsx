@@ -49,11 +49,11 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
       <div className="mb-4 grid grid-cols-2 gap-2">
         <div className="card p-3">
           <div className="eyebrow">{t.stockValue}</div>
-          <div className="num mt-1 text-xl font-extrabold">{fmtAED(value, locale)}</div>
+          <div className="num mt-1 text-xl font-semibold">{fmtAED(value, locale)}</div>
         </div>
-        <div className={`card p-3 ${low.length ? "ring-1 ring-amber-300" : ""}`}>
+        <div className={`card p-3 ${low.length ? "border-amber-300" : ""}`}>
           <div className="eyebrow">{t.lowStock}</div>
-          <div className={`num mt-1 text-xl font-extrabold ${low.length ? "text-amber-700" : ""}`}>{low.length}</div>
+          <div className={`num mt-1 text-xl font-semibold ${low.length ? "text-amber-700" : ""}`}>{low.length}</div>
         </div>
       </div>
 
@@ -86,15 +86,15 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
       {all.length === 0 && !sp.q && (
         <Empty icon="leaf" title={t.emptyItemsTitle} action={{ href: "/invoices/new", label: t.emptyItemsAdd, icon: "plus" }}>{t.emptyItems}</Empty>
       )}
-      <ul className="grid gap-1.5 @4xl:grid-cols-2 @7xl:grid-cols-3">
+      <ul className="rows @4xl:grid-cols-2 @7xl:grid-cols-3">
         {all.map((i) => {
           const qty = onHand.get(i.id) ?? 0;
           const isLow = i.track_stock && i.min_stock != null && qty < Number(i.min_stock);
           return (
-            <li key={i.id} className={`card p-3 ${isLow ? "ring-1 ring-amber-300" : ""} ${i.track_stock ? "" : "opacity-60"}`}>
+            <li key={i.id} className={`p-3.5 ${isLow ? "bg-amber-50/70" : ""} ${i.track_stock ? "" : "opacity-60"}`}>
               <div className="flex items-center justify-between gap-2">
                 <Link href={`/items/${i.id}`} className="min-w-0 truncate font-semibold">{localName(i, locale)}</Link>
-                <span className={`num shrink-0 font-extrabold ${qty < 0 ? "text-red-700" : isLow ? "text-amber-700" : ""}`}>{qtyText(qty, i.base_unit)}</span>
+                <span className={`num shrink-0 font-semibold ${qty < 0 ? "text-red-700" : isLow ? "text-amber-700" : ""}`}>{qtyText(qty, i.base_unit)}</span>
               </div>
               <form action={setMinStock} className="mt-1 flex items-center gap-2 text-xs text-bean-600">
                 <input type="hidden" name="id" value={i.id} />

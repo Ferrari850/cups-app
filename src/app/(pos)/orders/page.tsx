@@ -31,15 +31,15 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         </div>
         <div className="text-end">
           <div className="eyebrow">{t.sales}</div>
-          <div className="num text-xl font-extrabold">{fmtAED(sales, locale)}</div>
+          <div className="num text-xl font-semibold">{fmtAED(sales, locale)}</div>
         </div>
       </div>
       {rows.length === 0 && <Empty>{t.noOrders}</Empty>}
-      <ul className="space-y-1.5">
+      <ul className="rows @4xl:grid-cols-2 @7xl:grid-cols-3">
         {rows.map((o) => (
           <li key={o.id}>
-            <Link href={`/orders/${o.id}`} className="card flex items-center gap-3 p-3">
-              <span className="num w-14 text-2xl font-extrabold">#{o.ticket_no}</span>
+            <Link href={`/orders/${o.id}`} className="flex h-full items-center gap-3 px-3.5 py-3 transition-colors hover:bg-bean-50 active:bg-bean-50">
+              <span className="num w-14 text-2xl font-semibold">#{o.ticket_no}</span>
               <div className="min-w-0 flex-1">
                 <div className="truncate font-semibold">
                   {o.channels ? (locale === "ar" && o.channels.name_ar ? o.channels.name_ar : o.channels.name) : ""}

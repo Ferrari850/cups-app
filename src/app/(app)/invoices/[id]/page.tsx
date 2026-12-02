@@ -39,7 +39,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           <div className="mt-3 flex gap-2 overflow-x-auto">
             {signed.map((s, i) =>
               files![i].mime_type === "application/pdf" ? (
-                <a key={i} href={s.signedUrl ?? "#"} target="_blank" className="btn-secondary shrink-0">📄 PDF</a>
+                <a key={i} href={s.signedUrl ?? "#"} target="_blank" className="btn-secondary shrink-0">PDF</a>
               ) : (
                 <a key={i} href={s.signedUrl ?? "#"} target="_blank" className="shrink-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}

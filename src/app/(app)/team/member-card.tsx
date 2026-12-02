@@ -10,7 +10,7 @@ export default function MemberCard({ p, t, isOwner, isMe }: { p: Profile; t: Dic
   const [pw, reset, resetting] = useActionState(resetPassword, undefined);
   const canEdit = !isMe && (p.role !== "owner");
   return (
-    <li className={`card ${p.active ? "" : "opacity-60"}`}>
+    <li className={`p-4 ${p.active ? "" : "opacity-60"}`}>
       <div className="flex items-center justify-between gap-2">
         <div>
           <div className="font-semibold">{p.full_name}</div>

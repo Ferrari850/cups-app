@@ -180,8 +180,8 @@ export default function StationBoard({ station, t, locale }: { station: Station;
   return (
     <div>
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h1 className="flex items-center gap-2 text-xl font-extrabold">
-          <span aria-hidden>{station === "bar" ? "☕" : "🍳"}</span>
+        <h1 className="flex items-center gap-2 text-xl font-semibold">
+          
           {station === "bar" ? t.barDisplay : t.kitchenDisplay}
         </h1>
         <div className="flex items-center gap-2">
@@ -190,7 +190,7 @@ export default function StationBoard({ station, t, locale }: { station: Station;
             className="btn-secondary btn-sm hidden sm:inline-flex"
             onClick={() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())}
           >
-            ⛶ {t.fullScreen}
+            {t.fullScreen}
           </button>
           <button
             type="button"
@@ -203,12 +203,12 @@ export default function StationBoard({ station, t, locale }: { station: Station;
               if (soundOn.current) beep();
             }}
           >
-            {sound ? `🔔 ${t.soundOn}` : `🔕 ${t.soundOff}`}
+            {sound ? t.soundOn : t.soundOff}
           </button>
         </div>
       </div>
       {error && <p className="mb-2 text-sm text-red-700">{error}</p>}
-      {legacy && <p className="mb-2 rounded-xl bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800">⚠️ {t.stationsNotReady}</p>}
+      {legacy && <p className="mb-2 rounded-xl bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800">{t.stationsNotReady}</p>}
       <div className="grid gap-3 md:grid-cols-3">
         {cols.map((c) => {
           const list = tickets.filter((o) => o.stage === c.key);
@@ -226,7 +226,7 @@ export default function StationBoard({ station, t, locale }: { station: Station;
                     <li key={o.id} className={`card p-3 ${late}`}>
                       <div className="mb-1 flex items-start justify-between gap-2">
                         <div>
-                          <span className="num text-3xl font-extrabold">#{o.ticket_no}</span>
+                          <span className="num text-3xl font-semibold">#{o.ticket_no}</span>
                           <div className="text-xs font-semibold text-bean-600">
                             {o.channels ? nm(o.channels, locale) : ""}
                             {o.external_ref && <span className="num"> · {o.external_ref}</span>}
@@ -236,7 +236,7 @@ export default function StationBoard({ station, t, locale }: { station: Station;
                       </div>
                       {(o.car_plate || o.parking_spot || o.customer_name) && (
                         <p className="mb-1 rounded-xl bg-bean-50 px-2 py-1 text-sm font-semibold">
-                          {o.car_plate && <span className="num">🚗 {o.car_plate}</span>} {o.car_color} {o.parking_spot && <>· {t.spot} <span className="num">{o.parking_spot}</span></>}
+                          {o.car_plate && <span className="num">{o.car_plate}</span>} {o.car_color} {o.parking_spot && <>· {t.spot} <span className="num">{o.parking_spot}</span></>}
                           {o.customer_name && <> · {o.customer_name}</>}
                         </p>
                       )}
@@ -252,7 +252,7 @@ export default function StationBoard({ station, t, locale }: { station: Station;
                       {o.notes && <p className="mb-2 text-sm font-semibold text-amber-800">* {o.notes}</p>}
                       {o.other && (
                         <p className={`mb-2 rounded-xl px-2 py-1 text-xs font-semibold ${o.other.stage === "ready" || o.other.stage === "done" ? "bg-green-50 text-green-800" : "bg-bean-50 text-bean-700"}`}>
-                          {station === "bar" ? "🍳" : "☕"} {t.alsoAt} {otherName}: <span className="num">{o.other.qty}</span> · {stageName[o.other.stage]}
+                          {t.alsoAt} {otherName}: <span className="num">{o.other.qty}</span> · {stageName[o.other.stage]}
                         </p>
                       )}
                       <div className="flex gap-2">

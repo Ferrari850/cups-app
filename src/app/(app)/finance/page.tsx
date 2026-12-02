@@ -317,7 +317,7 @@ function Kpi({ label, value, sub, bad }: { label: string; value: string; sub?: s
   return (
     <div className="card p-3">
       <div className="eyebrow">{label}</div>
-      <div className={`num mt-1 text-xl font-extrabold tracking-tight ${bad ? "text-red-700" : ""}`}>{value}</div>
+      <div className={`num mt-1 text-xl font-semibold tracking-tight ${bad ? "text-red-700" : ""}`}>{value}</div>
       {sub && <div className="muted num text-xs">{sub}</div>}
     </div>
   );

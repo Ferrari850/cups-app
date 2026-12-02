@@ -18,12 +18,12 @@ export default async function InvoicesPage() {
         <Icon name="camera" className="h-6 w-6" /> {t.newInvoice}
       </Link>
       {data?.length ? (
-        <ul className="grid gap-2 @4xl:grid-cols-2 @7xl:grid-cols-3">
+        <ul className="rows @4xl:grid-cols-2 @7xl:grid-cols-3">
           {data.map((i) => (
             <li key={i.id}>
               <RowLink href={`/invoices/${i.id}`}>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate font-semibold">{i.supplier_name ?? "…"}</span>
+                  <span className="truncate font-medium">{i.supplier_name ?? "…"}</span>
                   <StatusBadge status={i.status} label={t[`status_${i.status as "review"}`]} />
                 </div>
                 <div className="muted flex justify-between gap-2">

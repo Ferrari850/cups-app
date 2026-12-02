@@ -68,7 +68,7 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
                     <Link href={`/menu/${m.id}`} className="font-medium hover:text-accent-ink">{localName(m, locale)}</Link>
                     {m.sold_out && <span className="badge ms-1 bg-red-100 text-red-800">{t.soldOut}</span>}
                   </td>
-                  <td className="num p-2 text-end text-bean-600">{cost != null ? fmtNum(cost, locale) : "–"}{c?.missing_prices ? " ⚠️" : ""}</td>
+                  <td className="num p-2 text-end text-bean-600">{cost != null ? fmtNum(cost, locale) : "–"}{c?.missing_prices ? " ⚠" : ""}</td>
                   <td className="num p-2 text-end text-bean-600">{cost ? fmtNum(suggestedPrice(cost, target), locale) : "–"}</td>
                   {channels.map((ch) => {
                     const f = fixedBy.get(`${m.id}:${ch.id}`);

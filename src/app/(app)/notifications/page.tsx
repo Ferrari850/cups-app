@@ -36,10 +36,10 @@ export default async function NotificationsPage() {
         }
       />
       {data?.length ? (
-        <ul className="grid gap-2 @4xl:grid-cols-2 @7xl:grid-cols-3">
+        <ul className="rows @4xl:grid-cols-2 @7xl:grid-cols-3">
           {data.map((n) => (
             <li key={n.id}>
-              <Link href={n.link ?? "#"} className={`card block ${n.read_at ? "opacity-60" : "ring-bean-300"}`}>
+              <Link href={n.link ?? "#"} className={`block h-full p-4 transition-colors hover:bg-bean-50 ${n.read_at ? "opacity-60" : ""}`}>
                 <div className="flex items-start justify-between gap-2">
                   <span className="font-medium">{title(n.title)}</span>
                   <span className="muted num shrink-0 text-xs">

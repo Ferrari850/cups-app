@@ -74,7 +74,7 @@ export default async function DrawPage({
         <div className="card mb-4 border-2 border-accent text-center">
           <Icon name="gift" className="mx-auto h-8 w-8 text-accent-ink" />
           <div className="eyebrow mt-2">{t.drawWinner}</div>
-          <div className="mt-1 text-3xl font-extrabold">{won.winner_name}</div>
+          <div className="mt-1 text-3xl font-semibold">{won.winner_name}</div>
           <a href={`tel:${won.winner_phone}`} dir="ltr" className="num mt-1 block text-xl font-bold text-accent-ink">
             {won.winner_phone}
           </a>
@@ -101,7 +101,7 @@ export default async function DrawPage({
 
       <div className="card mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="num text-3xl font-extrabold">{inHat.length}</div>
+          <div className="num text-3xl font-semibold">{inHat.length}</div>
           <div className="muted text-sm">{t.drawEntriesCount.replace("{n}", String(people))}</div>
         </div>
         <form action={pickWinner}>

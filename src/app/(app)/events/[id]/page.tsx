@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icons";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSession } from "@/lib/session";
@@ -34,8 +35,8 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           {fmtTime(ev.starts_at, locale)}
           {ev.ends_at && `–${fmtTime(ev.ends_at, locale)}`}
         </div>
-        {ev.location && <div>📍 {ev.location}</div>}
-        {ev.guests != null && <div>👥 {ev.guests} {t.guests}</div>}
+        {ev.location && <div className="flex items-center gap-1.5 text-bean-700"><Icon name="store" className="h-4 w-4 text-bean-500" />{ev.location}</div>}
+        {ev.guests != null && <div className="flex items-center gap-1.5 text-bean-700"><Icon name="users" className="h-4 w-4 text-bean-500" /><span className="num">{ev.guests}</span> {t.guests}</div>}
         {ev.description && <p className="whitespace-pre-wrap pt-2 text-bean-800">{ev.description}</p>}
       </div>
       <h2 className="eyebrow mb-2.5 px-1">{t.assignedStaff}</h2>

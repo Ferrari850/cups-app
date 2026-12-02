@@ -28,8 +28,8 @@ export default async function MenuPage() {
         title={t.menu}
         action={
           <div className="flex gap-2">
-            <Link href="/stations" className="btn-secondary btn-sm">🍳 {t.stations}</Link>
-            <Link href="/menu/photos" className="btn-secondary btn-sm">📷 {t.menuPhotos}</Link>
+            <Link href="/stations" className="btn-secondary btn-sm">{t.stations}</Link>
+            <Link href="/menu/photos" className="btn-secondary btn-sm">{t.menuPhotos}</Link>
           </div>
         }
       />
@@ -46,8 +46,8 @@ export default async function MenuPage() {
             <label className="flex items-center gap-2 text-sm">
               {t.madeAt}
               <select name="station" defaultValue="bar" className="input min-h-9 w-auto">
-                <option value="bar">☕ {t.stationBar}</option>
-                <option value="kitchen">🍳 {t.stationKitchen}</option>
+                <option value="bar">{t.stationBar}</option>
+                <option value="kitchen">{t.stationKitchen}</option>
               </select>
             </label>
           )}
@@ -59,7 +59,7 @@ export default async function MenuPage() {
       {[...groups.entries()].map(([cat, rows]) => (
         <section key={cat} className="mb-5">
           {cat && <h2 className="eyebrow mb-2.5 px-1">{cat}</h2>}
-          <ul className="grid gap-2 @4xl:grid-cols-2 @7xl:grid-cols-3">
+          <ul className="rows @4xl:grid-cols-2 @7xl:grid-cols-3">
             {rows.map((m) => {
               const c = costOf.get(m.id);
               const cost = Number(c?.portion_cost ?? 0);
@@ -70,19 +70,19 @@ export default async function MenuPage() {
                     <div className="flex items-center gap-3">
                     {m.image_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={m.image_url} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-xl object-cover" />
+                      <img src={m.image_url} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-md object-cover" />
                     ) : (
-                      <span className="h-11 w-11 shrink-0 rounded-xl bg-bean-100" />
+                      <span className="h-11 w-11 shrink-0 rounded-md bg-bean-100" />
                     )}
                     <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate font-medium">{localName(m, locale)}</span>
-                      <span className={`num text-lg font-bold ${pctColor(p)}`}>{p != null ? `${p.toFixed(0)}%` : "–"}</span>
+                      <span className={`num text-base font-semibold ${pctColor(p)}`}>{p != null ? `${p.toFixed(0)}%` : "–"}</span>
                     </div>
                     <div className="muted num flex justify-between">
                       <span>
                         {t.cost} {c?.ingredient_count ? fmtAED(cost, locale) : "–"}
-                        {!!c?.missing_prices && " ⚠️"}
+                        {!!c?.missing_prices && " ⚠"}
                       </span>
                       <span>{fmtAED(m.selling_price, locale)}</span>
                     </div>

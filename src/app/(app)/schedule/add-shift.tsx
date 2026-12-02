@@ -25,7 +25,7 @@ export default function AddShift({
 
   if (!open)
     return (
-      <button className="btn-primary flex-1" onClick={() => setOpen(true)}>
+      <button className="btn-primary flex-1 sm:flex-none" onClick={() => setOpen(true)}>
         + {t.addShift}
       </button>
     );

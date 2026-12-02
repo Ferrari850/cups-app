@@ -10,7 +10,7 @@ export default async function TeamPage() {
     <>
       <PageHeader title={t.team} back="/more" />
       <AddStaff t={t} isOwner={isOwner} />
-      <ul className="mt-4 space-y-2">
+      <ul className="rows mt-4 @4xl:grid-cols-2">
         {people?.map((p) => (
           <MemberCard key={p.id} p={p} t={t} isOwner={isOwner} isMe={p.id === profile.id} />
         ))}

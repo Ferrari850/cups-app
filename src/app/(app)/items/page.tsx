@@ -18,7 +18,7 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
     <>
       <PageHeader title={t.items} back="/more" />
       <form className="mb-3">
-        <input name="q" defaultValue={q} placeholder="🔍" className="input" />
+        <input name="q" defaultValue={q} placeholder={t.search} className="input" />
       </form>
       <details className="card mb-4">
         <summary className="cursor-pointer font-medium">+ {t.newIngredient}</summary>
@@ -40,15 +40,15 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
         </form>
       </details>
       {items.length ? (
-        <ul className="grid gap-2 @4xl:grid-cols-2 @7xl:grid-cols-3">
+        <ul className="rows @4xl:grid-cols-2 @7xl:grid-cols-3">
           {items.map((i) => (
             <li key={i.id}>
               <RowLink href={`/items/${i.id}`}>
                 <div className="flex justify-between gap-2">
                   <span className="truncate font-medium">
                     {localName(i, locale)}
-                    {i.is_prep && <span className="ms-2 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-ink">🏠 {t.homemade}</span>}
-                    {i.is_packaging && <span className="ms-2 rounded-full bg-bean-100 px-2 py-0.5 text-xs font-semibold text-bean-700">📦 {t.packaging}</span>}
+                    {i.is_prep && <span className="ms-2 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-ink">{t.homemade}</span>}
+                    {i.is_packaging && <span className="ms-2 rounded-full bg-bean-100 px-2 py-0.5 text-xs font-semibold text-bean-700">{t.packaging}</span>}
                   </span>
                   <span className="num shrink-0">
                     {i.unit_cost != null
