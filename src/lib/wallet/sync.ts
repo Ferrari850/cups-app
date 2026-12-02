@@ -64,6 +64,7 @@ export async function syncWallets(base: string, onlyIds?: string[]) {
     try {
       if (apple && r.wallet_registrations.length) {
         const res = await pushApple([...new Set(r.wallet_registrations.map((x) => x.push_token))], cfg);
+        if (res.failed) console.error("wallet sync: Apple push failed", r.id, res);
         if (res.gone.length) await db.from("wallet_registrations").delete().eq("customer_id", r.id).in("push_token", res.gone);
       }
       if (google && r.google_wallet_at) await updateGoogle(card, cfg, base, googleNotice(card, r.wallet_last));

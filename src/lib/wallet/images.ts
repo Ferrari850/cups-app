@@ -1,41 +1,53 @@
 import "server-only";
-import sharp from "sharp";
+import sharp, { type OverlayOptions } from "sharp";
+import { BLUE_CUP, STEEL, WHITE_CUP } from "./card-art";
+
+// Size of the cup pictures in card-art.ts (both the same).
+const CUP_W = 208;
+const CUP_H = 270;
 
 /**
  * Pictures on the Wallet card, drawn on the server: the cafe icon, and the stamp strip (a row of
  * cups, filled for each stamp). Brand colours from public/icon.svg.
  */
 export const BRAND = { bg: "#6e4524", fg: "#faf6f1", soft: "#e3d0b8" };
+/** The Wallet card: stainless steel, dark text. */
+export const CARD = { bg: "#c4c6cb", fg: "#1c1c24", label: "#4f5260", cupBlue: "#34308f" };
 
-const CUP = (x: number, y: number, s: number, filled: boolean) => {
-  const k = s / 100;
-  const stroke = filled ? BRAND.fg : BRAND.soft;
-  return `<g transform="translate(${x},${y}) scale(${k})">
-    <path d="M18 30h56v26c0 16-12.5 29-28 29s-28-13-28-29z" fill="${filled ? BRAND.fg : "none"}" stroke="${stroke}" stroke-width="6" stroke-linejoin="round" opacity="${filled ? 1 : 0.55}"/>
-    <path d="M74 38h6a11 11 0 0 1 0 22h-7" fill="none" stroke="${stroke}" stroke-width="6" stroke-linecap="round" opacity="${filled ? 1 : 0.55}"/>
-    ${filled ? `<path d="M34 12c-4 5 4 8 0 14M48 10c-4 5 4 8 0 14M62 12c-4 5 4 8 0 14" fill="none" stroke="${BRAND.soft}" stroke-width="4" stroke-linecap="round"/>` : ""}
-  </g>`;
-};
-
-/** Stamp strip: width x height at 1x (Apple: 375x123; Google hero: 1032x336). */
+/**
+ * Stamp strip: brushed steel with a grid of cups. Each stamp shows the blue CUPS cup, the rest are
+ * plain white cups of the same shape and size. width x height at 1x (Apple: 375x123; Google: 1032x336).
+ */
 export async function stripPng(filled: number, total: number, scale = 2, w = 375, h = 123) {
   total = Math.max(2, Math.min(50, Math.round(total)));
   filled = Math.max(0, Math.min(total, Math.round(filled)));
-  const rows = total > 10 ? 2 : 1;
+  const W = Math.round(w * scale);
+  const H = Math.round(h * scale);
+  const rows = total <= 3 ? 1 : total <= 12 ? 2 : 3;
   const perRow = Math.ceil(total / rows);
-  const pad = 14;
-  const size = Math.min((w - pad * 2) / perRow, (h - pad * 2) / rows);
-  const startX = (w - size * perRow) / 2;
-  const startY = (h - size * rows) / 2;
-  let cups = "";
+  const ratio = CUP_W / CUP_H;
+  const padY = H * 0.06;
+  const gapY = H * 0.04;
+  let cupH = (H - padY * 2 - gapY * (rows - 1)) / rows;
+  const gapX = Math.max(W * 0.02, (W * 0.62 - perRow * cupH * ratio) / Math.max(1, perRow - 1));
+  if (perRow * cupH * ratio + (perRow - 1) * gapX > W * 0.94) cupH = (W * 0.94 - (perRow - 1) * gapX) / perRow / ratio;
+  const ch = Math.max(8, Math.floor(cupH));
+  const cw = Math.max(6, Math.round(ch * ratio));
+  const [blue, white] = await Promise.all([
+    sharp(BLUE_CUP).resize(cw, ch).png().toBuffer(),
+    sharp(WHITE_CUP).resize(cw, ch).png().toBuffer(),
+  ]);
+  const blockH = rows * ch + (rows - 1) * gapY;
+  const y0 = (H - blockH) / 2;
+  const layers: OverlayOptions[] = [];
   for (let i = 0; i < total; i++) {
     const r = Math.floor(i / perRow);
+    const inRow = r === rows - 1 ? total - perRow * (rows - 1) : perRow;
     const col = i % perRow;
-    cups += CUP(startX + col * size, startY + r * size, size, i < filled);
+    const rowW = inRow * cw + (inRow - 1) * gapX;
+    layers.push({ input: i < filled ? blue : white, left: Math.round((W - rowW) / 2 + col * (cw + gapX)), top: Math.round(y0 + r * (ch + gapY)) });
   }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w * scale}" height="${h * scale}" viewBox="0 0 ${w} ${h}">
-    <rect width="${w}" height="${h}" fill="${BRAND.bg}"/>${cups}</svg>`;
-  return sharp(Buffer.from(svg)).png().toBuffer();
+  return sharp(STEEL).resize(W, H, { fit: "cover" }).composite(layers).png().toBuffer();
 }
 
 // Same as public/icon.svg (kept here so it is part of the server bundle).
@@ -48,6 +60,6 @@ const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 </svg>`;
 
 /** The cafe icon as a square PNG. */
-export async function iconPng(px: number) {
-  return sharp(Buffer.from(ICON_SVG), { density: 300 }).resize(px, px).png().toBuffer();
+export async function iconPng(px: number, color = CARD.cupBlue) {
+  return sharp(Buffer.from(ICON_SVG.replace('fill="#6e4524"', `fill="${color}"`)), { density: 300 }).resize(px, px).png().toBuffer();
 }
