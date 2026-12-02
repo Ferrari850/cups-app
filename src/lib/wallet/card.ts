@@ -98,6 +98,7 @@ export function cardText(locale: "en" | "ar") {
     ? {
         description: "بطاقة الأختام",
         stamps: "الأختام",
+        coffee: "القهوة",
         free: "مشروبات مجانية",
         member: "العضو",
         gift: "هدية عيد الميلاد",
@@ -114,6 +115,7 @@ export function cardText(locale: "en" | "ar") {
     : {
         description: "Stamp card",
         stamps: "STAMPS",
+        coffee: "COFFEE",
         free: "FREE DRINKS",
         member: "MEMBER",
         gift: "BIRTHDAY",

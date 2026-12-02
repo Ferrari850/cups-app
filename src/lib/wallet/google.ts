@@ -1,7 +1,7 @@
 import "server-only";
 import crypto from "node:crypto";
 import { cardText, type WalletCard } from "./card";
-import { BRAND } from "./images";
+import { CARD } from "./images";
 import type { GoogleServiceAccount, WalletConfig } from "./config";
 
 /**
@@ -61,7 +61,7 @@ export async function ensureClass(cfg: WalletConfig, cafe: string, base: string)
     issuerName: cafe,
     programName: `${cafe} stamp card`,
     programLogo: { sourceUri: { uri: `${base}/icon-512.png` } },
-    hexBackgroundColor: BRAND.bg,
+    hexBackgroundColor: CARD.bg,
     reviewStatus: "UNDER_REVIEW",
     countryCode: "AE",
     multipleDevicesAndHoldersAllowedStatus: "ONE_USER_ALL_DEVICES",

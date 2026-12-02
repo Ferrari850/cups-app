@@ -3,7 +3,7 @@ import http2 from "node:http2";
 import forge from "node-forge";
 import { PKPass } from "passkit-generator";
 import { cardText, type WalletCard } from "./card";
-import { BRAND, iconPng, stripPng } from "./images";
+import { CARD, iconPng, stripPng } from "./images";
 import type { WalletConfig } from "./config";
 
 /* ---------------------------------------------------------------------------
@@ -71,15 +71,20 @@ async function staticImages() {
 
 export function passJson(card: WalletCard, cfg: WalletConfig, webServiceURL: string) {
   const tx = cardText(card.locale);
+  const memberNo = `•••${card.phoneEnd}`;
+  // Layout (top to bottom): logo + "COFFEE 2 / 6", the steel strip of cups, name + free drinks,
+  // the message, and the QR code with the customer number under it.
+  const header: Record<string, unknown>[] = [
+    { key: "stamps", label: tx.coffee, value: `${card.cardStamps} / ${card.perReward}`, changeMessage: tx.stampsChanged },
+  ];
   const secondary: Record<string, unknown>[] = [
-    { key: "stamps", label: tx.stamps, value: `${card.cardStamps} / ${card.perReward}`, changeMessage: tx.stampsChanged },
-    { key: "free", label: tx.free, value: card.freeDrinks, changeMessage: tx.freeChanged },
+    { key: "member", label: tx.member, value: card.name || memberNo },
+    { key: "free", label: tx.free, value: card.freeDrinks, changeMessage: tx.freeChanged, textAlignment: "PKTextAlignmentRight" },
   ];
   const auxiliary: Record<string, unknown>[] = [
     // On the front and always there, so a new message changes its value and iOS shows it on the
     // lock screen (changes to fields on the back of the card are not announced).
     { key: "news", label: tx.news, value: card.message || tx.noNews, changeMessage: "%@" },
-    { key: "member", label: tx.member, value: card.name || `•••${card.phoneEnd}` },
   ];
   if (card.giftUntil) auxiliary.push({ key: "gift", label: tx.gift, value: tx.giftValue(card.giftUntil), changeMessage: tx.giftChanged });
   return {
@@ -92,11 +97,13 @@ export function passJson(card: WalletCard, cfg: WalletConfig, webServiceURL: str
     organizationName: card.cafe,
     description: `${card.cafe} ${tx.description}`,
     logoText: card.cafe,
-    foregroundColor: rgb(BRAND.fg),
-    backgroundColor: rgb(BRAND.bg),
-    labelColor: rgb(BRAND.soft),
+    foregroundColor: rgb(CARD.fg),
+    backgroundColor: rgb(CARD.bg),
+    labelColor: rgb(CARD.label),
     sharingProhibited: true,
+    barcodes: [{ format: "PKBarcodeFormatQR", message: card.link, messageEncoding: "iso-8859-1", altText: memberNo }],
     storeCard: {
+      headerFields: header,
       secondaryFields: secondary,
       auxiliaryFields: auxiliary,
       backFields: [
