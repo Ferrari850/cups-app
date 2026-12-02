@@ -11,7 +11,7 @@ export default function MenuPhoto({ id, url, labels }: { id: string; url: string
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   return (
-    <div className="card mb-5 flex items-center gap-3 p-3">
+    <div className="card flex items-center gap-3 p-3">
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={url} alt="" className="h-20 w-20 shrink-0 rounded-2xl object-cover" />

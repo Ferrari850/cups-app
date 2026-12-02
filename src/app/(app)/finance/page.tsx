@@ -4,7 +4,7 @@ import { dubaiDate, fmtAED, fmtDate, fmtNum } from "@/lib/format";
 import { localName } from "@/lib/i18n";
 import { EXPENSE_CATEGORIES, profitAndLoss, validTrn, vat201, vatDueDate, vatPeriodOf } from "@/lib/finance";
 import { DbUpdateNeeded } from "@/components/db-update";
-import { Empty, PageHeader, Panel, StatusBadge } from "@/components/ui";
+import { Empty, PageHeader, Panel, Stat, StatStrip, StatusBadge } from "@/components/ui";
 import SubmitButton from "@/components/submit-button";
 import { loadFinance, type FinanceSearch } from "./data";
 import { PnlTable, Vat201Table, vatChecks } from "./views";
@@ -45,49 +45,51 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <PageHeader title={t.finance} back="/more" />
-      <p className="mb-3 rounded-2xl bg-bean-50 p-3 text-xs text-bean-700">{t.finDisclaimer}</p>
+      <PageHeader title={t.finance} back="/more" subtitle={`${fmtDate(r.from, locale)} – ${fmtDate(r.to, locale, { year: "numeric" })}`} />
 
-      <div className="seg mb-2 overflow-x-auto">
-        {presets.map(([k, label]) => (
-          <Link key={k} href={`/finance?tab=${tab}&range=${k}`} className={`seg-item shrink-0 ${r.range === k ? "seg-on" : ""}`}>{label}</Link>
+      {/* The four views first: they are what this page is for. Period controls come next. */}
+      <div className="seg mb-3 overflow-x-auto @2xl:w-fit">
+        {TABS.map((k) => (
+          <Link key={k} href={`/finance?tab=${k}&${period}`} className={`seg-item shrink-0 ${tab === k ? "seg-on" : ""}`}>{tabLabels[k]}</Link>
         ))}
       </div>
-      <form className="mb-4 flex flex-wrap items-end gap-2">
-        <input type="hidden" name="tab" value={tab} />
-        <input type="date" name="from" defaultValue={r.from} className="input w-auto" />
-        <input type="date" name="to" defaultValue={r.to} className="input w-auto" />
-        <button className="btn-secondary">{t.show}</button>
-      </form>
+      <div className="mb-4 flex flex-col gap-2 @4xl:flex-row @4xl:items-center @4xl:justify-between">
+        <div className="seg overflow-x-auto">
+          {presets.map(([k, label]) => (
+            <Link key={k} href={`/finance?tab=${tab}&range=${k}`} className={`seg-item shrink-0 ${r.range === k ? "seg-on" : ""}`}>{label}</Link>
+          ))}
+        </div>
+        <form className="flex flex-wrap items-end gap-2">
+          <input type="hidden" name="tab" value={tab} />
+          <input type="date" name="from" defaultValue={r.from} className="input w-auto" />
+          <input type="date" name="to" defaultValue={r.to} className="input w-auto" />
+          <button className="btn-secondary">{t.show}</button>
+        </form>
+      </div>
 
       {warnings.length > 0 && (
-        <section className="card mb-4 border-2 border-amber-300 bg-amber-50 text-amber-900">
-          <h2 className="eyebrow mb-2 text-amber-900">{t.warnings}</h2>
-          <ul className="space-y-2 text-sm">
+        <section className="mb-4 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-900">
+          <h2 className="mb-1.5 text-sm font-semibold">{t.warnings}</h2>
+          <ul className="list-disc space-y-1 ps-5 text-sm marker:text-amber-500">
             {warnings.map((w) => (
               <li key={w.text}>
                 {w.text}{" "}
-                {w.href && <Link href={w.href} className="font-semibold underline">{w.cta}</Link>}
+                {w.href && <Link href={w.href} className="font-medium underline">{w.cta}</Link>}
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      <div className="seg mb-4 overflow-x-auto">
-        {TABS.map((k) => (
-          <Link key={k} href={`/finance?tab=${k}&${period}`} className={`seg-item shrink-0 ${tab === k ? "seg-on" : ""}`}>{tabLabels[k]}</Link>
-        ))}
-      </div>
 
       {tab === "summary" && (
         <>
-          <div className="mb-4 grid grid-cols-2 gap-2 @2xl:grid-cols-4">
+          <div className="mb-4"><StatStrip>
             <Kpi label={t.revenueNet} value={a(pl.revenue)} sub={`${t.salesInclVat} ${a(pl.salesGross)}`} />
             <Kpi label={t.grossMargin} value={pl.grossMargin == null ? "–" : `${pl.grossMargin.toFixed(1)}%`} sub={a(pl.grossProfit)} />
             <Kpi label={t.netProfit} value={a(pl.netProfit)} sub={pl.netMargin == null ? undefined : `${pl.netMargin.toFixed(1)}%`} bad={pl.netProfit < 0} />
             <Kpi label={v.box14 < 0 ? t.vatRefundable : t.vatPayable} value={a(Math.abs(v.box14))} sub={`${t.vatOnSales} ${a(v.box12)}`} />
-          </div>
+          </StatStrip></div>
           <div className="grid gap-4 @2xl:grid-cols-2">
             <Panel title={t.plTitle} aside={`${fmtDate(r.from, locale)} – ${fmtDate(r.to, locale, { year: "numeric" })}`}>
               <PnlTable pl={pl} t={t} locale={locale} />
@@ -309,18 +311,13 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
           </div>
         </div>
       )}
+      <p className="mt-6 px-1 text-xs text-bean-500">{t.finDisclaimer}</p>
     </>
   );
 }
 
 function Kpi({ label, value, sub, bad }: { label: string; value: string; sub?: string; bad?: boolean }) {
-  return (
-    <div className="card p-3">
-      <div className="eyebrow">{label}</div>
-      <div className={`num mt-1 text-xl font-semibold tracking-tight ${bad ? "text-red-700" : ""}`}>{value}</div>
-      {sub && <div className="muted num text-xs">{sub}</div>}
-    </div>
-  );
+  return <Stat label={label} value={value} note={sub} tone={bad ? "text-red-700" : ""} />;
 }
 
 function Exports({ t, qs }: { t: import("@/lib/i18n").Dict; qs: string }) {

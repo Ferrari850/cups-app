@@ -64,72 +64,111 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
     .filter((c) => week.some((w) => w.m === c.birth_month && w.d === c.birth_day))
     .sort((a, b) => week.findIndex((w) => w.m === a.birth_month && w.d === a.birth_day) - week.findIndex((w) => w.m === b.birth_month && w.d === b.birth_day));
 
+  const stamps = (c: Row) => (
+    <span className="num font-semibold text-accent-ink">
+      {c.stamps % per}/{per}
+      {c.stamps >= per && <span className="ms-1 text-green-700">+{Math.floor(c.stamps / per)} {t.freeDrink}</span>}
+    </span>
+  );
+  const name = (c: Row) => (
+    <>
+      {c.name ?? <span className="text-bean-500">{t.noName}</span>}
+      {c.birthday_gift_until && c.birthday_gift_until >= today && <span className="ms-1">🎂</span>}
+    </>
+  );
+
   return (
     <>
-      <PageHeader title={t.customers} back="/more" action={<Link href="/settings#stamps" className="btn-secondary btn-sm">{t.stampSettings}</Link>} />
+      <PageHeader
+        title={t.customers}
+        back="/more"
+        subtitle={<><span className="num">{count.count ?? 0}</span> {t.customersOnCard.replace("{n}", String(per))}</>}
+        action={<Link href="/settings#stamps" className="btn-secondary btn-sm">{t.stampSettings}</Link>}
+      />
       {sp.deleted && <p className="card mb-3 text-green-700">✓ {t.customerDeleted}</p>}
-      <div className="mb-3 grid gap-3 sm:grid-cols-2">
-        <div className="card">
-          <div className="num text-3xl font-semibold">{count.count ?? 0}</div>
-          <div className="muted text-sm">{t.customersOnCard.replace("{n}", String(per))}</div>
+
+      {/* Wide: the list is the main column, today's switches and birthdays sit beside it. */}
+      <div className="grid items-start gap-4 @4xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <aside className="stack @4xl:sticky @4xl:top-20 @4xl:order-last">
+          <DoubleToggle on={settings.data?.double_stamps_on === today} label={t.doubleToday} hint={t.doubleTodayHint} />
+          {soon.length > 0 && (
+            <section className="card">
+              <h2 className="eyebrow mb-2">{t.birthdaysThisWeek}</h2>
+              <ul className="divide-y divide-bean-100 text-sm">
+                {soon.map((c) => (
+                  <li key={c.id}>
+                    <Link href={`/customers/${c.id}`} className="flex justify-between gap-2 py-2 hover:text-accent-ink">
+                      <span className="font-medium">{c.name ?? formatPhone(c.phone)}</span>
+                      <span className="text-bean-600">{birthdayLabel(c.birth_month, c.birth_day, locale)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </aside>
+
+        <div className="min-w-0">
+          <form className="mb-3 flex gap-2">
+            <input name="q" defaultValue={q} placeholder={t.customerSearch} className="input" type="search" />
+            <button className="btn-secondary shrink-0">
+              <Icon name="search" className="h-4 w-4" /> <span className="hidden sm:inline">{t.search}</span>
+            </button>
+          </form>
+
+          {rows.length === 0 ? (
+            <Empty title={q ? t.customerNoMatch : t.customersEmpty} icon="cup">
+              {q ? null : t.customersEmptyHint}
+            </Empty>
+          ) : (
+            <>
+              <div className="hidden overflow-hidden rounded-2xl border border-bean-200 bg-surface @3xl:block">
+                <table className="tbl">
+                  <thead>
+                    <tr>
+                      <th>{t.name}</th>
+                      <th>{t.phone}</th>
+                      <th>{t.colStamps}</th>
+                      <th className="text-end">{t.colVisits}</th>
+                      <th>{t.colLastVisit}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((c) => (
+                      <tr key={c.id} className="relative">
+                        <td className="font-medium"><Link href={`/customers/${c.id}`} className="row-link">{name(c)}</Link></td>
+                        <td className="num text-bean-700" dir="ltr">{formatPhone(c.phone)}</td>
+                        <td>{stamps(c)}</td>
+                        <td className="num text-end">{c.visits}</td>
+                        <td className="num text-bean-600">{c.last_visit_at ? fmtDate(c.last_visit_at, locale, { day: "numeric", month: "short" }) : "–"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <ul className="rows @3xl:hidden">
+                {rows.map((c) => (
+                  <li key={c.id}>
+                    <Link href={`/customers/${c.id}`} className="flex min-h-14 items-center gap-3 px-4 py-2.5 text-sm hover:bg-bean-50">
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate font-medium">{name(c)}</div>
+                        <div className="num text-xs text-bean-500" dir="ltr">{formatPhone(c.phone)}</div>
+                      </div>
+                      <div className="shrink-0 text-end text-xs text-bean-600">
+                        <div>{stamps(c)}</div>
+                        <div>
+                          {t.stampVisits.replace("{n}", String(c.visits))}
+                          {c.last_visit_at && <> · {fmtDate(c.last_visit_at, locale, { day: "numeric", month: "short" })}</>}
+                        </div>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
-        <DoubleToggle on={settings.data?.double_stamps_on === today} label={t.doubleToday} hint={t.doubleTodayHint} />
       </div>
-
-      {soon.length > 0 && (
-        <section className="card mb-3">
-          <h2 className="eyebrow mb-2">🎂 {t.birthdaysThisWeek}</h2>
-          <ul className="space-y-1 text-sm">
-            {soon.map((c) => (
-              <li key={c.id}>
-                <Link href={`/customers/${c.id}`} className="flex justify-between gap-2">
-                  <span className="font-semibold">{c.name ?? formatPhone(c.phone)}</span>
-                  <span className="muted">{birthdayLabel(c.birth_month, c.birth_day, locale)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <form className="mb-3 flex gap-2">
-        <input name="q" defaultValue={q} placeholder={t.customerSearch} className="input" />
-        <button className="btn-secondary shrink-0">
-          <Icon name="search" className="h-4 w-4" /> {t.search}
-        </button>
-      </form>
-
-      {rows.length === 0 ? (
-        <Empty title={q ? t.customerNoMatch : t.customersEmpty} icon="cup">
-          {q ? null : t.customersEmptyHint}
-        </Empty>
-      ) : (
-        <ul className="card divide-y divide-bean-100 px-3 py-1">
-          {rows.map((c) => (
-            <li key={c.id}>
-              <Link href={`/customers/${c.id}`} className="flex items-center gap-3 py-2.5 text-sm">
-                <div className="min-w-0 flex-1">
-                  <div className="truncate font-semibold">
-                    {c.name ?? <span className="muted">{t.noName}</span>}
-                    {c.birthday_gift_until && c.birthday_gift_until >= today && <span className="ms-1">🎂</span>}
-                  </div>
-                  <div className="num text-xs text-bean-500" dir="ltr">{formatPhone(c.phone)}</div>
-                </div>
-                <div className="shrink-0 text-end text-xs text-bean-600">
-                  <div className="num font-bold text-accent-ink">
-                    {c.stamps % per}/{per}
-                    {c.stamps >= per && <span className="ms-1 text-green-700">+{Math.floor(c.stamps / per)} 🎁</span>}
-                  </div>
-                  <div>
-                    {t.stampVisits.replace("{n}", String(c.visits))}
-                    {c.last_visit_at && <> · {fmtDate(c.last_visit_at, locale, { day: "numeric", month: "short" })}</>}
-                  </div>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
     </>
   );
 }

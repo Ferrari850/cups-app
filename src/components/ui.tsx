@@ -1,19 +1,54 @@
 import Link from "next/link";
 import { Icon, type IconName } from "./icons";
 
-export function PageHeader({ title, back, action }: { title: string; back?: string; action?: React.ReactNode }) {
+/**
+ * Top of every page: title, an optional one-line summary under it (the figure or fact that matters
+ * most on this page), and the page's main buttons. On a phone the buttons wrap under the title.
+ */
+export function PageHeader({ title, back, action, subtitle }: { title: string; back?: string; action?: React.ReactNode; subtitle?: React.ReactNode }) {
   return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 md:mb-6">
-      <div className="flex min-w-0 flex-1 basis-48 items-center gap-3">
+    <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 md:mb-6">
+      <div className="flex min-w-0 flex-1 basis-56 items-center gap-2">
         {back && (
-          <Link href={back} className="icon-btn -ms-2 shrink-0" aria-label="back">
+          <Link href={back} className="icon-btn -ms-2 shrink-0 self-start" aria-label="back">
             <Icon name="chevron" className="h-5 w-5 rotate-180 rtl:rotate-0" />
           </Link>
         )}
-        <h1 className="h1 min-w-0 break-words">{title}</h1>
+        <div className="min-w-0">
+          <h1 className="h1 break-words">{title}</h1>
+          {subtitle && <div className="mt-0.5 text-sm text-bean-600">{subtitle}</div>}
+        </div>
       </div>
-      {action}
+      {action && <div className="flex flex-wrap items-center gap-2">{action}</div>}
     </div>
+  );
+}
+
+/**
+ * Headline figures in one strip, split by hairlines. Two across on a phone, all in one row when
+ * the page is wide enough. Pass `lead` to make the first figure span the full phone width.
+ */
+export function StatStrip({ children, lead, cols = 4 }: { children: React.ReactNode; lead?: boolean; cols?: 3 | 4 | 5 }) {
+  const wide = { 3: "@2xl:grid-cols-3", 4: "@2xl:grid-cols-4", 5: "@xl:grid-cols-4 @5xl:grid-cols-5" }[cols];
+  return (
+    <div className={`grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-bean-200 bg-bean-200 ${wide} ${lead ? "[&>*:first-child]:col-span-2 @2xl:[&>*:first-child]:col-span-1" : ""}`}>
+      {children}
+    </div>
+  );
+}
+
+export function Stat({ label, value, note, tone = "", href }: { label: string; value: React.ReactNode; note?: React.ReactNode; tone?: string; href?: string }) {
+  const body = (
+    <>
+      <div className="truncate text-[13px] text-bean-600">{label}</div>
+      <div className={`num mt-1 truncate text-[clamp(1.125rem,1rem+0.6vw,1.375rem)] leading-8 font-semibold tracking-tight ${tone}`}>{value}</div>
+      {note != null && <div className="mt-0.5 truncate text-xs text-bean-600">{note}</div>}
+    </>
+  );
+  return href ? (
+    <Link href={href} className="min-w-0 bg-surface px-4 py-3 transition-colors hover:bg-bean-50">{body}</Link>
+  ) : (
+    <div className="min-w-0 bg-surface px-4 py-3">{body}</div>
   );
 }
 

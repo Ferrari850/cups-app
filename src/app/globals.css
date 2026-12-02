@@ -200,8 +200,11 @@ body {
 @utility label {
   @apply mb-1.5 block text-[13px] font-medium text-bean-700;
 }
+/* Headings scale smoothly with the screen instead of jumping at breakpoints. */
 @utility h1 {
-  @apply text-[1.375rem] leading-tight font-semibold tracking-[-0.01em] text-bean-900 md:text-2xl;
+  @apply font-semibold tracking-[-0.015em] text-bean-900;
+  font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.625rem);
+  line-height: 1.2;
 }
 @utility h2 {
   @apply text-base font-semibold text-bean-900;
@@ -237,6 +240,34 @@ body {
   & > * {
     box-shadow: 0 1px 0 var(--color-bean-100), 1px 0 0 var(--color-bean-100);
   }
+}
+/* A data table for wide screens: quiet headings, hairline rows, numbers lined up.
+   Put `relative` on a row and `row-link` on its main link to make the whole row clickable. */
+@utility tbl {
+  @apply w-full border-collapse text-sm;
+  /* :where() keeps these weak, so a cell's own text-end or padding class still wins. */
+  & :where(th) {
+    @apply px-3 py-2 text-start text-xs font-medium whitespace-nowrap text-bean-600;
+  }
+  & :where(td) {
+    @apply border-t border-bean-100 px-3 py-2.5 align-middle;
+  }
+  & :where(tbody tr) {
+    @apply transition-colors hover:bg-bean-50;
+  }
+  & :where(th:first-child, td:first-child) {
+    @apply ps-4;
+  }
+  & :where(th:last-child, td:last-child) {
+    @apply pe-4;
+  }
+}
+@utility row-link {
+  @apply outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent;
+}
+/* Space between the blocks of a page: tighter on phones, roomier on big screens. */
+@utility stack {
+  @apply flex flex-col gap-4 md:gap-5;
 }
 /* Column heading for tables. */
 @utility th {

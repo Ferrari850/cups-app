@@ -3,6 +3,7 @@ import { requireManager } from "@/lib/session";
 import { fmtAED, fmtDate, fmtNum } from "@/lib/format";
 import { localName } from "@/lib/i18n";
 import { PageHeader, StatusBadge } from "@/components/ui";
+import Collapsible from "@/components/collapsible";
 import SubmitButton from "@/components/submit-button";
 import { deleteInvoice, reopenInvoice } from "../actions";
 import ReviewForm from "./review-form";
@@ -31,26 +32,41 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
     <>
       <PageHeader title={title} back="/invoices" action={<StatusBadge status={inv.status} label={t[`status_${inv.status as "review"}`]} />} />
 
-      {signed.length > 0 && (
-        <details className="card mb-4">
-          <summary className="cursor-pointer font-medium">
-            {t.viewPages} ({signed.length})
-          </summary>
-          <div className="mt-3 flex gap-2 overflow-x-auto">
-            {signed.map((s, i) =>
-              files![i].mime_type === "application/pdf" ? (
-                <a key={i} href={s.signedUrl ?? "#"} target="_blank" className="btn-secondary shrink-0">PDF</a>
-              ) : (
-                <a key={i} href={s.signedUrl ?? "#"} target="_blank" className="shrink-0">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={s.signedUrl ?? ""} alt={`page ${i + 1}`} className="h-40 rounded-lg ring-1 ring-bean-100" />
-                </a>
-              ),
-            )}
-          </div>
-        </details>
-      )}
-
+      <div className="grid items-start gap-x-5 gap-y-4 @4xl:grid-cols-[minmax(0,1fr)_20rem] @6xl:grid-cols-[minmax(0,1fr)_26rem]">
+        <aside className="stack @4xl:sticky @4xl:top-20 @4xl:order-last @4xl:max-h-[calc(100dvh-6rem)] @4xl:overflow-y-auto">
+          {inv.status === "confirmed" && (
+            <div className="card grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+              <div className="text-bean-600">{t.invoiceNo}</div>
+              <div className="num text-end">{inv.invoice_number ?? "–"}</div>
+              <div className="text-bean-600">{t.invoiceDate}</div>
+              <div className="num text-end">{inv.invoice_date ? fmtDate(inv.invoice_date, locale, { year: "numeric" }) : "–"}</div>
+              <div className="text-bean-600">{t.subtotal}</div>
+              <div className="num text-end">{fmtAED(inv.subtotal, locale)}</div>
+              <div className="text-bean-600">{t.vat}</div>
+              <div className="num text-end">{fmtAED(inv.vat, locale)}</div>
+              <div className="border-t border-bean-100 pt-2 font-semibold">{t.total}</div>
+              <div className="num border-t border-bean-100 pt-2 text-end font-semibold">{fmtAED(inv.total, locale)}</div>
+            </div>
+          )}
+          {signed.length > 0 && (
+            <Collapsible title={`${t.viewPages} (${signed.length})`}>
+              {/* A strip to swipe on a phone; stacked full width beside the form on a computer, to check line by line. */}
+              <div className="flex gap-2 overflow-x-auto @4xl:flex-col @4xl:overflow-visible">
+                {signed.map((s, i) =>
+                  files![i].mime_type === "application/pdf" ? (
+                    <a key={i} href={s.signedUrl ?? "#"} target="_blank" className="btn-secondary shrink-0">PDF</a>
+                  ) : (
+                    <a key={i} href={s.signedUrl ?? "#"} target="_blank" className="shrink-0">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={s.signedUrl ?? ""} alt={`page ${i + 1}`} className="h-40 rounded-lg border border-bean-200 @4xl:h-auto @4xl:w-full" />
+                    </a>
+                  ),
+                )}
+              </div>
+            </Collapsible>
+          )}
+        </aside>
+        <div className="min-w-0">
       {inv.status === "reading" && (
         <div className="card flex flex-col items-center gap-4 py-10 text-center">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-bean-200 border-t-accent" />
@@ -103,7 +119,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
       {inv.status === "confirmed" && (
         <div className="space-y-4">
           {unsaved > 0 && (
-            <form action={reopenInvoice} className="card space-y-3 ring-2 ring-amber-300">
+            <form action={reopenInvoice} className="card space-y-3 border-amber-300 bg-amber-50/60">
               <input type="hidden" name="id" value={id} />
               <p className="text-sm text-amber-800">
                 <span className="num font-semibold">{unsaved}</span> {t.reopenHint}
@@ -111,24 +127,12 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
               <SubmitButton className="btn-primary w-full">{t.reopenInvoice}</SubmitButton>
             </form>
           )}
-          <div className="card grid grid-cols-2 gap-2 text-sm">
-            <div className="muted">{t.invoiceNo}</div>
-            <div className="num">{inv.invoice_number ?? "–"}</div>
-            <div className="muted">{t.invoiceDate}</div>
-            <div className="num">{inv.invoice_date ? fmtDate(inv.invoice_date, locale, { year: "numeric" }) : "–"}</div>
-            <div className="muted">{t.subtotal}</div>
-            <div className="num">{fmtAED(inv.subtotal, locale)}</div>
-            <div className="muted">{t.vat}</div>
-            <div className="num">{fmtAED(inv.vat, locale)}</div>
-            <div className="muted font-semibold">{t.total}</div>
-            <div className="num font-semibold">{fmtAED(inv.total, locale)}</div>
-          </div>
-          <ul className="space-y-2">
-            {(lines ?? []).map((l) => {
+          {!!lines?.length && <ul className="rows">
+            {lines.map((l) => {
               const alert = alerts?.find((a) => a.item_id === l.item_id);
               const unit = l.items?.base_unit ?? l.base_unit;
               return (
-                <li key={l.id} className={`card ${l.skip || !l.item_id ? "opacity-60" : ""}`}>
+                <li key={l.id} className={`px-4 py-3 ${l.skip || !l.item_id ? "opacity-60" : ""}`}>
                   <div className="flex justify-between gap-2">
                     <div className="min-w-0">
                       <div className="font-medium">{l.items ? localName(l.items, locale) : l.raw_name}</div>
@@ -151,16 +155,18 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                 </li>
               );
             })}
-          </ul>
+          </ul>}
         </div>
       )}
 
       {inv.status !== "confirmed" && !inv.confirmed_at && (
         <form action={deleteInvoice} className="mt-6">
           <input type="hidden" name="id" value={id} />
-          <SubmitButton className="btn-danger w-full" confirmText={t.areYouSure}>{t.delete}</SubmitButton>
+          <SubmitButton className="btn-danger w-full sm:w-auto" confirmText={t.areYouSure}>{t.delete}</SubmitButton>
         </form>
       )}
+        </div>
+      </div>
     </>
   );
 }
