@@ -16,6 +16,16 @@ import { getMe } from "../data";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Stamp card", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
+/** Heading of a folded section: tap to open or close. */
+function Fold({ title }: { title: string }) {
+  return (
+    <summary className="flex cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
+      <h2 className="h2">{title}</h2>
+      <Icon name="chevron" className="h-5 w-5 rotate-90 text-bean-400 transition-transform group-open:-rotate-90" />
+    </summary>
+  );
+}
+
 type MyOrder = {
   id: string;
   invoice_no: number;
@@ -80,7 +90,7 @@ export default async function MyCard({ params, searchParams }: { params: Promise
           )}
         </p>
         <p className="muted text-xs">{t.myHowStamps.replace("{n}", String(per))}</p>
-        <WalletButtons token={token} t={t} />
+        <WalletButtons token={token} t={t} locale={locale} />
       </section>
 
       <section className="card space-y-2">
@@ -105,8 +115,9 @@ export default async function MyCard({ params, searchParams }: { params: Promise
         )}
       </section>
 
-      <section className="card space-y-3">
-        <h2 className="h2">{t.myProfile}</h2>
+      {/* Folded away to keep the page simple; opens by itself after saving. */}
+      <details className="card group space-y-3" open={!!sp.saved}>
+        <Fold title={t.myProfile} />
         {sp.saved && <p className="text-sm font-semibold text-green-700">✓ {t.saved}</p>}
         <form action={save} className="space-y-3">
           <label className="block">
@@ -154,10 +165,10 @@ export default async function MyCard({ params, searchParams }: { params: Promise
         {me.birth_month && me.birth_day && (
           <p className="muted text-xs">{t.myBirthdaySaved.replace("{date}", birthdayLabel(me.birth_month, me.birth_day, locale) ?? "")}</p>
         )}
-      </section>
+      </details>
 
-      <section id="delete" className="card space-y-2">
-        <h2 className="h2">{t.myPrivacy}</h2>
+      <details id="delete" className="card group space-y-2" open={!!sp.confirm}>
+        <Fold title={t.myPrivacy} />
         <p className="muted text-sm">{t.myPrivacyText}</p>
         <form action={forget} className="space-y-2">
           <label className={`flex items-start gap-2 text-sm ${sp.confirm ? "font-semibold text-red-700" : ""}`}>
@@ -166,7 +177,7 @@ export default async function MyCard({ params, searchParams }: { params: Promise
           </label>
           <SubmitButton className="btn-secondary w-full text-red-700">{t.myDelete}</SubmitButton>
         </form>
-      </section>
+      </details>
 
       <p className="muted text-center text-xs">{t.myKeepLink}</p>
     </main>
