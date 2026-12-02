@@ -4,6 +4,8 @@ import { useActionState, useEffect, useState } from "react";
 import type { Dict } from "@/lib/i18n";
 import { fmtDay, type Locale } from "@/lib/format";
 import { addShift } from "./actions";
+import Sheet from "@/components/sheet";
+import { toast } from "@/lib/feedback";
 
 export default function AddShift({
   t,
@@ -20,8 +22,11 @@ export default function AddShift({
   const [state, action, pending] = useActionState(addShift, undefined);
   const [formKey, setFormKey] = useState(0);
   useEffect(() => {
-    if (state?.ok) setFormKey((k) => k + 1);
-  }, [state]);
+    if (state?.ok) {
+      setFormKey((k) => k + 1);
+      toast(t.saved);
+    } else if (state && !state.ok) toast(state.error === "staff" ? t.staffMember : t.error, "error");
+  }, [state, t]);
 
   if (!open)
     return (
@@ -31,20 +36,15 @@ export default function AddShift({
     );
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/30 sm:items-center" onClick={() => setOpen(false)}>
-      <form
-        key={formKey}
-        action={action}
-        className="max-h-[90dvh] w-full max-w-md space-y-3 overflow-y-auto rounded-t-3xl bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:rounded-3xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2 className="h2">{t.addShift}</h2>
+    <Sheet onClose={() => setOpen(false)} label={t.addShift} closeLabel={t.close}>
+      <form key={formKey} action={action} className="space-y-3">
+        <h2 className="h2 pe-10">{t.addShift}</h2>
         <div>
           <label className="label">{t.staffMember}</label>
           <div className="grid max-h-44 grid-cols-2 gap-1 overflow-y-auto rounded-xl border border-bean-200 p-2">
             {staff.map((s) => (
-              <label key={s.id} className="flex items-center gap-2 rounded-lg p-1.5 text-sm has-[:checked]:bg-bean-100">
-                <input type="checkbox" name="staff_id" value={s.id} className="h-4 w-4 accent-bean-700" />
+              <label key={s.id} className="flex items-center gap-2 rounded-lg p-1.5 text-sm has-[:checked]:bg-bean-100 coarse:min-h-11">
+                <input type="checkbox" name="staff_id" value={s.id} className="h-4 w-4 accent-bean-700 coarse:h-5 coarse:w-5" />
                 <span className="truncate">{s.full_name}</span>
               </label>
             ))}
@@ -76,13 +76,12 @@ export default function AddShift({
           <label className="label">{t.notes} <span className="muted">({t.optional})</span></label>
           <input name="notes" className="input" />
         </div>
-        {state?.ok && <p className="text-sm text-green-700">✓</p>}
         {state && !state.ok && <p className="text-sm text-red-700">{state.error === "staff" ? t.staffMember : state.error}</p>}
         <div className="flex gap-2">
-          <button className="btn-primary flex-1" disabled={pending}>{pending ? t.saving : t.add}</button>
+          <button className="btn-primary flex-1" disabled={pending} aria-busy={pending || undefined}>{pending ? t.saving : t.add}</button>
           <button type="button" className="btn-secondary" onClick={() => setOpen(false)}>{t.close}</button>
         </div>
       </form>
-    </div>
+    </Sheet>
   );
 }

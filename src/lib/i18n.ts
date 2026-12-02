@@ -122,6 +122,8 @@ const en = {
   // schedule
   thisWeek: "This week",
   prevWeek: "Previous week",
+  prevDay: "Previous day",
+  nextDay: "Next day",
   nextWeek: "Next week",
   addShift: "Add shift",
   copyLastWeek: "Copy last week here",
@@ -1000,6 +1002,8 @@ const ar: Dict = {
   noEvents: "لا توجد فعاليات قادمة.",
   thisWeek: "هذا الأسبوع",
   prevWeek: "الأسبوع السابق",
+  prevDay: "اليوم السابق",
+  nextDay: "اليوم التالي",
   nextWeek: "الأسبوع التالي",
   addShift: "إضافة مناوبة",
   copyLastWeek: "نسخ الأسبوع الماضي هنا",

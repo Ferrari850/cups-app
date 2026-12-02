@@ -100,9 +100,9 @@ export function Section({ title, children, action }: { title: string; children: 
 /** One record in a `rows` list: the whole row is the link. */
 export function RowLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="flex h-full min-h-14 items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-bean-50 active:bg-bean-50">
+    <Link href={href} className="group/row flex h-full min-h-14 items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-bean-50 active:bg-bean-100 active:duration-75">
       <div className="min-w-0 flex-1">{children}</div>
-      <Icon name="chevron" className="h-5 w-5 shrink-0 text-bean-300 rtl:rotate-180" />
+      <Icon name="chevron" className="h-5 w-5 shrink-0 text-bean-300 transition-transform group-hover/row:translate-x-0.5 group-hover/row:text-bean-500 rtl:rotate-180 rtl:group-hover/row:-translate-x-0.5" />
     </Link>
   );
 }

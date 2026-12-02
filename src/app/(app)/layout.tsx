@@ -46,7 +46,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         labels={{ find: t.navFind, noMatch: t.navNoMatch, main: t.navMain, show: t.navShow, hide: t.navHide, goTo: t.navGoTo, keys: t.navKeys }}
       />
       <div className="min-w-0 flex-1 pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-10">
-        <header className="sticky top-0 z-20 border-b border-bean-200 bg-page/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+        <header className="sticky top-0 z-20 border-b border-bean-200 bg-page/95 pt-[env(safe-area-inset-top)] fine:bg-page/85 fine:backdrop-blur-xl">
           <PageWidth className="flex h-14 items-center justify-between gap-3 px-safe">
             <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight text-bean-900 md:hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -60,7 +60,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <Clock className="me-2 hidden text-sm font-medium text-bean-700 tabular-nums md:inline" />
               <span className="lg:hidden"><PaletteButton label={t.navGoTo} keys={t.navKeys} compact /></span>
               <ThemeButton label={t.switchTheme} />
-              <Link href="/notifications" className="icon-btn relative" aria-label={t.notifications}>
+              <Link href="/notifications" className="icon-btn relative" aria-label={t.notifications} data-tip={t.notifications}>
                 <Icon name="bell" className="h-5 w-5" />
                 {!!unread && (
                   <span className="absolute end-1 top-1 min-w-4 rounded-full bg-red-600 px-1 text-center text-[10px] leading-4 font-semibold text-white">

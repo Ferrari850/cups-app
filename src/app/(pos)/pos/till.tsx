@@ -20,6 +20,8 @@ import { markOffline, onSavedOrders, removeSaved, saveOrder, savedOrders, sendSa
 import { toTicket, type ReceiptOrder } from "@/lib/receipt";
 import { ticketXml } from "@/lib/epos";
 import ReceiptView from "@/components/receipt-view";
+import Sheet from "@/components/sheet";
+import { haptic } from "@/lib/feedback";
 
 // reward: a free drink from the stamp card (one cup; the drink is free, add-ons are still charged).
 type Line = { key: string; itemId: string; options: string[]; qty: number; note: string; reward?: boolean };
@@ -180,6 +182,7 @@ export default function Till({
       return;
     }
     if (it.sold_out || itemPrice(it, ch) == null) return;
+    haptic("tap");
     if (it.groups.length) setPicking({ item: it, options: [] });
     else addLine(it.id, []);
   }
@@ -245,13 +248,19 @@ export default function Till({
     if (mode === "card") payments = [{ method: "card", amount: total }];
     if (mode === "cash") {
       const back = cashChange(total, tendered ? parseAmount(tendered) : total);
-      if (back == null) return setError(t.notEnoughCash);
+      if (back == null) {
+        haptic("error");
+        return setError(t.notEnoughCash);
+      }
       change = back;
       payments = [{ method: "cash", amount: total }];
     }
     if (mode === "split") {
       const split = splitPayments(total, parseAmount(splitCash));
-      if (!split) return setError(t.splitHint);
+      if (!split) {
+        haptic("error");
+        return setError(t.splitHint);
+      }
       payments = split;
     }
     // Only free drinks (no add-ons): nothing to pay.
@@ -296,6 +305,7 @@ export default function Till({
       if (res?.kind === "refused") {
         // The customer is still here: show what is wrong (e.g. sold out) and let the cashier fix it.
         removeSaved(ref);
+        haptic("error");
         setError(explain(res.error, t));
         return;
       }
@@ -304,6 +314,7 @@ export default function Till({
         const drawn = drawFilled && !res.drawError;
         if (res.drawError) setDrawErr(explainDraw(res.drawError, t));
         setDone({ order: res.order, change, drawn, member, earn: willEarn });
+        haptic("success");
         // Not entered on the payment screen: the done screen offers it again, so the receipt waits.
         if (drawOn && res.order.total > drawMin && !drawn) heldPrint.current = { id: res.order.id };
         else autoPrint(res.order.id);
@@ -313,6 +324,7 @@ export default function Till({
       const local = markOffline(ref) ?? saved;
       const order = { id: ref, ticket_no: local.localNo, invoice_no: 0, total };
       setDone({ order, change, drawn: drawFilled, local, member, earn: willEarn });
+      haptic("success");
       if (drawOn && total > drawMin && !drawFilled) heldPrint.current = { id: ref, local };
       else autoPrint(ref, local);
     });
@@ -440,8 +452,8 @@ export default function Till({
                 type="button"
                 onClick={() => tapItem(it)}
                 disabled={pending && soldOutMode}
-                className={`flex min-h-20 flex-col justify-between overflow-hidden rounded-lg border text-start transition-colors ${
-                  off ? "border-bean-100 bg-bean-100 text-bean-500" : "border-bean-200 bg-surface hover:border-bean-300 active:bg-bean-50"
+                className={`flex min-h-20 flex-col justify-between overflow-hidden rounded-lg border text-start transition-[background-color,border-color,transform] duration-150 active:duration-75 ${
+                  off ? "border-bean-100 bg-bean-100 text-bean-500" : "border-bean-200 bg-surface hover:border-bean-300 active:scale-[0.97] active:bg-bean-50"
                 } ${soldOutMode ? "ring-2 ring-red-300" : ""} ${it.image_url ? "pb-2" : "p-2"}`}
               >
                 {it.image_url && (
@@ -546,7 +558,7 @@ export default function Till({
                     <div className="mt-1 flex items-center gap-1">
                       <button
                         type="button"
-                        className="btn-secondary btn-sm w-10"
+                        className="btn-secondary btn-sm w-11 fine:w-9"
                         onClick={() =>
                           setLines((ls) => ls.flatMap((x) => (x.key !== l.key ? [x] : x.qty > 1 ? [{ ...x, qty: x.qty - 1 }] : [])))
                         }
@@ -556,7 +568,7 @@ export default function Till({
                       <span className="num w-8 text-center font-bold">{l.qty}</span>
                       <button
                         type="button"
-                        className="btn-secondary btn-sm w-10"
+                        className="btn-secondary btn-sm w-11 fine:w-9"
                         disabled={l.reward}
                         onClick={() => setLines((ls) => ls.map((x) => (x.key === l.key ? { ...x, qty: Math.min(99, x.qty + 1) } : x)))}
                       >
@@ -650,8 +662,8 @@ export default function Till({
 
       {/* Add-on picker */}
       {picking && (
-        <Sheet onClose={() => setPicking(null)}>
-          <h2 className="h2 mb-3">{nm(picking.item, locale)}</h2>
+        <Sheet onClose={() => setPicking(null)} label={nm(picking.item, locale)} closeLabel={t.close}>
+          <h2 className="h2 mb-3 pe-10">{nm(picking.item, locale)}</h2>
           <div className="max-h-[60dvh] space-y-4 overflow-y-auto">
             {groups
               .filter((g) => picking.item.groups.includes(g.id))
@@ -717,8 +729,8 @@ export default function Till({
 
       {/* Payment */}
       {paying && (
-        <Sheet onClose={() => (pending ? null : (setPaying(null), setError(null)))}>
-          <div className="mb-4 flex items-end justify-between">
+        <Sheet onClose={() => (pending ? null : (setPaying(null), setError(null)))} closeLabel={t.close}>
+          <div className="mb-4 flex items-end justify-between pe-10 sm:pe-8">
             <h2 className="h2">{paying === "cash" ? t.cash : paying === "card" ? t.card : t.split}</h2>
             <div className="num text-3xl font-semibold">{fmtAED(total, locale)}</div>
           </div>
@@ -778,7 +790,7 @@ export default function Till({
 
       {/* Done */}
       {done && (
-        <Sheet onClose={reset}>
+        <Sheet onClose={reset} closeLabel={t.close}>
           <div className="text-center">
             <div className="eyebrow">{t.ticket}</div>
             <div className="num text-6xl font-semibold text-accent-ink">#{done.local ? `L${done.order.ticket_no}` : done.order.ticket_no}</div>
@@ -888,19 +900,6 @@ function DrawEntry({ t, orderId, local, minTotal, locale, initial, onEntered, fi
         <button type="button" className="btn-primary" disabled={state === "saving" || !name.trim() || !phone.trim()} onClick={submit}>
           {state === "saving" ? t.saving : t.drawEnter}
         </button>
-      </div>
-    </div>
-  );
-}
-
-function Sheet({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
-  return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4" onClick={onClose}>
-      <div
-        className="w-full max-w-lg rounded-t-3xl bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-float sm:rounded-3xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {children}
       </div>
     </div>
   );
