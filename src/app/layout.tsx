@@ -14,6 +14,11 @@ import "./globals.css";
 import { getLocale } from "@/lib/session";
 import Toaster from "@/components/toaster";
 import Tooltips from "@/components/tooltips";
+import FxProbe from "@/components/fx-probe";
+
+// Before the first paint: solid surfaces instead of frosted glass on low-power devices, data saver,
+// or when a slow device was seen recently (fx-probe.tsx). Glass stays on everywhere else.
+const FX_SCRIPT = `try{var d=document.documentElement,n=navigator,s=JSON.parse(localStorage.getItem("cups-fx")||"null");if(s&&s.until>Date.now())d.dataset.fx=s.fx;else if((n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2)||(n.connection&&n.connection.saveData))d.dataset.fx="lite"}catch(e){}`;
 
 export const metadata: Metadata = {
   title: "Cups",
@@ -43,10 +48,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       data-theme={theme === "light" || theme === "dark" ? theme : undefined}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: FX_SCRIPT }} />
+      </head>
       <body className="min-h-dvh antialiased">
         {children}
         <Toaster />
         <Tooltips />
+        <FxProbe />
       </body>
     </html>
   );

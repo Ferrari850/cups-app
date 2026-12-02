@@ -32,7 +32,7 @@ export default async function InvoicesPage() {
       </Link>
       {rows.length ? (
         <>
-          <div className="hidden overflow-hidden rounded-2xl border border-bean-200 bg-surface @3xl:block">
+          <div className="hidden overflow-hidden rounded-2xl border border-bean-200 bg-surface shadow-card @3xl:block">
             <table className="tbl">
               <thead>
                 <tr>

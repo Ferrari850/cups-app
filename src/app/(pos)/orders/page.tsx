@@ -52,7 +52,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
       {rows.length > 0 && (
         <>
           {/* Wide screens: one table with every detail in its own column. */}
-          <div className="hidden overflow-hidden rounded-2xl border border-bean-200 bg-surface @3xl:block">
+          <div className="hidden overflow-hidden rounded-2xl border border-bean-200 bg-surface shadow-card @3xl:block">
             <table className="tbl">
               <thead>
                 <tr>

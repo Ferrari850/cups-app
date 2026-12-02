@@ -46,7 +46,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         labels={{ find: t.navFind, noMatch: t.navNoMatch, main: t.navMain, show: t.navShow, hide: t.navHide, goTo: t.navGoTo, keys: t.navKeys }}
       />
       <div className="min-w-0 flex-1 pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-10">
-        <header className="sticky top-0 z-20 border-b border-bean-200 bg-page/95 pt-[env(safe-area-inset-top)] fine:bg-page/85 fine:backdrop-blur-xl">
+        <header className="sticky top-0 z-20 glass-bar border-b border-bean-200/80 pt-[env(safe-area-inset-top)]">
           <PageWidth className="flex h-14 items-center justify-between gap-3 px-safe">
             <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight text-bean-900 md:hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}

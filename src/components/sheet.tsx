@@ -78,7 +78,7 @@ export default function Sheet({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex animate-fade-in items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4"
+      className="scrim fixed inset-0 z-40 flex animate-fade-in items-end justify-center p-0 sm:items-center sm:p-4"
       onClick={onClose}
       role="presentation"
     >
@@ -88,7 +88,7 @@ export default function Sheet({
         aria-modal="true"
         aria-label={label}
         tabIndex={-1}
-        className={`relative max-h-[92dvh] w-full max-w-lg animate-sheet-up overflow-y-auto overscroll-contain rounded-t-2xl bg-surface p-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-float outline-none sm:animate-pop-in sm:rounded-2xl sm:pt-5 ${className}`}
+        className={`relative max-h-[92dvh] w-full max-w-lg animate-sheet-up overflow-y-auto overscroll-contain glass-panel rounded-t-2xl p-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] outline-none sm:animate-pop-in sm:rounded-2xl sm:pt-5 ${className}`}
         onClick={(e) => e.stopPropagation()}
         onPointerDown={onDown}
         onPointerMove={onMove}

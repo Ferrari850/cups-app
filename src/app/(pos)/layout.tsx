@@ -14,7 +14,7 @@ export default async function PosLayout({ children }: { children: React.ReactNod
   const { t, locale, isManager } = await getSession();
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-20 border-b border-bean-200 bg-page/95 pt-[env(safe-area-inset-top)] fine:bg-page/85 fine:backdrop-blur-xl print:hidden">
+      <header className="sticky top-0 z-20 glass-bar border-b border-bean-200/80 pt-[env(safe-area-inset-top)] print:hidden">
         <div className="flex min-h-14 items-center justify-between gap-2 ps-[max(0.75rem,env(safe-area-inset-left))] pe-[max(0.75rem,env(safe-area-inset-right))] py-2">
           <div className="flex min-w-0 items-center gap-2">
             <Link href="/" className="icon-btn shrink-0" aria-label={t.home} data-tip={t.home}>

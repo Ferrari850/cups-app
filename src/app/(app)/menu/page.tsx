@@ -63,7 +63,7 @@ export default async function MenuPage() {
       {groups.size > 0 && (
         <>
           {/* Wide screens: one table, a heading row per category, every figure in its own column. */}
-          <div className="hidden overflow-hidden rounded-2xl border border-bean-200 bg-surface @3xl:block">
+          <div className="hidden overflow-hidden rounded-2xl border border-bean-200 bg-surface shadow-card @3xl:block">
             <table className="tbl">
               <thead>
                 <tr>

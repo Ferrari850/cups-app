@@ -6,7 +6,7 @@ export default function Loading() {
         <div className="skeleton h-10 w-36 rounded-lg" />
         <div className="skeleton h-10 w-40" />
       </div>
-      <div className="overflow-hidden rounded-2xl border border-bean-200 bg-surface">
+      <div className="overflow-hidden rounded-2xl border border-bean-200 bg-surface shadow-card">
         {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
           <div key={i} className="flex items-center gap-4 border-b border-bean-100 px-4 py-3.5 last:border-0">
             <div className="skeleton h-5 w-10" />
