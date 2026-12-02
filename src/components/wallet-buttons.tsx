@@ -3,7 +3,7 @@ import type { Dict } from "@/lib/i18n";
 import { appleReady, googleReady, walletConfig } from "@/lib/wallet/config";
 
 /** "Add to Apple Wallet" / "Add to Google Wallet" on the customer's page (the phone's own wallet first). */
-export default async function WalletButtons({ token, t }: { token: string; t: Dict }) {
+export default async function WalletButtons({ token, t, locale }: { token: string; t: Dict; locale: "en" | "ar" }) {
   const cfg = await walletConfig();
   const ua = (await headers()).get("user-agent") ?? "";
   const iphone = /iPhone|iPad|iPod|Macintosh/.test(ua);
@@ -15,8 +15,10 @@ export default async function WalletButtons({ token, t }: { token: string; t: Di
   return (
     <div className="space-y-2">
       {apple && (
-        <a href={`/api/wallet/pass/${token}`} className={btn}>
-          <span aria-hidden></span> {t.addAppleWallet}
+        // Apple's official badge, in the page's language.
+        <a href={`/api/wallet/pass/${token}`} className="mx-auto block w-fit">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/wallet/add-to-apple-wallet-${locale}.png`} alt={t.addAppleWallet} className="h-12 w-auto" />
         </a>
       )}
       {google && (
