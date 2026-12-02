@@ -28,7 +28,7 @@ export default function SwapForm({
   if (state?.ok)
     return (
       <div className="card space-y-3 text-center">
-        <p>✅ {t.swapSent}</p>
+        <p>✓ {t.swapSent}</p>
         <Link href="/swaps" className="btn-primary">{t.swaps}</Link>
       </div>
     );

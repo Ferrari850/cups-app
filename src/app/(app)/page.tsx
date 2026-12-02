@@ -43,7 +43,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-end md:mb-6 justify-between gap-3">
         <div>
           <h1 className="h1">
             {greeting}, {profile.full_name.split(" ")[0]}
@@ -56,45 +56,34 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <ManagerDashboard supabase={supabase} t={t} locale={locale} range={sp.range === "7d" || sp.range === "month" ? sp.range : "today"} />
       ) : (
       <div className="grid gap-4 @2xl:grid-cols-2">
-        <Panel title={t.quickActions} className="@2xl:col-span-2">
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            {actions.map((a) => {
-              const hot = !!a.n;
-              return (
-                <Link
-                  key={a.href + a.title}
-                  href={a.href}
-                  className={`rounded-2xl p-3 transition active:scale-[.98] ${
-                    hot ? "bg-amber-50 ring-1 ring-amber-300" : "bg-bean-50 hover:bg-bean-100"
-                  }`}
-                >
-                  <span
-                    className={`mb-2.5 inline-flex h-9 w-9 items-center justify-center rounded-xl ${
-                      hot ? "bg-amber-700 text-white" : "bg-surface text-bean-700 shadow-card"
-                    }`}
-                  >
-                    <Icon name={a.icon} className="h-5 w-5" />
+        {/* Shortcuts as one compact list: a short name with a plain line icon, two columns when there's room. */}
+        <section className="@2xl:col-span-2">
+          <h2 className="eyebrow mb-2 px-1">{t.quickActions}</h2>
+          <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-bean-200 bg-bean-200 @xl:grid-cols-3 @4xl:grid-cols-6">
+            {actions.map((a) => (
+              <li key={a.href + a.title} className="bg-surface">
+                <Link href={a.href} className="flex h-full min-h-14 items-center gap-3 px-3.5 py-3 transition-colors hover:bg-bean-50 active:bg-bean-50">
+                  <Icon name={a.icon} className="h-5 w-5 shrink-0 text-accent-ink" />
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium text-bean-900">{a.title}</span>
+                    <span className="block truncate text-xs text-bean-600">{a.n !== undefined ? <span className="num">{a.n}</span> : a.sub}</span>
                   </span>
-                  <div className="line-clamp-2 text-[15px] leading-tight font-bold">{a.title}</div>
-                  <div className={`truncate text-[13px] ${hot ? "font-semibold text-amber-700" : "text-bean-600"}`}>
-                    {a.n !== undefined ? <span className="num">{a.n}</span> : a.sub}
-                  </div>
                 </Link>
-              );
-            })}
-          </div>
-        </Panel>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <Panel title={t.myNextShifts} aside={<Link href="/schedule" className="font-medium hover:text-accent-ink">{t.seeAll}</Link>}>
           {shifts?.length ? (
-            <ul className="space-y-1.5">
+            <ul className="-mx-4 -mb-4 divide-y divide-bean-100 border-t border-bean-100">
               {shifts.map((s, i) => (
-                <li key={s.id} className={`flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 ${i === 0 ? "bg-accent-soft" : "bg-bean-50"}`}>
+                <li key={s.id} className={`flex items-center justify-between gap-3 px-4 py-3 ${i === 0 ? "bg-accent-soft/60" : ""}`}>
                   <div className="min-w-0">
-                    <div className="truncate font-semibold">{fmtDay(s.starts_at, locale)}</div>
+                    <div className="truncate font-medium">{fmtDay(s.starts_at, locale)}</div>
                     {s.station && <div className="truncate text-xs text-bean-600">{s.station}</div>}
                   </div>
-                  <div className={`num shrink-0 text-lg font-extrabold tracking-tight ${i === 0 ? "text-accent-ink" : "text-bean-800"}`}>
+                  <div className={`num shrink-0 text-base font-semibold ${i === 0 ? "text-accent-ink" : "text-bean-800"}`}>
                     {fmtTime(s.starts_at, locale)}–{fmtTime(s.ends_at, locale)}
                   </div>
                 </li>
@@ -107,16 +96,16 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
         <Panel title={t.myEvents} aside={<Link href="/events" className="font-medium hover:text-accent-ink">{t.seeAll}</Link>}>
           {events.length ? (
-            <ul className="space-y-1.5">
+            <ul className="-mx-4 -mb-4 divide-y divide-bean-100 border-t border-bean-100">
               {events.map((e) => (
                 <li key={e.events.id}>
-                  <Link href={`/events/${e.events.id}`} className="flex items-center gap-3 rounded-2xl bg-bean-50 px-3.5 py-2.5 hover:bg-bean-100">
-                    <span className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl bg-amber-100 leading-none text-amber-800">
-                      <span className="num text-base font-extrabold">{fmtDate(e.events.starts_at, locale, { month: undefined })}</span>
-                      <span className="mt-0.5 text-[10px] font-semibold uppercase">{fmtDate(e.events.starts_at, locale, { day: undefined })}</span>
+                  <Link href={`/events/${e.events.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-bean-50">
+                    <span className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg border border-bean-200 leading-none text-bean-800">
+                      <span className="num text-base font-semibold">{fmtDate(e.events.starts_at, locale, { month: undefined })}</span>
+                      <span className="mt-0.5 text-[10px] font-medium text-bean-500 uppercase">{fmtDate(e.events.starts_at, locale, { day: undefined })}</span>
                     </span>
                     <div className="min-w-0">
-                      <div className="truncate font-semibold">{e.events.title}</div>
+                      <div className="truncate font-medium">{e.events.title}</div>
                       <div className="truncate text-xs text-bean-600">
                         {fmtDate(e.events.starts_at, locale, { weekday: "short" })} · <span className="num">{fmtTime(e.events.starts_at, locale)}</span>
                         {e.duty && <> · {e.duty}</>}

@@ -16,7 +16,7 @@ export default async function StationsPage() {
   const groups = new Map<string, Row[]>();
   for (const m of rows) groups.set(m.category ?? "", [...(groups.get(m.category ?? "") ?? []), m]);
 
-  const label = { bar: `☕ ${t.stationBar}`, kitchen: `🍳 ${t.stationKitchen}` };
+  const label = { bar: t.stationBar, kitchen: t.stationKitchen };
 
   return (
     <>
@@ -31,7 +31,7 @@ export default async function StationsPage() {
         }
       />
       <p className="muted mb-4">{t.stationsHint}</p>
-      {!ready && <p className="mb-4 rounded-xl bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800">⚠️ {t.stationsNotReady}</p>}
+      {!ready && <p className="mb-4 rounded-xl bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800">{t.stationsNotReady}</p>}
       {ready &&
         [...groups.entries()].map(([cat, items]) => {
           const kinds = new Set(items.map((i) => i.station));

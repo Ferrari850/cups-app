@@ -381,7 +381,7 @@ export default function Till({
   }
 
   return (
-    <div className="grid gap-3 lg:grid-cols-[1fr_400px]">
+    <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_320px] lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-4">
       {/* Menu side */}
       <section className="min-w-0">
         {!online && <p className="mb-2 rounded-2xl bg-amber-100 px-3 py-2 text-sm font-semibold text-amber-800">{t.offline}</p>}
@@ -399,7 +399,7 @@ export default function Till({
               key={c.id}
               type="button"
               onClick={() => setChannelId(c.id)}
-              className={`btn shrink-0 ${c.id === ch.id ? "bg-accent text-white" : "bg-surface text-bean-700 shadow-card"}`}
+              className={`btn shrink-0 border ${c.id === ch.id ? "border-accent bg-accent text-on-accent" : "border-bean-200 bg-surface text-bean-700 hover:bg-bean-50"}`}
             >
               {nm(c, locale)}
             </button>
@@ -424,13 +424,13 @@ export default function Till({
               key={c || "all"}
               type="button"
               onClick={() => setCat(c)}
-              className={`shrink-0 rounded-xl px-3 py-1.5 text-sm font-semibold ${cat === c ? "bg-bean-800 text-page" : "bg-bean-100 text-bean-700"}`}
+              className={`flex min-h-10 shrink-0 items-center rounded-md px-3 text-sm font-medium transition-colors fine:min-h-8 ${cat === c ? "bg-bean-900 text-page" : "text-bean-700 hover:bg-bean-100"}`}
             >
               {c || t.all}
             </button>
           ))}
         </div>
-        <div className="grid grid-cols-2 gap-2 min-[340px]:grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+        <div className="grid grid-cols-2 gap-2 min-[340px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
           {shown.map((it) => {
             const price = itemPrice(it, ch);
             const off = it.sold_out || price == null;
@@ -440,17 +440,17 @@ export default function Till({
                 type="button"
                 onClick={() => tapItem(it)}
                 disabled={pending && soldOutMode}
-                className={`flex min-h-20 flex-col justify-between overflow-hidden rounded-xl text-start shadow-card transition active:scale-[.97] ${
-                  off ? "bg-bean-100 text-bean-500" : "bg-surface"
+                className={`flex min-h-20 flex-col justify-between overflow-hidden rounded-lg border text-start transition-colors ${
+                  off ? "border-bean-100 bg-bean-100 text-bean-500" : "border-bean-200 bg-surface hover:border-bean-300 active:bg-bean-50"
                 } ${soldOutMode ? "ring-2 ring-red-300" : ""} ${it.image_url ? "pb-2" : "p-2"}`}
               >
                 {it.image_url && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={it.image_url} alt="" loading="lazy" className={`mb-1.5 aspect-square w-full object-cover ${off ? "opacity-40 grayscale" : ""}`} />
                 )}
-                <span className={`line-clamp-2 text-sm font-bold leading-tight ${it.image_url ? "px-2" : ""}`}>{nm(it, locale)}</span>
+                <span className={`line-clamp-2 text-sm font-medium leading-tight ${it.image_url ? "px-2" : ""}`}>{nm(it, locale)}</span>
                 <span className={`mt-1 flex items-end justify-between gap-1 ${it.image_url ? "px-2" : ""}`}>
-                  <span className="num text-sm font-extrabold text-accent-ink">{price != null ? fmtAED(price, locale) : t.noPriceSet}</span>
+                  <span className="num text-sm font-semibold text-bean-800">{price != null ? fmtAED(price, locale) : t.noPriceSet}</span>
                   {it.sold_out && <span className="badge bg-red-100 text-red-800">{t.soldOut}</span>}
                   {!it.sold_out && it.groups.length > 0 && <span className="text-xs text-bean-500">+</span>}
                 </span>
@@ -461,7 +461,7 @@ export default function Till({
       </section>
 
       {/* Order side */}
-      <aside ref={orderRef} id="order" className="scroll-mt-20 pb-24 lg:sticky lg:top-16 lg:self-start lg:pb-0">
+      <aside ref={orderRef} id="order" className="scroll-mt-20 pb-24 md:sticky md:top-[4.5rem] md:max-h-[calc(100dvh-5.25rem)] md:self-start md:overflow-y-auto md:pb-0">
         <div className="card space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="h2">{t.order} · {nm(ch, locale)}</h2>
@@ -490,7 +490,7 @@ export default function Till({
                   <ul className="space-y-1">
                     {usual.map((o) => (
                       <li key={o.id}>
-                        <button type="button" onClick={() => repeat(o)} className="w-full rounded-xl bg-surface px-3 py-2 text-start text-sm shadow-card">
+                        <button type="button" onClick={() => repeat(o)} className="w-full rounded-lg border border-bean-200 bg-surface px-3 py-2 text-start text-sm hover:bg-bean-50">
                           {o.customer_name && <b>{o.customer_name}: </b>}
                           {o.lines.map((l) => `${l.qty}× ${nm(l, locale)}`).join(", ")}
                         </button>
@@ -522,10 +522,10 @@ export default function Till({
                 const it = byId.get(l.itemId);
                 if (!it) return null;
                 return (
-                  <li key={l.key} className="rounded-2xl bg-bean-50 p-2">
+                  <li key={l.key} className="rounded-lg border border-bean-200 p-2">
                     <div className="flex items-start gap-2">
                       <div className="min-w-0 flex-1">
-                        <div className="font-semibold leading-tight">
+                        <div className="font-medium leading-tight">
                           {nm(it, locale)}
                           {l.reward && <span className="badge ms-1.5 bg-green-100 text-green-800">{t.freeDrink}</span>}
                         </div>
@@ -538,7 +538,7 @@ export default function Till({
                           value={l.note}
                           onChange={(e) => setLines((ls) => ls.map((x) => (x.key === l.key ? { ...x, note: e.target.value } : x)))}
                           placeholder={t.lineNote}
-                          className="mt-1 w-full bg-transparent text-xs text-bean-700 outline-none placeholder:text-bean-400"
+                          className="mt-1 w-full bg-transparent text-xs text-bean-700 outline-none placeholder:text-bean-500"
                         />
                       </div>
                       <div className="num shrink-0 font-bold">{fmtAED(unitPrice(l) * l.qty, locale)}</div>
@@ -592,8 +592,8 @@ export default function Till({
             </ul>
           )}
 
-          <details className="rounded-2xl bg-bean-50 px-3 py-2 text-sm">
-            <summary className="cursor-pointer font-semibold">{t.customerAndNotes}</summary>
+          <details className="rounded-lg border border-bean-200 px-3 py-2 text-sm">
+            <summary className="cursor-pointer font-medium">{t.customerAndNotes}</summary>
             <div className="mt-2 space-y-2">
               <div className="grid grid-cols-2 gap-2">
                 <input value={cust.customer_name} onChange={(e) => setCust({ ...cust, customer_name: e.target.value })} placeholder={t.customerName} className="input" />
@@ -610,7 +610,7 @@ export default function Till({
                 {count} · {t.vatIncluded} {fmtAED(total - total / 1.05, locale)}
               </div>
             </div>
-            <div className="num text-3xl font-extrabold tracking-tight">{fmtAED(total, locale)}</div>
+            <div className="num text-3xl font-semibold tracking-tight">{fmtAED(total, locale)}</div>
           </div>
 
           {error && !paying && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
@@ -637,7 +637,7 @@ export default function Till({
 
       {/* Floating total on phones */}
       {lines.length > 0 && !orderInView && (
-        <a href="#order" className="fixed inset-x-[max(0.75rem,env(safe-area-inset-left))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex items-center justify-between rounded-2xl bg-accent px-4 py-3 font-bold text-white shadow-float lg:hidden"
+        <a href="#order" className="fixed inset-x-[max(0.75rem,env(safe-area-inset-left))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex min-h-12 items-center justify-between rounded-xl bg-accent px-4 py-3 font-semibold text-on-accent shadow-float md:hidden"
           onClick={(e) => {
             e.preventDefault();
             document.querySelector("aside")?.scrollIntoView({ behavior: "smooth" });
@@ -679,7 +679,7 @@ export default function Till({
                               }
                               setPicking({ ...picking, options: next });
                             }}
-                            className={`rounded-2xl p-3 text-start text-sm font-semibold ${on ? "bg-accent text-white" : "bg-bean-50"}`}
+                            className={`rounded-lg border p-3 text-start text-sm font-medium ${on ? "border-accent bg-accent text-on-accent" : "border-bean-200 bg-surface hover:bg-bean-50"}`}
                           >
                             {nm(o, locale)}
                             {o.price_delta !== 0 && <span className="num block text-xs opacity-80">+{fmtAED(optPrice(o.id), locale)}</span>}
@@ -720,7 +720,7 @@ export default function Till({
         <Sheet onClose={() => (pending ? null : (setPaying(null), setError(null)))}>
           <div className="mb-4 flex items-end justify-between">
             <h2 className="h2">{paying === "cash" ? t.cash : paying === "card" ? t.card : t.split}</h2>
-            <div className="num text-3xl font-extrabold">{fmtAED(total, locale)}</div>
+            <div className="num text-3xl font-semibold">{fmtAED(total, locale)}</div>
           </div>
           {paying === "cash" && (
             <>
@@ -781,11 +781,11 @@ export default function Till({
         <Sheet onClose={reset}>
           <div className="text-center">
             <div className="eyebrow">{t.ticket}</div>
-            <div className="num text-6xl font-extrabold text-accent-ink">#{done.local ? `L${done.order.ticket_no}` : done.order.ticket_no}</div>
+            <div className="num text-6xl font-semibold text-accent-ink">#{done.local ? `L${done.order.ticket_no}` : done.order.ticket_no}</div>
             {done.local && <p className="muted mt-1 text-xs">{t.offlineTicketHint}</p>}
             {done.local && <p className="mt-3 rounded-2xl bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800">{t.offlineSaved}</p>}
             {done.change > 0 && (
-              <p className="mt-3 rounded-2xl bg-green-50 px-3 py-3 text-2xl font-extrabold text-green-800">
+              <p className="mt-3 rounded-2xl bg-green-50 px-3 py-3 text-2xl font-semibold text-green-800">
                 {t.change}: <span className="num">{fmtAED(done.change, locale)}</span>
               </p>
             )}

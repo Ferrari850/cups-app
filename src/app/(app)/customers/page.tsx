@@ -70,7 +70,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
       {sp.deleted && <p className="card mb-3 text-green-700">✓ {t.customerDeleted}</p>}
       <div className="mb-3 grid gap-3 sm:grid-cols-2">
         <div className="card">
-          <div className="num text-3xl font-extrabold">{count.count ?? 0}</div>
+          <div className="num text-3xl font-semibold">{count.count ?? 0}</div>
           <div className="muted text-sm">{t.customersOnCard.replace("{n}", String(per))}</div>
         </div>
         <DoubleToggle on={settings.data?.double_stamps_on === today} label={t.doubleToday} hint={t.doubleTodayHint} />
@@ -117,7 +117,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                 </div>
                 <div className="shrink-0 text-end text-xs text-bean-600">
                   <div className="num font-bold text-accent-ink">
-                    ☕ {c.stamps % per}/{per}
+                    {c.stamps % per}/{per}
                     {c.stamps >= per && <span className="ms-1 text-green-700">+{Math.floor(c.stamps / per)} 🎁</span>}
                   </div>
                   <div>

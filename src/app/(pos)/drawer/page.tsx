@@ -101,7 +101,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="tile">
       <div className="eyebrow">{label}</div>
-      <div className="num mt-1 text-lg font-extrabold">{value}</div>
+      <div className="num mt-1 text-lg font-semibold">{value}</div>
     </div>
   );
 }

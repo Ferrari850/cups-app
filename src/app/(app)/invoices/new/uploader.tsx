@@ -102,7 +102,7 @@ export default function Uploader({ t }: { t: Dict }) {
         <button className="btn-primary flex-col py-6 text-base" onClick={() => cameraRef.current?.click()}>
           <Icon name="camera" className="h-6 w-6" /> {pages.length ? t.addPage : t.takePhoto}
         </button>
-        <button className="btn-secondary flex-col bg-surface py-6 text-base shadow-card" onClick={() => filesRef.current?.click()}>
+        <button className="btn-secondary h-auto flex-col py-6 text-base" onClick={() => filesRef.current?.click()}>
           <Icon name="receipt" className="h-6 w-6" /> {t.choosePhotos}
         </button>
       </div>
@@ -119,7 +119,7 @@ export default function Uploader({ t }: { t: Dict }) {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.preview} alt="" className="aspect-[3/4] w-full object-cover" />
                 ) : (
-                  <div className="flex aspect-[3/4] items-center justify-center p-2 text-center text-xs">📄 {p.name}</div>
+                  <div className="flex aspect-[3/4] items-center justify-center p-2 text-center text-xs">{p.name}</div>
                 )}
                 <span className="absolute start-1 top-1 rounded-full bg-black/60 px-2 text-xs text-white">{i + 1}</span>
                 <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/50 text-white">

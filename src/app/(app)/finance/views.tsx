@@ -41,7 +41,7 @@ export function PnlTable({ pl, t, locale }: { pl: PL; t: Dict; locale: Locale })
           <Line key={o.category} label={t[`cat_${o.category}`]} value={neg(o.amount)} sub negative />
         ))}
         <Line label={t.totalExpenses} value={neg(pl.opexTotal)} />
-        <tr className="border-t-2 border-bean-300 text-base font-extrabold">
+        <tr className="border-t-2 border-bean-300 text-base font-semibold">
           <td className="py-2">{t.netProfit}</td>
           <td className={`num py-2 text-end ${pl.netProfit < 0 ? "text-red-700" : ""}`}>{a(pl.netProfit)}</td>
         </tr>
@@ -90,7 +90,7 @@ export function Vat201Table({ v, t, locale }: { v: V201; t: Dict; locale: Locale
           <tr><td colSpan={4} className="pt-4" /></tr>
           <Row box="12" label={t.vatBox12} vat={v.box12} />
           <Row box="13" label={t.vatBox13} vat={v.box13} />
-          <tr className="border-t-2 border-bean-300 align-top text-base font-extrabold">
+          <tr className="border-t-2 border-bean-300 align-top text-base font-semibold">
             <td className="num py-2 pe-1 text-xs text-bean-500">14</td>
             <td colSpan={2} className="py-2">{t.vatBox14}</td>
             <td className={`num py-2 ps-3 text-end whitespace-nowrap ${v.box14 < 0 ? "text-green-700" : ""}`}>{a(v.box14)}</td>

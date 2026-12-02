@@ -30,7 +30,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       <div className="card mb-3">
         <div className="flex items-start justify-between">
           <div>
-            <div className="num text-4xl font-extrabold">#{o.ticket_no}</div>
+            <div className="num text-4xl font-semibold">#{o.ticket_no}</div>
             <div className="muted">
               {o.channels ? localName(o.channels, locale) : ""} · {fmtDate(o.created_at, locale)} <span className="num">{fmtTime(o.created_at, locale)}</span>
               {staff?.full_name && <> · {staff.full_name}</>}
@@ -55,7 +55,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             </li>
           ))}
         </ul>
-        <div className="mt-2 flex justify-between border-t border-bean-100 pt-2 text-lg font-extrabold">
+        <div className="mt-2 flex justify-between border-t border-bean-100 pt-2 text-lg font-semibold">
           <span>{t.total}</span>
           <span className="num">{fmtAED(o.total, locale)}</span>
         </div>

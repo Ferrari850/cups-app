@@ -61,7 +61,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
               {c.birth_month && <div className="text-sm">🎂 {birthdayLabel(c.birth_month, c.birth_day, locale)}</div>}
             </div>
             <div className="text-end">
-              <div className="num text-2xl font-extrabold">{c.stamps % per}/{per}</div>
+              <div className="num text-2xl font-semibold">{c.stamps % per}/{per}</div>
               {c.stamps >= per && <div className="text-sm font-semibold text-green-700">{t.freeDrinksLeft.replace("{n}", String(Math.floor(c.stamps / per)))}</div>}
             </div>
           </div>

@@ -39,8 +39,8 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
   return (
     <>
       <PageHeader title={localName(item, locale)} back="/items" />
-      {isPrep && <p className="mb-3"><span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent-ink">🏠 {t.homemade}</span></p>}
-      {item.is_packaging === true && <p className="mb-3"><span className="rounded-full bg-bean-100 px-2.5 py-0.5 text-xs font-semibold text-bean-700">📦 {t.packaging}</span></p>}
+      {isPrep && <p className="mb-3"><span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent-ink">{t.homemade}</span></p>}
+      {item.is_packaging === true && <p className="mb-3"><span className="rounded-full bg-bean-100 px-2.5 py-0.5 text-xs font-semibold text-bean-700">{t.packaging}</span></p>}
       <div className="card mb-4 text-center">
         <div className="muted">{t.currentCost}</div>
         <div className="num text-3xl font-bold text-bean-800">

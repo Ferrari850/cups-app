@@ -151,7 +151,7 @@ function Kpi({ label, value, sub }: { label: string; value: string; sub?: string
   return (
     <div className="card p-3">
       <div className="eyebrow">{label}</div>
-      <div className="num mt-1 text-xl font-extrabold tracking-tight">{value}</div>
+      <div className="num mt-1 text-xl font-semibold tracking-tight">{value}</div>
       {sub && <div className="muted num text-xs">{sub}</div>}
     </div>
   );

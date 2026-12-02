@@ -42,7 +42,7 @@ export default async function PrepSection({ item, sp }: { item: Item; sp: { err?
   return (
     <>
       <p className="muted mb-4 text-sm">{t.homemadeHint}</p>
-      {sp.err === "cycle" && <p className="card mb-3 text-red-700">⚠️ {t.prepCycle}</p>}
+      {sp.err === "cycle" && <p className="card mb-3 text-red-700">{t.prepCycle}</p>}
       {sp.batch && <p className="card mb-3 text-green-700">✓ {t.batchSaved}</p>}
 
       <form action={setPrepSettings} className="card mb-4 space-y-3">
@@ -52,7 +52,7 @@ export default async function PrepSection({ item, sp }: { item: Item; sp: { err?
           <input name="batch_yield" defaultValue={item.batch_yield ?? ""} inputMode="decimal" required className="input num min-h-9 w-28" />
           {unitLabel(item.base_unit)}
         </div>
-        {!yieldQty && <p className="text-sm text-amber-800">⚠️ {t.setYieldFirst}</p>}
+        {!yieldQty && <p className="text-sm text-amber-800">{t.setYieldFirst}</p>}
         <fieldset className="space-y-1.5 text-sm">
           <legend className="eyebrow mb-1">{t.stockMode}</legend>
           <label className="flex items-start gap-2">
@@ -74,7 +74,7 @@ export default async function PrepSection({ item, sp }: { item: Item; sp: { err?
           <option value="" disabled>—</option>
           {ings.map((i) => (
             <option key={i.id} value={i.id}>
-              {i.is_prep ? "🏠 " : ""}{localName(i, locale)} ({unitLabel(i.base_unit)}){priceText(i)}
+              {i.is_prep ? "" : ""}{localName(i, locale)} ({unitLabel(i.base_unit)}){priceText(i)}
             </option>
           ))}
         </select>
@@ -92,7 +92,7 @@ export default async function PrepSection({ item, sp }: { item: Item; sp: { err?
             <li key={l.id} className="card">
               <div className="mb-2 flex items-center justify-between gap-2">
                 {l.items ? (
-                  <Link href={`/items/${l.items.id}`} className="font-medium">{l.items.is_prep ? "🏠 " : ""}{localName(l.items, locale)}</Link>
+                  <Link href={`/items/${l.items.id}`} className="font-medium">{l.items.is_prep ? "" : ""}{localName(l.items, locale)}</Link>
                 ) : (
                   <span>?</span>
                 )}
@@ -122,7 +122,7 @@ export default async function PrepSection({ item, sp }: { item: Item; sp: { err?
               <span className="num font-semibold">{fmtAED((batchCost / yieldQty) * mult, locale)} / {per}</span>
             </div>
           )}
-          {missing && <p className="text-amber-800">⚠️ {t.missingPrices}</p>}
+          {missing && <p className="text-amber-800">{t.missingPrices}</p>}
         </div>
       )}
 
@@ -155,7 +155,7 @@ export default async function PrepSection({ item, sp }: { item: Item; sp: { err?
           ))}
           {usedPrep.map((u, i) => u.items && (
             <li key={`p${i}`} className="flex justify-between gap-2">
-              <Link href={`/items/${u.items.id}`} className="underline">🏠 {localName(u.items, locale)}</Link>
+              <Link href={`/items/${u.items.id}`} className="underline">{localName(u.items, locale)}</Link>
               <span className="num text-bean-600">{fmtNum(Number(u.quantity), locale)} {unitLabel(item.base_unit)}</span>
             </li>
           ))}

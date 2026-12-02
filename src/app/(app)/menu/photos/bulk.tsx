@@ -49,7 +49,7 @@ export default function BulkPhotos({ items, labels }: { items: Item[]; labels: L
       <p className="muted">{labels.hint}</p>
       <div className="card space-y-3">
         <label className="btn-primary flex w-full cursor-pointer items-center justify-center gap-2">
-          📷 {labels.pick}{files.length > 0 ? ` (${files.length})` : ""}
+          {labels.pick}{files.length > 0 ? ` (${files.length})` : ""}
           <input type="file" accept="image/*" multiple onChange={(e) => setFiles([...(e.target.files ?? [])])} className="sr-only" />
         </label>
         <label className="flex items-center gap-2 text-sm">

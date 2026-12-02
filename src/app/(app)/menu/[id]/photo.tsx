@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@/components/icons";
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -15,7 +16,7 @@ export default function MenuPhoto({ id, url, labels }: { id: string; url: string
         // eslint-disable-next-line @next/next/no-img-element
         <img src={url} alt="" className="h-20 w-20 shrink-0 rounded-2xl object-cover" />
       ) : (
-        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-bean-100 text-2xl">📷</div>
+        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border border-dashed border-bean-300 text-bean-500"><Icon name="camera" className="h-6 w-6" /></div>
       )}
       <div className="flex flex-wrap gap-2">
         <input

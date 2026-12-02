@@ -3,10 +3,10 @@ import { Icon, type IconName } from "./icons";
 
 export function PageHeader({ title, back, action }: { title: string; back?: string; action?: React.ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 md:mb-6">
       <div className="flex min-w-0 flex-1 basis-48 items-center gap-3">
         {back && (
-          <Link href={back} className="icon-btn shrink-0" aria-label="back">
+          <Link href={back} className="icon-btn -ms-2 shrink-0" aria-label="back">
             <Icon name="chevron" className="h-5 w-5 rotate-180 rtl:rotate-0" />
           </Link>
         )}
@@ -32,20 +32,17 @@ export function Empty({
   icon?: IconName;
   action?: { href: string; label: string; icon?: IconName };
 }) {
-  if (!title && !icon && !action) {
-    return <p className="rounded-3xl border-2 border-dashed border-bean-200 p-6 text-center text-sm text-bean-600">{children}</p>;
+  // The icon is no longer drawn: a calm line of text and one clear next step read better than a picture.
+  void icon;
+  if (!title && !action) {
+    return <p className="px-4 py-6 text-center text-sm text-bean-500">{children}</p>;
   }
   return (
-    <div className="flex flex-col items-center gap-2 rounded-3xl border-2 border-dashed border-bean-200 px-6 py-8 text-center">
-      {icon && (
-        <span className="mb-1 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent-ink">
-          <Icon name={icon} className="h-6 w-6" />
-        </span>
-      )}
-      {title && <p className="font-bold text-bean-900">{title}</p>}
+    <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-bean-200 bg-surface px-6 py-10 text-center">
+      {title && <p className="font-semibold text-bean-900">{title}</p>}
       {children && <p className="max-w-sm text-sm text-bean-600">{children}</p>}
       {action && (
-        <Link href={action.href} className="btn-primary btn-sm mt-2">
+        <Link href={action.href} className="btn-primary mt-3">
           {action.icon && <Icon name={action.icon} className="h-4 w-4" />} {action.label}
         </Link>
       )}
@@ -56,7 +53,7 @@ export function Empty({
 export function Section({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
     <section className="mb-6">
-      <div className="mb-2.5 flex items-center justify-between px-1">
+      <div className="mb-2 flex min-h-8 items-center justify-between px-1">
         <h2 className="eyebrow">{title}</h2>
         {action}
       </div>
@@ -65,9 +62,10 @@ export function Section({ title, children, action }: { title: string; children: 
   );
 }
 
+/** One record in a `rows` list: the whole row is the link. */
 export function RowLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="card flex items-center justify-between gap-3 transition hover:shadow-float active:scale-[.99]">
+    <Link href={href} className="flex h-full min-h-14 items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-bean-50 active:bg-bean-50">
       <div className="min-w-0 flex-1">{children}</div>
       <Icon name="chevron" className="h-5 w-5 shrink-0 text-bean-300 rtl:rotate-180" />
     </Link>
@@ -91,7 +89,7 @@ const statusColors: Record<string, string> = {
 export function Panel({ title, aside, children, className = "" }: { title: string; aside?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
     <section className={`card min-w-0 ${className}`}>
-      <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="mb-3 flex min-h-6 items-center justify-between gap-2">
         <h2 className="eyebrow">{title}</h2>
         {aside && <div className="text-xs text-bean-600">{aside}</div>}
       </div>
@@ -103,7 +101,7 @@ export function Panel({ title, aside, children, className = "" }: { title: strin
 export function StatusBadge({ status, label }: { status: string; label: string }) {
   return (
     <span className={`badge ${statusColors[status] ?? "bg-bean-100 text-bean-700"}`}>
-      <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
+      <span className="h-1.5 w-1.5 rounded-full bg-current opacity-80" />
       {label}
     </span>
   );

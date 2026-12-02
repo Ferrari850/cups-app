@@ -193,8 +193,9 @@ export default async function ManagerDashboard({
       </div>
 
       {/* Headline figures */}
-      <div className="grid grid-cols-2 gap-2.5 @2xl:grid-cols-4">
-        <Kpi className="col-span-2 @2xl:col-span-4" label={t.sales} value={fmtAED(a.sales, locale)} d={delta(a.sales, b.sales)} cmp={cmpLabel} big />
+      {/* One strip of figures, split by hairlines: reads at a glance without five floating boxes. */}
+      <div className="grid grid-cols-2 overflow-hidden rounded-2xl border border-bean-200 bg-bean-200 gap-px @xl:grid-cols-4 @5xl:grid-cols-5">
+        <Kpi className="col-span-2 @xl:col-span-4 @5xl:col-span-1" label={t.sales} value={fmtAED(a.sales, locale)} d={delta(a.sales, b.sales)} cmp={cmpLabel} big />
         <Kpi label={t.orders} value={fmtNum(a.orders, locale, 0)} d={delta(a.orders, b.orders)} cmp={cmpLabel} />
         <Kpi label={t.avgTicket} value={a.orders ? fmtAED(a.avg, locale) : "–"} d={delta(a.avg, b.avg)} cmp={cmpLabel} />
         <Kpi label={t.profitAfterCosts} value={fmtAED(a.profit, locale, Math.abs(a.profit) >= 1000 ? 0 : 2)} d={delta(a.profit, b.profit)} cmp={cmpLabel} />
@@ -213,35 +214,24 @@ export default async function ManagerDashboard({
         {/* Alerts */}
         <Panel title={t.needsAttention} className="@3xl:col-span-1 @3xl:row-span-2" aside={alerts.length ? <span className="num">{alerts.length}</span> : undefined}>
           {alerts.length ? (
-            <ul className="space-y-1.5">
+            <ul className="-mx-4 -mb-4 divide-y divide-bean-100 border-t border-bean-100">
               {alerts.map((x) => (
                 <li key={x.text}>
-                  <Link
-                    href={x.href}
-                    className={`flex items-start gap-3 rounded-2xl px-3 py-2.5 transition active:scale-[.99] ${
-                      x.level === "red" ? "bg-red-50 hover:bg-red-100" : "bg-amber-50 hover:bg-amber-100"
-                    }`}
-                  >
-                    <span
-                      className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white ${
-                        x.level === "red" ? "bg-red-700" : "bg-amber-700"
-                      }`}
-                    >
-                      <Icon name={x.icon} className="h-4 w-4" />
-                    </span>
+                  <Link href={x.href} className="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-bean-50 active:bg-bean-50">
+                    <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${x.level === "red" ? "bg-red-600" : "bg-amber-500"}`} aria-hidden />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm leading-snug font-semibold">
-                        {!x.noCount && <span className="num">{x.n} </span>}{x.text}
+                      <span className="block text-sm leading-snug font-medium">
+                        {!x.noCount && <span className="num ltr:mr-1 rtl:ml-1">{x.n}</span>}{x.text}
                       </span>
                       {x.detail && <span className="block truncate text-xs text-bean-600">{x.detail}</span>}
                     </span>
-                    <Icon name="chevron" className="mt-2 h-4 w-4 shrink-0 text-bean-400 rtl:rotate-180" />
+                    <Icon name="chevron" className="mt-0.5 h-4 w-4 shrink-0 text-bean-300 rtl:rotate-180" />
                   </Link>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="flex items-center gap-2 rounded-2xl bg-green-50 px-3 py-3 text-sm font-semibold text-green-800">
+            <p className="flex items-center gap-2 text-sm text-green-800">
               <span className="h-2 w-2 rounded-full bg-green-700" /> {t.nothingNeedsYou}
             </p>
           )}
@@ -249,28 +239,26 @@ export default async function ManagerDashboard({
 
         {/* Right now */}
         <Panel title={t.rightNow} className="@3xl:col-span-2">
-          <div className="grid grid-cols-3 gap-2">
-            <Link href="/bar" className="tile text-center hover:bg-bean-100">
-              <div className="num text-2xl font-extrabold">{liveCounts.incoming}</div>
+          <div className="grid grid-cols-3 divide-x divide-bean-100 rounded-lg border border-bean-200">
+            <Link href="/bar" className="px-3 py-2.5 hover:bg-bean-50">
+              <div className="num text-start text-2xl font-semibold">{liveCounts.incoming}</div>
               <div className="truncate text-xs text-bean-600">{t.barIncoming}</div>
             </Link>
-            <Link href="/bar" className="tile text-center hover:bg-bean-100">
-              <div className="num text-2xl font-extrabold">{liveCounts.preparing}</div>
+            <Link href="/bar" className="px-3 py-2.5 hover:bg-bean-50">
+              <div className="num text-start text-2xl font-semibold">{liveCounts.preparing}</div>
               <div className="truncate text-xs text-bean-600">{t.preparing}</div>
             </Link>
-            <Link href="/bar" className="tile text-center hover:bg-bean-100">
-              <div className="num text-2xl font-extrabold">{liveCounts.ready}</div>
+            <Link href="/bar" className="px-3 py-2.5 hover:bg-bean-50">
+              <div className="num text-start text-2xl font-semibold">{liveCounts.ready}</div>
               <div className="truncate text-xs text-bean-600">{t.ready}</div>
             </Link>
           </div>
           <Link
             href="/drawer"
-            className={`mt-2 flex items-center justify-between gap-3 rounded-2xl px-3 py-2.5 text-sm ${
-              register.data ? "bg-green-50 text-green-800" : "bg-amber-50 text-amber-800"
-            }`}
+            className="mt-3 flex items-center justify-between gap-3 text-sm hover:text-bean-900"
           >
-            <span className="flex items-center gap-2 font-semibold">
-              <Icon name="cash" className="h-4 w-4" />
+            <span className="flex items-center gap-2 font-medium">
+              <span className={`h-2 w-2 rounded-full ${register.data ? "bg-green-600" : "bg-amber-500"}`} aria-hidden />
               {register.data ? t.drawerOpen : t.drawerClosed}
             </span>
             {register.data && (
@@ -316,7 +304,7 @@ export default async function ManagerDashboard({
               {top.map((i, n) => (
                 <li key={i.id}>
                   <div className="flex items-baseline justify-between gap-2 text-sm">
-                    <span className="min-w-0 truncate font-semibold">
+                    <span className="min-w-0 truncate font-medium">
                       <span className="num me-1.5 text-bean-500">{n + 1}</span>
                       {localName(i, locale)}
                     </span>
@@ -324,7 +312,7 @@ export default async function ManagerDashboard({
                       {fmtNum(i.qty, locale, 0)} · {fmtAED(i.sales, locale, 0)}
                     </span>
                   </div>
-                  <div className="mt-1 h-1.5 rounded-full bg-bean-100">
+                  <div className="mt-1 h-1 rounded-full bg-bean-100">
                     <div className="h-full rounded-full bg-accent" style={{ width: `${(Number(i.sales) / maxTop) * 100}%` }} />
                   </div>
                 </li>
@@ -343,15 +331,15 @@ export default async function ManagerDashboard({
                 return (
                   <li key={c.code}>
                     <div className="flex items-baseline justify-between gap-2 text-sm">
-                      <span className="min-w-0 truncate font-semibold">
+                      <span className="min-w-0 truncate font-medium">
                         {localName(c, locale)} <span className="num text-xs font-normal text-bean-500">({c.orders})</span>
                       </span>
                       <span className="num shrink-0 text-xs text-bean-600">
                         {fmtAED(c.sales, locale, 0)} · {share.toFixed(0)}%
                       </span>
                     </div>
-                    <div className="mt-1 h-1.5 rounded-full bg-bean-100">
-                      <div className="h-full rounded-full bg-amber-700" style={{ width: `${share}%` }} />
+                    <div className="mt-1 h-1 rounded-full bg-bean-100">
+                      <div className="h-full rounded-full bg-bean-500" style={{ width: `${share}%` }} />
                     </div>
                   </li>
                 );
@@ -373,19 +361,19 @@ export default async function ManagerDashboard({
 
         <Panel title={t.onShiftToday} aside={<Link href="/schedule" className="font-medium hover:text-accent-ink">{t.seeAll}</Link>}>
           {onShift.length ? (
-            <ul className="space-y-1.5">
+            <ul className="divide-y divide-bean-100">
               {onShift.map((s) => {
                 const working = Date.parse(s.starts_at) <= now && Date.parse(s.ends_at) > now;
                 return (
-                  <li key={s.id} className={`flex items-center justify-between gap-3 rounded-2xl px-3 py-2 ${working ? "bg-green-50" : "bg-bean-50"}`}>
+                  <li key={s.id} className="flex items-center justify-between gap-3 py-2">
                     <span className="flex min-w-0 items-center gap-2">
-                      <span className={`h-2 w-2 shrink-0 rounded-full ${working ? "bg-green-700" : "bg-bean-300"}`} />
+                      <span className={`h-2 w-2 shrink-0 rounded-full ${working ? "bg-green-600" : "bg-bean-300"}`} />
                       <span className="min-w-0">
-                        <span className="block truncate text-sm font-semibold">{s.profiles?.full_name ?? "?"}</span>
+                        <span className="block truncate text-sm font-medium">{s.profiles?.full_name ?? "?"}</span>
                         {s.station && <span className="block truncate text-xs text-bean-600">{s.station}</span>}
                       </span>
                     </span>
-                    <span className="num shrink-0 text-sm font-bold text-bean-700">
+                    <span className="num shrink-0 text-sm text-bean-700">
                       {fmtTime(s.starts_at, locale)}–{fmtTime(s.ends_at, locale)}
                     </span>
                   </li>
@@ -399,16 +387,16 @@ export default async function ManagerDashboard({
 
         <Panel title={t.eventsThisWeek} aside={<Link href="/events" className="font-medium hover:text-accent-ink">{t.seeAll}</Link>}>
           {events.data?.length ? (
-            <ul className="space-y-1.5">
+            <ul className="divide-y divide-bean-100">
               {events.data.map((e) => (
                 <li key={e.id}>
-                  <Link href={`/events/${e.id}`} className="flex items-center gap-3 rounded-2xl bg-bean-50 px-3 py-2 hover:bg-bean-100">
-                    <span className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-xl bg-amber-100 leading-none text-amber-800">
-                      <span className="num text-sm font-extrabold">{fmtDate(e.starts_at, locale, { month: undefined })}</span>
-                      <span className="mt-0.5 text-[10px] font-semibold uppercase">{fmtDate(e.starts_at, locale, { day: undefined })}</span>
+                  <Link href={`/events/${e.id}`} className="flex items-center gap-3 py-2 hover:text-bean-900">
+                    <span className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-lg border border-bean-200 leading-none text-bean-800">
+                      <span className="num text-sm font-semibold">{fmtDate(e.starts_at, locale, { month: undefined })}</span>
+                      <span className="mt-0.5 text-[10px] font-medium text-bean-500 uppercase">{fmtDate(e.starts_at, locale, { day: undefined })}</span>
                     </span>
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-semibold">{e.title}</span>
+                      <span className="block truncate text-sm font-medium">{e.title}</span>
                       <span className="block truncate text-xs text-bean-600">
                         <span className="num">{fmtTime(e.starts_at, locale)}</span>
                         {e.guests ? <> · <span className="num">{e.guests}</span> {t.guests}</> : null}
@@ -451,14 +439,14 @@ function Kpi({
 }) {
   const good = d == null || Math.abs(d) < 0.05 ? null : lowerIsBetter ? d < 0 : d > 0;
   return (
-    <div className={`card p-3.5 ${big ? "bg-accent text-white" : ""} ${className}`}>
-      <div className={`eyebrow truncate ${big ? "text-white/80" : ""}`}>{label}</div>
-      <div className={`num mt-1 font-extrabold tracking-tight ${big ? "text-4xl" : "text-[clamp(1.1rem,5vw,1.5rem)] whitespace-nowrap"} ${tone}`}>{value}</div>
-      <div className={`mt-1 truncate text-xs ${big ? "text-white/80" : "text-bean-600"}`} title={cmp} aria-label={cmp}>
+    <div className={`min-w-0 bg-surface px-4 py-3.5 ${className}`}>
+      <div className="truncate text-[13px] text-bean-600">{label}</div>
+      <div className={`num mt-1 font-semibold tracking-tight whitespace-nowrap ${big ? "text-[1.75rem] leading-9" : "text-[clamp(1.1rem,5vw,1.375rem)] leading-9"} ${tone}`}>{value}</div>
+      <div className="mt-0.5 truncate text-xs text-bean-600" title={cmp} aria-label={cmp}>
         {d == null ? (
           <span>–</span>
         ) : (
-          <span className={`num font-bold ${big ? "text-white" : good == null ? "" : good ? "text-green-700" : "text-red-700"}`}>
+          <span className={`num font-medium ${good == null ? "" : good ? "text-green-700" : "text-red-700"}`}>
             {d > 0 ? "▲" : d < 0 ? "▼" : "•"} {Math.abs(d).toFixed(points ? 1 : 0)}
             {points ? " pt" : "%"}
           </span>
@@ -475,7 +463,7 @@ function Bars({ data, max, every }: { data: { key: string; v: number; label: str
         <div key={x.key} className="flex min-w-0 flex-1 flex-col" title={`${x.label}: ${x.title}`}>
           <div className="flex flex-1 items-end">
             <div
-              className={`w-full rounded-t-md ${x.hot ? "bg-amber-700" : x.v ? "bg-accent" : "bg-bean-100"}`}
+              className={`w-full rounded-t-[3px] ${x.hot ? "bg-accent-strong" : x.v ? "bg-accent/80" : "bg-bean-100"}`}
               style={{ height: `${Math.max(x.v ? 4 : 2, (x.v / max) * 100)}%` }}
             />
           </div>

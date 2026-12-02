@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icons";
 import Link from "next/link";
 import { getSession } from "@/lib/session";
 import { fmtDate, fmtTime } from "@/lib/format";
@@ -26,19 +27,19 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
       </div>
       <div>
         {events.length ? (
-          <ul className="grid gap-2 @4xl:grid-cols-2 @7xl:grid-cols-3">
+          <ul className="rows @4xl:grid-cols-2 @7xl:grid-cols-3">
             {events.map((e) => {
               const mine = e.event_staff.some((s) => s.staff_id === profile.id);
               return (
                 <li key={e.id}>
                   <RowLink href={`/events/${e.id}`}>
-                    <div className="flex items-center gap-2 font-semibold">
+                    <div className="flex items-center gap-2 font-medium">
                       {e.title}
-                      {mine && <span className="badge bg-accent text-white">★</span>}
+                      {mine && <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />}
                     </div>
                     <div className="muted">
                       {fmtDate(e.starts_at, locale, { weekday: "short" })} · <span className="num">{fmtTime(e.starts_at, locale)}</span>
-                      {e.location && ` · ${e.location}`} · 👥 {e.event_staff.length}
+                      {e.location && ` · ${e.location}`} · <Icon name="users" className="inline h-3.5 w-3.5 align-[-2px]" /> <span className="num">{e.event_staff.length}</span>
                     </div>
                   </RowLink>
                 </li>
