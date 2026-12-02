@@ -582,3 +582,10 @@ details > summary {
     height: 1.25rem;
   }
 }
+
+/* Phones: the top bar has the back button, so the page's own back arrow is hidden there. */
+@media (max-width: 767px) {
+  [data-topnav] .page-back {
+    display: none;
+  }
+}

@@ -8,7 +8,7 @@ export type NavItem = { href: string; label: string; icon: IconName; badge?: num
 
 /**
  * Tab bar along the bottom edge of phones, like the phone's own apps: icon over label, the open
- * page in the brand color. Hidden from md up (tablets, phones turned sideways, computers), which
+ * page in the brand color. At most five tabs; any page without its own tab lights up More. Hidden from md up (tablets, phones turned sideways, computers), which
  * get the side menu instead. Labels never go below 11px.
  */
 export default function BottomNav({ items }: { items: NavItem[] }) {
@@ -17,7 +17,9 @@ export default function BottomNav({ items }: { items: NavItem[] }) {
     <nav className="fixed inset-x-0 bottom-0 z-30 glass-bar border-t border-bean-200/80 pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
       <ul className="mx-auto flex max-w-xl px-[env(safe-area-inset-left)]">
         {items.map((it) => {
-          const active = it.href === "/" ? path === "/" : path.startsWith(it.href);
+          // A page that has no tab of its own lights up More, where it is listed.
+          const own = items.some((x) => (x.href === "/" ? path === "/" : path === x.href || path.startsWith(`${x.href}/`)) && x.href !== "/more");
+          const active = it.href === "/" ? path === "/" : it.href === "/more" ? !own : path === it.href || path.startsWith(`${it.href}/`);
           return (
             <li key={it.href} className="min-w-0 flex-1">
               <Link

@@ -10,7 +10,7 @@ export function PageHeader({ title, back, action, subtitle }: { title: string; b
     <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 md:mb-6">
       <div className="flex min-w-0 flex-1 basis-56 items-center gap-2">
         {back && (
-          <Link href={back} className="icon-btn -ms-2 shrink-0 self-start" aria-label="back">
+          <Link href={back} className="page-back icon-btn -ms-2 shrink-0 self-start" aria-label="back">
             <Icon name="chevron" className="h-5 w-5 rotate-180 rtl:rotate-0" />
           </Link>
         )}
