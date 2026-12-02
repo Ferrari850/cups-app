@@ -69,7 +69,7 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
   const renderLine = (l: Line, pack: boolean) => {
     const c = lineCost(l);
     return (
-      <li key={l.id} className="card">
+      <li key={l.id} className="px-4 py-3">
         <div className="mb-2 flex items-center justify-between gap-2">
           <span className="font-medium">
             {l.items ? (
@@ -96,22 +96,26 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
 
   return (
     <>
-      <PageHeader title={localName(m, locale)} back="/menu" />
+      <PageHeader title={localName(m, locale)} back="/menu" subtitle={m.category ?? undefined} />
+      {/* Phones: cost summary first, then the recipe. Wide screens: recipe in the main column,
+          photo and cost summary pinned beside it. */}
+      <div className="grid items-start gap-x-5 gap-y-4 @4xl:grid-cols-[minmax(0,1fr)_21rem] @6xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <aside className="stack @4xl:sticky @4xl:top-20 @4xl:order-last">
       {"image_url" in m && (
         <MenuPhoto id={id} url={m.image_url ?? null} labels={{ add: t.addPhoto, change: t.changePhoto, remove: t.delete, uploading: t.uploading }} />
       )}
 
-      <div className="card mb-5 grid grid-cols-3 gap-1.5 p-2 sm:gap-2 sm:p-3">
-        <div className="tile">
-          <div className="eyebrow truncate">{t.costPerPortion}</div>
+      <div className="card grid grid-cols-3 gap-1.5 p-2 sm:gap-2 sm:p-3">
+        <div className="tile flex flex-col justify-between">
+          <div className="eyebrow leading-tight">{t.costPerPortion}</div>
           <div className="num mt-1 text-[clamp(0.8rem,3.6vw,1.25rem)] font-semibold tracking-tight whitespace-nowrap">{fmtAED(cost, locale)}</div>
         </div>
-        <div className="tile">
-          <div className="eyebrow truncate">{t.margin}</div>
+        <div className="tile flex flex-col justify-between">
+          <div className="eyebrow leading-tight">{t.margin}</div>
           <div className="num mt-1 text-[clamp(0.8rem,3.6vw,1.25rem)] font-semibold tracking-tight whitespace-nowrap">{net != null && all.length ? fmtAED(net - cost, locale) : "–"}</div>
         </div>
-        <div className="tile">
-          <div className="eyebrow truncate">{t.foodCost}</div>
+        <div className="tile flex flex-col justify-between">
+          <div className="eyebrow leading-tight">{t.foodCost}</div>
           <div className={`num mt-1 text-[clamp(0.8rem,3.6vw,1.25rem)] font-semibold tracking-tight whitespace-nowrap ${pctColor(pct)}`}>{pct != null ? `${pct.toFixed(1)}%` : "–"}</div>
         </div>
         {canPack && (
@@ -137,11 +141,13 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
         )}
       </div>
 
+      </aside>
+      <div className="min-w-0">
       <h2 className="eyebrow mb-2.5 px-1">{t.recipe}</h2>
       {lines.length === 0 && <p className="muted mb-3">{t.recipeEmpty}</p>}
-      <form action={addRecipeLine} className="card mb-4 space-y-2 ring-2 ring-accent-soft">
+      <form action={addRecipeLine} className="card mb-4 space-y-2 border-accent/40">
         <input type="hidden" name="menu_item_id" value={id} />
-        <label className="mb-1 block text-base font-bold">+ {t.addIngredient}</label>
+        <label className="mb-1 block text-sm font-semibold">+ {t.addIngredient}</label>
         {(items ?? []).length === 0 && (
           <p className="text-sm text-amber-800">
             {t.noItemsYet}{" "}
@@ -161,7 +167,7 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
         <SubmitButton>{t.add}</SubmitButton>
       </form>
 
-      <ul className="mb-3 space-y-2">
+      <ul className="rows mb-3 empty:hidden">
         {lines.map((l) => renderLine(l, false))}
       </ul>
 
@@ -175,7 +181,7 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
           <form action={addRecipeLine} className="card mb-4 space-y-2">
             <input type="hidden" name="menu_item_id" value={id} />
             <input type="hidden" name="packaging" value="1" />
-            <label className="mb-1 block text-base font-bold">+ {t.addPackaging}</label>
+            <label className="mb-1 block text-sm font-semibold">+ {t.addPackaging}</label>
             {packItems.length === 0 && <p className="text-sm text-amber-800">{t.noPackagingItems} <Link href="/items" className="underline">{t.items}</Link></p>}
             <select name="item_id" required className="input" defaultValue="">
               <option value="" disabled>—</option>
@@ -187,7 +193,7 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
             <p className="muted text-xs">{t.packagingQtyHint}</p>
             <SubmitButton>{t.add}</SubmitButton>
           </form>
-          <ul className="mb-3 space-y-2">
+          <ul className="rows mb-3 empty:hidden">
             {packLines.map((l) => renderLine(l, true))}
           </ul>
         </>
@@ -274,6 +280,8 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
       <p className="muted mt-4 text-center num">
         {fmtNum(portions, locale)} {t.portions} · {t.total} {fmtAED(batch, locale)}
       </p>
+      </div>
+      </div>
     </>
   );
 }

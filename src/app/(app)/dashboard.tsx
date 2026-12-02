@@ -5,6 +5,7 @@ import { localName, type Dict } from "@/lib/i18n";
 import type { Locale } from "@/lib/format";
 import { costPct } from "@/lib/costing";
 import { profit, type Report } from "@/lib/reports";
+import Collapsible from "@/components/collapsible";
 import { Empty, Panel } from "@/components/ui";
 import { Icon, type IconName } from "@/components/icons";
 
@@ -210,9 +211,9 @@ export default async function ManagerDashboard({
         />
       </div>
 
-      <div className="grid gap-4 @3xl:grid-cols-3">
+      <div className="grid gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
         {/* Alerts */}
-        <Panel title={t.needsAttention} className="@3xl:col-span-1 @3xl:row-span-2" aside={alerts.length ? <span className="num">{alerts.length}</span> : undefined}>
+        <Panel title={t.needsAttention} className="@5xl:col-span-1 @5xl:row-span-2" aside={alerts.length ? <span className="num">{alerts.length}</span> : undefined}>
           {alerts.length ? (
             <ul className="-mx-4 -mb-4 divide-y divide-bean-100 border-t border-bean-100">
               {alerts.map((x) => (
@@ -238,7 +239,7 @@ export default async function ManagerDashboard({
         </Panel>
 
         {/* Right now */}
-        <Panel title={t.rightNow} className="@3xl:col-span-2">
+        <Panel title={t.rightNow} className="@5xl:col-span-2">
           <div className="grid grid-cols-3 divide-x divide-bean-100 rounded-lg border border-bean-200">
             <Link href="/bar" className="px-3 py-2.5 hover:bg-bean-50">
               <div className="num text-start text-2xl font-semibold">{liveCounts.incoming}</div>
@@ -270,7 +271,7 @@ export default async function ManagerDashboard({
         </Panel>
 
         {/* Sales by hour / trend */}
-        <Panel title={range === "today" ? t.byHour : t.salesTrend} className="@3xl:col-span-2">
+        <Panel title={range === "today" ? t.byHour : t.salesTrend} className="@2xl:col-span-2">
           {range === "today" ? (
             a.sales ? (
               <Bars
@@ -297,8 +298,8 @@ export default async function ManagerDashboard({
         </Panel>
       </div>
 
-      <div className="grid gap-4 @2xl:grid-cols-2 @6xl:grid-cols-4">
-        <Panel title={t.topItems} aside={<Link href="/reports" className="font-medium hover:text-accent-ink">{t.seeAll}</Link>}>
+      <div className="grid items-start gap-4 @2xl:grid-cols-2 @6xl:grid-cols-4">
+        <Collapsible title={t.topItems} aside={<Link href="/reports" className="font-medium hover:text-accent-ink">{t.seeAll}</Link>}>
           {top.length ? (
             <ul className="space-y-2">
               {top.map((i, n) => (
@@ -321,9 +322,9 @@ export default async function ManagerDashboard({
           ) : (
             <Empty>{t.noSalesYet}</Empty>
           )}
-        </Panel>
+        </Collapsible>
 
-        <Panel title={t.byChannel}>
+        <Collapsible title={t.byChannel}>
           {channels.length ? (
             <ul className="space-y-2">
               {channels.map((c) => {
@@ -357,9 +358,9 @@ export default async function ManagerDashboard({
               ))}
             </div>
           )}
-        </Panel>
+        </Collapsible>
 
-        <Panel title={t.onShiftToday} aside={<Link href="/schedule" className="font-medium hover:text-accent-ink">{t.seeAll}</Link>}>
+        <Collapsible mobileOpen title={t.onShiftToday} aside={<Link href="/schedule" className="font-medium hover:text-accent-ink">{t.seeAll}</Link>}>
           {onShift.length ? (
             <ul className="divide-y divide-bean-100">
               {onShift.map((s) => {
@@ -383,9 +384,9 @@ export default async function ManagerDashboard({
           ) : (
             <Empty>{t.noShifts}</Empty>
           )}
-        </Panel>
+        </Collapsible>
 
-        <Panel title={t.eventsThisWeek} aside={<Link href="/events" className="font-medium hover:text-accent-ink">{t.seeAll}</Link>}>
+        <Collapsible mobileOpen title={t.eventsThisWeek} aside={<Link href="/events" className="font-medium hover:text-accent-ink">{t.seeAll}</Link>}>
           {events.data?.length ? (
             <ul className="divide-y divide-bean-100">
               {events.data.map((e) => (
@@ -409,7 +410,7 @@ export default async function ManagerDashboard({
           ) : (
             <Empty>{t.noEvents}</Empty>
           )}
-        </Panel>
+        </Collapsible>
 
       </div>
     </div>

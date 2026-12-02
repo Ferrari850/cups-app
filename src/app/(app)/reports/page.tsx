@@ -5,7 +5,8 @@ import { localName } from "@/lib/i18n";
 import { missingTable } from "@/lib/pos";
 import { profit, reportRange, type Report } from "@/lib/reports";
 import { DbUpdateNeeded } from "@/components/db-update";
-import { PageHeader, Panel } from "@/components/ui";
+import { PageHeader, Panel, Stat, StatStrip } from "@/components/ui";
+import Collapsible from "@/components/collapsible";
 
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ range?: string; from?: string; to?: string }> }) {
   const { supabase, t, locale } = await requireManager();
@@ -30,33 +31,37 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHeader title={t.reports} back="/more" />
-      <div className="seg mb-3 overflow-x-auto">
+      <div className="mb-4 flex flex-col gap-2 @4xl:flex-row @4xl:items-center @4xl:justify-between">
+      <div className="seg overflow-x-auto">
         {presets.map(([k, label]) => (
           <Link key={k} href={`/reports?range=${k}`} className={`seg-item shrink-0 ${r.range === k ? "seg-on" : ""}`}>
             {label}
           </Link>
         ))}
       </div>
-      <form className="mb-4 flex flex-wrap items-end gap-2">
+      <form className="flex flex-wrap items-end gap-2">
         <input type="date" name="from" defaultValue={r.from} className="input w-auto" />
         <input type="date" name="to" defaultValue={r.to} className="input w-auto" />
         <button className="btn-secondary">{t.show}</button>
         <a href={`/api/reports/export?${qs}&kind=items`} className="btn-secondary">⬇ {t.exportItems}</a>
         <a href={`/api/reports/export?${qs}&kind=orders`} className="btn-secondary">⬇ {t.exportOrders}</a>
       </form>
+      </div>
 
-      <div className="mb-4 grid grid-cols-2 gap-2 @2xl:grid-cols-4">
+      <div className="mb-2">
+      <StatStrip>
         <Kpi label={t.sales} value={fmtAED(tot.sales, locale)} sub={`${fmtNum(tot.orders, locale)} ${t.ordersWord}`} />
         <Kpi label={t.avgTicket} value={tot.orders ? fmtAED(Number(tot.sales) / Number(tot.orders), locale) : "–"} />
         <Kpi label={t.foodCost} value={foodPct != null ? `${foodPct.toFixed(1)}%` : "–"} sub={fmtAED(tot.cost, locale)} />
         <Kpi label={t.profitAfterCosts} value={fmtAED(profit(tot), locale)} sub={`${t.commission} ${fmtAED(tot.commission, locale)}`} />
+      </StatStrip>
       </div>
-      <p className="muted mb-4 num">
+      <p className="mb-4 px-1 text-xs text-bean-600 num">
         {t.vatCollected} {fmtAED(tot.vat, locale)}
         {Number(rep.refunds.orders) > 0 && <> · {t.refunds} {rep.refunds.orders} ({fmtAED(rep.refunds.amount, locale)})</>}
       </p>
 
-      <div className="grid gap-4 @2xl:grid-cols-2">
+      <div className="grid gap-4 @3xl:grid-cols-2 @7xl:grid-cols-3">
         <Panel title={t.byChannel}>
           <table className="w-full text-sm">
             <thead className="text-xs text-bean-600">
@@ -75,22 +80,22 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </Panel>
 
         <Panel title={t.byPayment}>
-          <ul className="space-y-1 text-sm">
+          <ul className="divide-y divide-bean-100 text-sm">
             {rep.by_method.map((m) => (
-              <li key={m.method} className="flex justify-between">
+              <li key={m.method} className="flex justify-between py-1.5">
                 <span>{t[`pay_${m.method}` as "pay_cash"]}</span>
-                <span className="num font-semibold">{fmtAED(m.amount, locale)}</span>
+                <span className="num font-medium">{fmtAED(m.amount, locale)}</span>
               </li>
             ))}
           </ul>
         </Panel>
 
-        <Panel title={t.byHour} className="@2xl:col-span-2">
+        <Panel title={t.byHour} className="@3xl:col-span-2 @7xl:col-span-1">
           <div className="flex h-32 items-stretch gap-1" dir="ltr">
             {Array.from({ length: 24 }, (_, h) => rep.by_hour.find((x) => x.hour === h)).map((x, h) => (
               <div key={h} className="flex flex-1 flex-col items-center gap-1" title={x ? `${h}:00 · ${fmtAED(x.sales, locale)} · ${x.orders}` : `${h}:00`}>
                 <div className="flex w-full flex-1 items-end">
-                  <div className="w-full rounded-t bg-accent" style={{ height: `${x ? Math.max(4, (Number(x.sales) / maxHour) * 100) : 0}%` }} />
+                  <div className="w-full rounded-t-[3px] bg-accent/80" style={{ height: `${x ? Math.max(4, (Number(x.sales) / maxHour) * 100) : 0}%` }} />
                 </div>
                 <span className="num text-[9px] text-bean-500">{h % 3 === 0 ? h : ""}</span>
               </div>
@@ -98,7 +103,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           </div>
         </Panel>
 
-        <Panel title={t.byItem} className="@2xl:col-span-2">
+        <Collapsible title={t.byItem} className="@3xl:col-span-2" aside={<span className="num">{rep.by_item.length}</span>}>
           <table className="w-full text-sm">
             <thead className="text-xs text-bean-600">
               <tr><th className="text-start">{t.item}</th><th className="text-end">{t.qty}</th><th className="text-end">{t.sales}</th><th className="text-end">{t.foodCost}</th></tr>
@@ -111,36 +116,36 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                     <td className="py-1.5">{localName(i, locale)}</td>
                     <td className="num text-end">{i.qty}</td>
                     <td className="num text-end">{fmtAED(i.sales, locale)}</td>
-                    <td className={`num text-end ${pct != null && pct > 35 ? "font-bold text-red-700" : ""}`}>{pct != null && Number(i.cost) > 0 ? `${pct.toFixed(0)}%` : "–"}</td>
+                    <td className={`num text-end ${pct != null && pct > 35 ? "font-semibold text-red-700" : ""}`}>{pct != null && Number(i.cost) > 0 ? `${pct.toFixed(0)}%` : "–"}</td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
-        </Panel>
+        </Collapsible>
 
-        <Panel title={t.byStaff}>
-          <ul className="space-y-1 text-sm">
+        <Collapsible title={t.byStaff}>
+          <ul className="divide-y divide-bean-100 text-sm">
             {rep.by_staff.map((s) => (
-              <li key={s.staff_id ?? "x"} className="flex justify-between">
+              <li key={s.staff_id ?? "x"} className="flex justify-between py-1.5">
                 <span>{s.name} <span className="muted num text-xs">({s.orders})</span></span>
-                <span className="num font-semibold">{fmtAED(s.sales, locale)}</span>
+                <span className="num font-medium">{fmtAED(s.sales, locale)}</span>
               </li>
             ))}
           </ul>
-        </Panel>
+        </Collapsible>
 
         {rep.by_day.length > 1 && (
-          <Panel title={t.byDay}>
-            <ul className="space-y-1 text-sm">
+          <Collapsible title={t.byDay}>
+            <ul className="divide-y divide-bean-100 text-sm">
               {rep.by_day.map((d) => (
-                <li key={d.day} className="flex justify-between">
+                <li key={d.day} className="flex justify-between py-1.5">
                   <span className="num">{d.day}</span>
-                  <span className="num font-semibold">{fmtAED(d.sales, locale)} <span className="muted text-xs">({d.orders})</span></span>
+                  <span className="num font-medium">{fmtAED(d.sales, locale)} <span className="muted text-xs">({d.orders})</span></span>
                 </li>
               ))}
             </ul>
-          </Panel>
+          </Collapsible>
         )}
       </div>
     </>
@@ -148,11 +153,5 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 }
 
 function Kpi({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div className="card p-3">
-      <div className="eyebrow">{label}</div>
-      <div className="num mt-1 text-xl font-semibold tracking-tight">{value}</div>
-      {sub && <div className="muted num text-xs">{sub}</div>}
-    </div>
-  );
+  return <Stat label={label} value={value} note={sub} />;
 }

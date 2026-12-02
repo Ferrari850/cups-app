@@ -50,7 +50,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
       {sp.wmsg && <p className="card mb-3 text-green-700">✓ {t.walletMessageSent}</p>}
       {sp.msg && <p className="card mb-3">{sp.msg === "sent" ? `✓ ${t.linkSent}` : sp.msg === "off" ? t.messagesOff : t.linkNotSent}</p>}
 
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid items-start gap-4 @3xl:grid-cols-2">
         <section className="card space-y-3">
           <div className="flex items-start justify-between gap-2">
             <div>
