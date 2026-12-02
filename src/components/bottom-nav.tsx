@@ -14,7 +14,7 @@ export type NavItem = { href: string; label: string; icon: IconName; badge?: num
 export default function BottomNav({ items }: { items: NavItem[] }) {
   const path = usePathname();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-bean-200 bg-surface pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-30 glass-bar border-t border-bean-200/80 pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
       <ul className="mx-auto flex max-w-xl px-[env(safe-area-inset-left)]">
         {items.map((it) => {
           const active = it.href === "/" ? path === "/" : path.startsWith(it.href);

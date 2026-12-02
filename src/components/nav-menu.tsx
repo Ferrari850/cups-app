@@ -137,12 +137,12 @@ export function AppSidebar({
 
   return (
     <>
-      {open && <div className="fixed inset-0 z-40 animate-fade-in bg-black/30 lg:hidden" onClick={() => setOpen(false)} aria-hidden />}
+      {open && <div className="fixed inset-0 scrim z-40 animate-fade-in lg:hidden" onClick={() => setOpen(false)} aria-hidden />}
       {/* The outer box keeps the rail's room in the layout while the full menu floats over the page. */}
       <div className="hidden w-[calc(4.25rem+env(safe-area-inset-left))] shrink-0 md:block lg:w-[calc(15rem+env(safe-area-inset-left))]">
       <aside
-        className={`flex h-dvh flex-col border-e border-bean-200 bg-surface pt-[env(safe-area-inset-top)] ps-[env(safe-area-inset-left)] ${
-          open ? "fixed inset-y-0 start-0 z-50 w-72 animate-slide-in shadow-float" : "sticky top-0 w-full"
+        className={`flex h-dvh flex-col pt-[env(safe-area-inset-top)] ps-[env(safe-area-inset-left)] ${
+          open ? "glass-panel fixed inset-y-0 start-0 z-50 w-72 animate-slide-in" : "sticky top-0 w-full border-e border-bean-200 bg-surface"
         }`}
         {...(open ? swipeClose : {})}
       >
@@ -306,12 +306,12 @@ function CommandPalette({ groups, home, labels }: { groups: NavGroup[]; home: st
 
   let i = -1;
   return (
-    <div className="fixed inset-0 z-[60] flex animate-fade-in items-start justify-center bg-black/30 px-4 pt-[max(1rem,12vh)]" onClick={close} role="presentation">
+    <div className="fixed inset-0 z-[60] scrim flex animate-fade-in items-start justify-center px-4 pt-[max(1rem,12vh)]" onClick={close} role="presentation">
       <div
         role="dialog"
         aria-modal="true"
         aria-label={labels.goTo}
-        className="w-full max-w-lg animate-pop-in overflow-hidden rounded-2xl bg-surface shadow-float"
+        className="glass-panel w-full max-w-lg animate-pop-in overflow-hidden rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="border-b border-bean-100 p-2">

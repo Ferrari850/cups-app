@@ -208,7 +208,7 @@ export default function ReviewForm({
         </p>
       )}
       {msg && <p className={`text-sm ${msg.ok ? "text-green-700" : "text-red-700"}`}>{msg.text}</p>}
-      <div className="sticky bottom-20 flex gap-2 rounded-2xl bg-bean-50 py-2">
+      <div className="glass-panel glass-raised sticky bottom-20 flex gap-2 rounded-2xl p-2 md:bottom-4">
         <button className="btn-secondary" disabled={pending} onClick={() => submit(false)}>{t.save}</button>
         <button className="btn-primary flex-1" disabled={pending} onClick={() => submit(true)}>
           {pending ? t.saving : t.confirmInvoice}

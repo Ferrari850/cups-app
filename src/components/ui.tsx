@@ -73,7 +73,7 @@ export function Empty({
     return <p className="px-4 py-6 text-center text-sm text-bean-500">{children}</p>;
   }
   return (
-    <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-bean-200 bg-surface px-6 py-10 text-center">
+    <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-bean-200 bg-surface shadow-card px-6 py-10 text-center">
       {title && <p className="font-semibold text-bean-900">{title}</p>}
       {children && <p className="max-w-sm text-sm text-bean-600">{children}</p>}
       {action && (

@@ -78,7 +78,7 @@ export default function OfflineOrders({ t, locale, isManager }: { t: Labels; loc
         </span>
       </button>
       {open && (
-        <div className="absolute end-0 top-full z-50 mt-2 w-[min(22rem,calc(100vw-1.5rem))] rounded-2xl bg-surface p-3 text-sm shadow-float">
+        <div className="absolute end-0 top-full z-50 mt-2 w-[min(22rem,calc(100vw-1.5rem))] glass-panel rounded-2xl p-3 text-sm">
           <div className="font-bold">{t.offlineTitle}</div>
           <p className="muted mb-2 text-xs">{t.offlineHint}</p>
           <ul className="max-h-[50dvh] space-y-1.5 overflow-y-auto">

@@ -128,7 +128,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
 
       {/* Wide screens: the whole week as a grid, people down the side, days across, weekly hours at the end. */}
       {rows.length > 0 && (
-        <div className="hidden overflow-x-auto rounded-2xl border border-bean-200 bg-surface @4xl:block">
+        <div className="hidden overflow-x-auto rounded-2xl border border-bean-200 bg-surface shadow-card @4xl:block">
           <table className="w-full min-w-[56rem] table-fixed border-collapse text-sm">
             <thead>
               <tr className="border-b border-bean-200">
@@ -152,7 +152,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
                         <div key={s.id} className="group relative mb-1 rounded-md border border-bean-200 bg-surface px-2 py-1 last:mb-0">
                           <div className="num text-[13px] font-medium whitespace-nowrap">{fmtTime(s.starts_at, locale)}–{fmtTime(s.ends_at, locale)}</div>
                           {(s.station || s.notes) && <div className="truncate text-xs text-bean-600">{[s.station, s.notes].filter(Boolean).join(" · ")}</div>}
-                          <div className="-me-1 flex justify-end empty:hidden fine:absolute fine:end-0.5 fine:top-0.5 fine:me-0 fine:rounded-md fine:bg-surface fine:opacity-0 fine:shadow-float fine:group-focus-within:opacity-100 fine:group-hover:opacity-100">
+                          <div className="-me-1 flex justify-end empty:hidden fine:absolute fine:end-0.5 fine:top-0.5 fine:me-0 fine:rounded-md fine:bg-surface fine:opacity-0 fine:shadow-raised fine:group-focus-within:opacity-100 fine:group-hover:opacity-100">
                             {shiftActions(s, true)}
                           </div>
                         </div>

@@ -18,7 +18,7 @@ export default function Loading() {
           </div>
         ))}
       </div>
-      <div className="overflow-hidden rounded-2xl border border-bean-200 bg-surface">
+      <div className="overflow-hidden rounded-2xl border border-bean-200 bg-surface shadow-card">
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <div key={i} className="flex items-center gap-3 border-b border-bean-100 px-4 py-3.5 last:border-0">
             <div className="flex-1 space-y-2">
