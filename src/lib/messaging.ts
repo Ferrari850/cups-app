@@ -98,16 +98,38 @@ export async function sendCustomerMessage(customerId: string, m: Msg): Promise<R
   return r;
 }
 
-/** The site's address for links in messages: SITE_URL, else this request's host, else Vercel's production URL. */
-export async function siteUrl() {
-  if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/$/, "");
+const trim = (u: string) => u.replace(/\/$/, "");
+
+/** The address of the request being served (the one the visitor or device typed or was given). */
+export async function requestUrl() {
   try {
     const h = await headers();
     const host = h.get("x-forwarded-host") ?? h.get("host");
     if (host) return `${h.get("x-forwarded-proto") ?? "https"}://${host}`;
   } catch {}
-  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
-  return "http://localhost:3000";
+  return null;
+}
+
+/**
+ * The site's main address, for every new link we hand out (QR cards, messages, wallet cards,
+ * Ziina's webhook): SITE_URL if set, else Vercel's production domain (the custom domain
+ * app.cupscafe.ae once added), else this request's host. Preview deployments keep their own.
+ */
+export async function siteUrl() {
+  if (process.env.SITE_URL) return trim(process.env.SITE_URL);
+  if (process.env.VERCEL_ENV === "production" && process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${trim(process.env.VERCEL_PROJECT_PRODUCTION_URL)}`;
+  }
+  return (await requestUrl()) ?? "http://localhost:3000";
+}
+
+/**
+ * The address this request came in on, else the main one. For links that must stay where the
+ * visitor already is: a Wallet pass keeps the update address it was made with, and a customer
+ * paying with Ziina comes back to the same address (their basket and sign-ins live there).
+ */
+export async function hereUrl() {
+  return (await requestUrl()) ?? (await siteUrl());
 }
 
 export const customerLink = (base: string, token: string) => `${base}/my/${token}`;

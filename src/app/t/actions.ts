@@ -2,7 +2,7 @@
 
 import { normalizePhone } from "@/lib/customers";
 import { createServiceClient } from "@/lib/supabase/server";
-import { siteUrl, customerLink } from "@/lib/messaging";
+import { hereUrl, siteUrl, customerLink } from "@/lib/messaging";
 import { checkCart, TABLE_ORDER_TTL_MS, type SentLine, type TableOrderView } from "@/lib/table-order";
 import { createIntent, embedSrc, ziinaEmbed, ZIINA_MIN_AED } from "@/lib/ziina";
 import { getTable, loadMenu, onlinePayment, validId } from "./data";
@@ -84,7 +84,9 @@ type Db = ReturnType<typeof createServiceClient>;
  * which checks the payment) and, when switched on, their payment box shown inside our page.
  */
 async function newPayment(db: Db, o: { id: string; total: number; table_label: string }, token: string, cafe?: string | null, locale?: string) {
-  const back = `${await siteUrl()}/t/${token}?o=${o.id}`;
+  // Back to the address the customer is on (old printed QR cards keep the old one).
+  const here = await hereUrl();
+  const back = `${here}/t/${token}?o=${o.id}`;
   const intent = await createIntent({
     aed: o.total,
     message: `${cafe || "CUPS"} · Table ${o.table_label}`,
@@ -93,7 +95,7 @@ async function newPayment(db: Db, o: { id: string; total: number; table_label: s
     failureUrl: `${back}&c=1`,
   });
   if (!intent.redirect_url) throw new Error("no redirect_url");
-  const embed = ziinaEmbed() && intent.embedded_url ? embedSrc(intent.embedded_url, locale === "ar" ? "ar" : "en") : null;
+  const embed = ziinaEmbed(new URL(here).hostname) && intent.embedded_url ? embedSrc(intent.embedded_url, locale === "ar" ? "ar" : "en") : null;
   const { error } = await db
     .from("table_orders")
     .update({ payment_ref: intent.id, payment_url: intent.redirect_url, payment_embed_url: embed })
