@@ -53,7 +53,7 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
           ) : null
         }
       />
-      <Link href={all ? "/alerts" : "/alerts?all=1"} className="mb-3 inline-block text-sm text-bean-600 underline">
+      <Link href={all ? "/alerts" : "/alerts?all=1"} className="mb-1 inline-flex min-h-11 items-center text-sm text-bean-600 underline">
         {all ? t.alerts : t.showDismissed}
       </Link>
       {alerts.length ? (
@@ -80,7 +80,7 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
                   {!a.dismissed_at && (
                     <form action={dismiss}>
                       <input type="hidden" name="id" value={a.id} />
-                      <button className="text-xs underline">{t.dismiss}</button>
+                      <button className="-my-2 inline-flex min-h-11 items-center px-2 text-xs underline">{t.dismiss}</button>
                     </form>
                   )}
                 </div>

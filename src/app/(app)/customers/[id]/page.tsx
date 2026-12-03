@@ -54,7 +54,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
         <section className="card space-y-3">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <a href={`tel:+${c.phone}`} dir="ltr" className="num block font-bold text-accent-ink">{formatPhone(c.phone)}</a>
+              <a href={`tel:+${c.phone.replace(/^\+/, "")}`} dir="ltr" className="num block font-bold text-accent-ink">{formatPhone(c.phone)}</a>
               <div className="muted text-sm">
                 {t.stampVisits.replace("{n}", String(c.visits))} · {t.customerSince} {fmtDate(c.created_at, locale)}
               </div>
@@ -77,8 +77,8 @@ export default async function CustomerPage({ params, searchParams }: { params: P
           <form action={giveStamps} className="space-y-2">
             <input type="hidden" name="id" value={c.id} />
             <div className="grid grid-cols-[6rem_1fr] gap-2">
-              <input name="stamps" type="number" min={-50} max={50} defaultValue={2} required className="input num" />
-              <input name="note" placeholder={t.bonusNote} className="input" />
+              <input name="stamps" type="number" aria-label={t.bonusStamps} min={-50} max={50} defaultValue={2} required className="input num" />
+              <input name="note" placeholder={t.bonusNote} aria-label={t.bonusNote} className="input" />
             </div>
             <p className="muted text-xs">{t.bonusHint}</p>
             <SubmitButton className="btn-primary w-full">{t.giveStamps}</SubmitButton>

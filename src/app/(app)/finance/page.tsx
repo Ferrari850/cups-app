@@ -61,8 +61,8 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
         </div>
         <form className="flex flex-wrap items-end gap-2">
           <input type="hidden" name="tab" value={tab} />
-          <input type="date" name="from" defaultValue={r.from} className="input w-auto" />
-          <input type="date" name="to" defaultValue={r.to} className="input w-auto" />
+          <input type="date" name="from" aria-label={t.from} defaultValue={r.from} className="input w-auto" />
+          <input type="date" name="to" aria-label={t.to} defaultValue={r.to} className="input w-auto" />
           <button className="btn-secondary">{t.show}</button>
         </form>
       </div>

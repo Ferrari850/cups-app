@@ -15,8 +15,11 @@ export default function SubmitButton({
   pendingText,
   confirmText,
   doneText,
+  label,
 }: {
   children: React.ReactNode;
+  /** Name for screen readers and a tooltip, for icon-only buttons. */
+  label?: string;
   className?: string;
   pendingText?: string;
   confirmText?: string;
@@ -40,6 +43,8 @@ export default function SubmitButton({
   return (
     <button
       className={className}
+      aria-label={label}
+      data-tip={label}
       disabled={pending}
       aria-busy={pending || undefined}
       onClick={(e) => {

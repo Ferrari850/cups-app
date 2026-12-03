@@ -154,7 +154,7 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
             <Link href="/invoices/new" className="underline">{t.newInvoice}</Link>
           </p>
         )}
-        <select name="item_id" required className="input" defaultValue="">
+        <select name="item_id" required aria-label={t.addIngredient} className="input" defaultValue="">
           <option value="" disabled>—</option>
           {(items ?? []).filter((i) => i.is_packaging !== true).map((i) => (
             <option key={i.id} value={i.id}>{optionLabel(i)}</option>
@@ -183,7 +183,7 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
             <input type="hidden" name="packaging" value="1" />
             <label className="mb-1 block text-sm font-semibold">+ {t.addPackaging}</label>
             {packItems.length === 0 && <p className="text-sm text-warning-ink">{t.noPackagingItems} <Link href="/items" className="underline">{t.items}</Link></p>}
-            <select name="item_id" required className="input" defaultValue="">
+            <select name="item_id" required aria-label={t.addPackaging} className="input" defaultValue="">
               <option value="" disabled>—</option>
               {packItems.map((i) => (
                 <option key={i.id} value={i.id}>{optionLabel(i)}</option>

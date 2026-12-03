@@ -45,7 +45,8 @@ export function normalizePhone(p: string | null | undefined): string | null {
 }
 
 /** For screens: +971 50 123 4567. */
-export function formatPhone(p: string): string {
+export function formatPhone(raw: string): string {
+  const p = raw.replace(/^\+/, ""); // stored without "+"; tolerate one that slipped in
   const m = /^971(5\d)(\d{3})(\d{4})$/.exec(p);
   if (m) return `+971 ${m[1]} ${m[2]} ${m[3]}`;
   return `+${p}`;

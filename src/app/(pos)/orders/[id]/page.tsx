@@ -23,6 +23,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="mx-auto max-w-xl">
+      <h1 className="sr-only">{t.order} #{o.ticket_no}</h1>
       <div className="mb-3 flex items-center justify-between">
         <Link href="/orders" className="btn-secondary btn-sm">‹ {t.orders}</Link>
         <span className="muted num">{invoiceNo(s?.invoice_prefix, o.invoice_no)}</span>

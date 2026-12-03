@@ -217,7 +217,7 @@ export function AppSidebar({
           >
             <Icon name={open ? "x" : "sidebar"} />
           </button>
-          <Link href="/" className={`items-center gap-2 px-1 font-semibold tracking-tight text-bean-900 ${fullFlex}`}>
+          <Link href="/" className={`min-h-11 items-center gap-2 px-1 font-semibold tracking-tight text-bean-900 ${fullFlex}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icon.svg" alt="" className="h-7 w-7 rounded-md" />
             {logo.name}
@@ -330,7 +330,7 @@ export function Breadcrumbs({ groups, home, label }: { groups: NavGroup[]; home:
     <nav aria-label={label} className="hidden min-w-0 md:block">
       <ol className="flex min-w-0 items-center gap-1.5 text-sm text-bean-500">
         <li className="shrink-0">
-          <Link href="/" className="rounded px-1 py-0.5 transition-colors hover:text-bean-900" aria-label={home}>
+          <Link href="/" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded transition-colors hover:text-bean-900" aria-label={home}>
             <Icon size="sm" name="home" />
           </Link>
         </li>
@@ -338,7 +338,7 @@ export function Breadcrumbs({ groups, home, label }: { groups: NavGroup[]; home:
           <li key={i} className={`flex min-w-0 items-center gap-1.5 ${i === 0 ? "hidden shrink-0 lg:flex" : ""}`}>
             <Icon size="xs" name="chevron" className="shrink-0 text-bean-300 rtl:rotate-180" />
             {c.href ? (
-              <Link href={c.href} className="truncate rounded px-1 py-0.5 transition-colors hover:text-bean-900">{c.label}</Link>
+              <Link href={c.href} className="flex min-h-11 min-w-0 items-center rounded px-1 transition-colors hover:text-bean-900"><span className="truncate">{c.label}</span></Link>
             ) : (
               <span className={`truncate px-1 ${i === crumbs.length - 1 ? "font-medium text-bean-800" : ""}`} aria-current={i === crumbs.length - 1 ? "page" : undefined}>{c.label}</span>
             )}
@@ -392,7 +392,7 @@ export function PhoneTopNav({ groups, tabs, logo, labels }: { groups: NavGroup[]
 
   if (!parent)
     return (
-      <Link href="/" className="flex min-w-0 items-center gap-2 font-semibold tracking-tight text-bean-900 md:hidden">
+      <Link href="/" className="flex min-h-11 min-w-0 items-center gap-2 font-semibold tracking-tight text-bean-900 md:hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icon.svg" alt="" className="h-7 w-7 rounded-md" />
         <span className="truncate">{logo}</span>

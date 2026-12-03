@@ -254,7 +254,7 @@ export default async function ManagerDashboard({
           </div>
           <Link
             href="/drawer"
-            className="mt-3 flex items-center justify-between gap-3 text-sm hover:text-bean-900"
+            className="mt-1 flex min-h-11 items-center justify-between gap-3 text-sm hover:text-bean-900"
           >
             <span className="flex items-center gap-2 font-medium">
               <span className={`h-2 w-2 rounded-full ${register.data ? "bg-success" : "bg-warning"}`} aria-hidden />
@@ -312,7 +312,7 @@ export default async function ManagerDashboard({
                     </span>
                   </div>
                   <div className="mt-1">
-                    <Meter value={Number(i.sales)} max={maxTop} />
+                    <Meter value={Number(i.sales)} max={maxTop} label={localName(i, locale)} />
                   </div>
                 </li>
               ))}
@@ -338,7 +338,7 @@ export default async function ManagerDashboard({
                       </span>
                     </div>
                     <div className="mt-1">
-                      <Meter value={share} series={4} />
+                      <Meter value={share} series={4} label={localName(c, locale)} />
                     </div>
                   </li>
                 );

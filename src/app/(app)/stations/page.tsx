@@ -37,26 +37,32 @@ export default async function StationsPage() {
           const kinds = new Set(items.map((i) => i.station));
           const current = kinds.size === 1 ? [...kinds][0]! : null;
           return (
-            <details key={cat} className="card mb-2">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2">
-                <span className="min-w-0">
-                  <span className="font-semibold">{cat || t.none}</span>{" "}
-                  <span className="muted num">· {items.length}</span>
-                  {!current && <span className="badge ms-2 bg-warning-muted text-warning-ink">{t.mixed}</span>}
-                </span>
+            // The category's Bar/Kitchen switch sits beside the folding heading, not inside it, so
+            // tapping it switches the station instead of folding the list.
+            <div key={cat} className="card relative mb-2">
+              <details>
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 pe-44">
+                  <span className="min-w-0">
+                    <span className="font-semibold">{cat || t.none}</span>{" "}
+                    <span className="muted num">· {items.length}</span>
+                    {!current && <span className="badge ms-2 bg-warning-muted text-warning-ink">{t.mixed}</span>}
+                  </span>
+                </summary>
+                <ul className="mt-3 divide-y divide-line-soft">
+                  {items.map((m) => (
+                    <li key={m.id} className="flex items-center justify-between gap-2 py-2">
+                      <Link href={`/menu/${m.id}`} className={`min-w-0 truncate ${m.active === false ? "text-bean-400" : ""}`}>
+                        {localName(m, locale)}
+                      </Link>
+                      <StationButtons action={setItemStation} field="id" value={m.id} current={m.station ?? null} labels={label} compact />
+                    </li>
+                  ))}
+                </ul>
+              </details>
+              <div className="absolute end-(--space-card) top-(--space-card) flex min-h-11 items-center">
                 <StationButtons action={setCategoryStation} field="category" value={cat} current={current} labels={label} />
-              </summary>
-              <ul className="mt-3 divide-y divide-line-soft">
-                {items.map((m) => (
-                  <li key={m.id} className="flex items-center justify-between gap-2 py-2">
-                    <Link href={`/menu/${m.id}`} className={`min-w-0 truncate ${m.active === false ? "text-bean-400" : ""}`}>
-                      {localName(m, locale)}
-                    </Link>
-                    <StationButtons action={setItemStation} field="id" value={m.id} current={m.station ?? null} labels={label} compact />
-                  </li>
-                ))}
-              </ul>
-            </details>
+              </div>
+            </div>
           );
         })}
     </>

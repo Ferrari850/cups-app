@@ -83,21 +83,29 @@ export default function ReviewForm({
     <div className="space-y-4">
       <div className="card grid grid-cols-2 gap-3">
         <div className="col-span-2">
-          <label className="label">{t.supplier}</label>
-          <input className="input" value={header.supplier_name} onChange={(e) => setHeader({ ...header, supplier_name: e.target.value })} />
+          <label className="block">
+            <span className="label">{t.supplier}</span>
+            <input className="input" value={header.supplier_name} onChange={(e) => setHeader({ ...header, supplier_name: e.target.value })} />
+          </label>
         </div>
         <div>
-          <label className="label">{t.invoiceNo}</label>
-          <input className="input num" value={header.invoice_number} onChange={(e) => setHeader({ ...header, invoice_number: e.target.value })} />
+          <label className="block">
+            <span className="label">{t.invoiceNo}</span>
+            <input className="input num" value={header.invoice_number} onChange={(e) => setHeader({ ...header, invoice_number: e.target.value })} />
+          </label>
         </div>
         <div>
-          <label className="label">{t.invoiceDate}</label>
-          <input type="date" className="input num" value={header.invoice_date} onChange={(e) => setHeader({ ...header, invoice_date: e.target.value })} />
+          <label className="block">
+            <span className="label">{t.invoiceDate}</span>
+            <input type="date" className="input num" value={header.invoice_date} onChange={(e) => setHeader({ ...header, invoice_date: e.target.value })} />
+          </label>
         </div>
         {(["subtotal", "vat", "total"] as const).map((k) => (
           <div key={k} className={k === "total" ? "col-span-2" : ""}>
-            <label className="label">{t[k]}</label>
-            <input inputMode="decimal" className="input num" value={header[k]} onChange={(e) => setHeader({ ...header, [k]: e.target.value })} />
+            <label className="block">
+              <span className="label">{t[k]}</span>
+              <input inputMode="decimal" className="input num" value={header[k]} onChange={(e) => setHeader({ ...header, [k]: e.target.value })} />
+            </label>
           </div>
         ))}
       </div>

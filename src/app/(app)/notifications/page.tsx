@@ -41,12 +41,12 @@ export default async function NotificationsPage() {
             <li key={n.id}>
               <Link href={n.link ?? "#"} className={`block h-full p-4 transition-colors hover:bg-hover ${n.read_at ? "opacity-60" : ""}`}>
                 <div className="flex items-start justify-between gap-2">
-                  <span className="font-medium">{title(n.title)}</span>
+                  <span className="min-w-0 font-medium">{title(n.title)}</span>
                   <span className="muted num shrink-0 text-xs">
                     {fmtDate(n.created_at, locale)} {fmtTime(n.created_at, locale)}
                   </span>
                 </div>
-                {n.body && <p className="muted mt-1">{n.body}</p>}
+                {n.body && <p className="muted mt-1 break-words [overflow-wrap:anywhere]">{n.body}</p>}
               </Link>
             </li>
           ))}

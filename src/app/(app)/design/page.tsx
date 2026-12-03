@@ -174,7 +174,7 @@ export default async function DesignPage() {
               ))}
             </div>
             <div className="mt-3 flex flex-wrap gap-1.5">
-              <span className="chip chip-on">All <span className="num text-xs opacity-70">42</span></span>
+              <span className="chip chip-on">All <span className="num text-xs opacity-90">42</span></span>
               <span className="chip">Open</span>
               <span className="chip">Talabat</span>
             </div>

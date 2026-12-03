@@ -38,30 +38,36 @@ export default function SwapForm({
       <input type="hidden" name="shift_id" value={shift.id} />
       <div className="rounded-xl bg-bean-50 p-3 font-semibold num">{label(shift)}</div>
       <div>
-        <label className="label">{t.swapWith}</label>
-        <select name="target_id" required className="input" value={target} onChange={(e) => setTarget(e.target.value)}>
-          <option value="" disabled>—</option>
-          {people.map((p) => (
-            <option key={p.id} value={p.id}>{p.full_name}</option>
-          ))}
-        </select>
+        <label className="block">
+          <span className="label">{t.swapWith}</span>
+          <select name="target_id" required className="input" value={target} onChange={(e) => setTarget(e.target.value)}>
+            <option value="" disabled>—</option>
+            {people.map((p) => (
+              <option key={p.id} value={p.id}>{p.full_name}</option>
+            ))}
+          </select>
+        </label>
       </div>
       {target && (
         <div>
-          <label className="label">{t.tradeFor}</label>
-          <select name="target_shift_id" className="input" defaultValue="">
-            <option value="">{t.noTrade}</option>
-            {theirShifts
-              .filter((s) => s.staff_id === target)
-              .map((s) => (
-                <option key={s.id} value={s.id}>{label(s)}</option>
-              ))}
-          </select>
+          <label className="block">
+            <span className="label">{t.tradeFor}</span>
+            <select name="target_shift_id" className="input" defaultValue="">
+              <option value="">{t.noTrade}</option>
+              {theirShifts
+                .filter((s) => s.staff_id === target)
+                .map((s) => (
+                  <option key={s.id} value={s.id}>{label(s)}</option>
+                ))}
+            </select>
+          </label>
         </div>
       )}
       <div>
-        <label className="label">{t.message} <span className="muted">({t.optional})</span></label>
-        <textarea name="message" rows={2} className="input py-2" />
+        <label className="block">
+          <span className="label">{t.message} <span className="muted">({t.optional})</span></span>
+          <textarea name="message" rows={2} className="input py-2" />
+        </label>
       </div>
       {state?.error && <p className="field-error" role="alert">{state.error}</p>}
       <button className="btn-primary w-full" disabled={pending}>{pending ? t.saving : t.sendRequest}</button>

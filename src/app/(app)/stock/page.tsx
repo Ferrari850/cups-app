@@ -99,7 +99,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
               <form action={setMinStock} className="mt-1 flex items-center gap-2 text-xs text-bean-600">
                 <input type="hidden" name="id" value={i.id} />
                 <span>{t.minStock}</span>
-                <input name="min_stock" defaultValue={i.min_stock ?? ""} inputMode="decimal" className="input num min-h-8 w-24 px-2 py-0 text-sm" />
+                <input name="min_stock" aria-label={`${t.minStock} · ${localName(i, locale)}`} defaultValue={i.min_stock ?? ""} inputMode="decimal" className="input num min-h-8 w-24 px-2 py-0 text-sm" />
                 <span>{unit(i.base_unit)}</span>
                 <label className="ms-auto flex items-center gap-1">
                   <input type="checkbox" name="track_stock" defaultChecked={i.track_stock} /> {t.trackStock}

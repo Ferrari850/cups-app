@@ -31,34 +31,48 @@ export default function EventForm({
       {values.id && <input type="hidden" name="id" value={values.id} />}
       <div className="card space-y-3">
         <div>
-          <label className="label">{t.eventTitle}</label>
-          <input name="title" defaultValue={values.title} required className="input" />
+          <label className="block">
+            <span className="label">{t.eventTitle}</span>
+            <input name="title" defaultValue={values.title} required className="input" />
+          </label>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           <div className="col-span-2 sm:col-span-1">
-            <label className="label">{t.date}</label>
-            <input type="date" name="date" defaultValue={values.date} required className="input num" />
+            <label className="block">
+              <span className="label">{t.date}</span>
+              <input type="date" name="date" defaultValue={values.date} required className="input num" />
+            </label>
           </div>
           <div>
-            <label className="label">{t.start}</label>
-            <input type="time" name="start" defaultValue={values.start ?? "18:00"} required className="input num" />
+            <label className="block">
+              <span className="label">{t.start}</span>
+              <input type="time" name="start" defaultValue={values.start ?? "18:00"} required className="input num" />
+            </label>
           </div>
           <div>
-            <label className="label">{t.end}</label>
-            <input type="time" name="end" defaultValue={values.end} className="input num" />
+            <label className="block">
+              <span className="label">{t.end}</span>
+              <input type="time" name="end" defaultValue={values.end} className="input num" />
+            </label>
           </div>
           <div className="col-span-2 sm:col-span-3">
-            <label className="label">{t.guests}</label>
-            <input type="number" name="guests" min={0} defaultValue={values.guests ?? ""} className="input num" />
+            <label className="block">
+              <span className="label">{t.guests}</span>
+              <input type="number" name="guests" min={0} defaultValue={values.guests ?? ""} className="input num" />
+            </label>
           </div>
         </div>
         <div>
-          <label className="label">{t.location}</label>
-          <input name="location" defaultValue={values.location ?? ""} className="input" />
+          <label className="block">
+            <span className="label">{t.location}</span>
+            <input name="location" defaultValue={values.location ?? ""} className="input" />
+          </label>
         </div>
         <div>
-          <label className="label">{t.description}</label>
-          <textarea name="description" rows={3} defaultValue={values.description ?? ""} className="input py-2" />
+          <label className="block">
+            <span className="label">{t.description}</span>
+            <textarea name="description" rows={3} defaultValue={values.description ?? ""} className="input py-2" />
+          </label>
         </div>
       </div>
 

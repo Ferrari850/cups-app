@@ -70,7 +70,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
     return (
       <>
         {isMine && future && (
-          <Link href={`/swaps/new?shift=${s.id}`} className={compact ? "icon-btn h-7! w-7!" : "btn-secondary btn-sm"} title={t.requestSwap} aria-label={t.requestSwap}>
+          <Link href={`/swaps/new?shift=${s.id}`} className={compact ? "icon-btn h-7! w-7! coarse:h-11! coarse:w-11!" : "btn-secondary btn-sm"} title={t.requestSwap} aria-label={t.requestSwap}>
             <Icon size="sm" name="swap" />
             {!compact && t.requestSwap}
           </Link>
@@ -78,7 +78,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
         {isManager && (
           <form action={deleteShift}>
             <input type="hidden" name="id" value={s.id} />
-            <SubmitButton className={`${compact ? "icon-btn h-7! w-7!" : "icon-btn"} text-bean-500 hover:text-danger-ink`} confirmText={t.areYouSure}>
+            <SubmitButton className={`${compact ? "icon-btn h-7! w-7! coarse:h-11! coarse:w-11!" : "icon-btn"} text-bean-500 hover:text-danger-ink`} confirmText={t.areYouSure} label={t.delete}>
               <Icon size="sm" name="trash" />
             </SubmitButton>
           </form>

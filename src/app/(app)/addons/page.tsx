@@ -77,7 +77,7 @@ export default async function AddonsPage() {
               </div>
               <form action={deleteGroup}>
                 <input type="hidden" name="id" value={g.id} />
-                <SubmitButton className="p-1 text-bean-300 hover:text-danger-ink" confirmText={t.areYouSure}>
+                <SubmitButton className="icon-btn text-bean-500 hover:text-danger-ink" confirmText={t.areYouSure} label={t.delete}>
                   <Icon size="sm" name="trash" />
                 </SubmitButton>
               </form>
@@ -121,7 +121,7 @@ export default async function AddonsPage() {
             {cats.length > 0 && (
               <form action={attachToCategory} className="flex gap-2">
                 <input type="hidden" name="group_id" value={g.id} />
-                <select name="category" className="input min-h-9 text-sm">
+                <select name="category" aria-label={t.category} className="input min-h-9 text-sm">
                   {cats.map((c) => <option key={c}>{c}</option>)}
                 </select>
                 <SubmitButton className="btn-secondary btn-sm shrink-0">{t.attachToCategory}</SubmitButton>

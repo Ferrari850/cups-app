@@ -111,8 +111,10 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
             <p className="muted text-sm">{t.manualPriceHidden}</p>
           ) : (
             <>
-              <label className="label">{t.currentCost} (AED / {per}) <span className="muted">({t.optional})</span></label>
-              <input name="manual_price" inputMode="decimal" className="input num" />
+              <label className="block">
+                <span className="label">{t.currentCost} (AED / {per}) <span className="muted">({t.optional})</span></span>
+                <input name="manual_price" inputMode="decimal" className="input num" />
+              </label>
             </>
           )}
           <SubmitButton>{t.save}</SubmitButton>
