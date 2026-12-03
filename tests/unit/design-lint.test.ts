@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 /*
  * Keeps the design system the only source of visual values. Pages and components must use tokens
  * (text-danger-ink, bg-surface, text-label, z-(--z-overlay), Icon size="sm" …), never raw palette
- * colors, hex codes, pixel font sizes or magic z-indexes. See docs/design-system.md.
+ * colors, hex codes, pixel font sizes or magic z-indexes. See DESIGN_SYSTEM.md.
  */
 
 const root = join(__dirname, "../../src");
