@@ -15,12 +15,12 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const day = sp.day && /^\d{4}-\d{2}-\d{2}$/.test(sp.day) ? sp.day : today;
   const { data, error } = await supabase
     .from("orders")
-    .select("id, ticket_no, status, total, created_at, car_plate, external_ref, customer_name, channels(name, name_ar)")
+    .select("*, channels(name, name_ar)")
     .eq("business_date", day)
     .order("created_at", { ascending: false })
     .limit(500);
   if (missingTable(error)) return <DbUpdateNeeded text={t.dbUpdateNeeded} />;
-  type Row = { id: string; ticket_no: number; status: string; total: number; created_at: string; car_plate: string | null; external_ref: string | null; customer_name: string | null; channels: { name: string; name_ar: string | null } | null };
+  type Row = { id: string; ticket_no: number; status: string; total: number; created_at: string; car_plate: string | null; external_ref: string | null; customer_name: string | null; table_no?: string | null; channels: { name: string; name_ar: string | null } | null };
   const rows = (data ?? []) as unknown as Row[];
   const sales = rows.filter((r) => r.status !== "cancelled").reduce((s, r) => s + Number(r.total), 0);
 
@@ -63,7 +63,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
             { id: "total", label: t.total, align: "end", num: true, role: "lead", sort: true },
           ]}
           rows={rows.map((o) => {
-            const who = [o.customer_name, o.car_plate].filter(Boolean).join(" · ");
+            const who = [o.table_no && t.tqTable.replace("{n}", o.table_no), o.customer_name, o.car_plate].filter(Boolean).join(" · ");
             return {
               id: o.id,
               href: `/orders/${o.id}`,

@@ -1,0 +1,112 @@
+import Link from "next/link";
+import { requireManager } from "@/lib/session";
+import { missingTable } from "@/lib/pos";
+import { TABLE_ORDER_TTL_MS } from "@/lib/table-order";
+import { DbUpdateNeeded } from "@/components/db-update";
+import { Badge, Empty, Notice, PageHeader } from "@/components/ui";
+import { Icon } from "@/components/icons";
+import SubmitButton from "@/components/submit-button";
+import { addTables, deleteTable, newTableLink, setTableActive, setTableOrdering } from "./actions";
+
+type Row = { id: string; label: string; token: string; active: boolean; sort: number };
+
+/** Tables in the cafe, each with a QR code customers scan to order (migration 0016). */
+export default async function TablesPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const { supabase, t } = await requireManager();
+  const sp = await searchParams;
+  const since = new Date(Date.now() - TABLE_ORDER_TTL_MS).toISOString();
+  const [tables, settings, pending] = await Promise.all([
+    supabase.from("dining_tables").select("id, label, token, active, sort").order("sort").order("label"),
+    supabase.from("cafe_settings").select("table_ordering").maybeSingle(),
+    supabase.from("table_orders").select("table_id").eq("status", "pending").gte("created_at", since),
+  ]);
+  if (missingTable(tables.error) || missingTable(settings.error)) return <DbUpdateNeeded text={t.dbUpdateNeeded} />;
+  const rows = (tables.data ?? []) as Row[];
+  const on = settings.data?.table_ordering !== false;
+  const waiting = new Map<string, number>();
+  for (const p of pending.data ?? []) if (p.table_id) waiting.set(p.table_id, (waiting.get(p.table_id) ?? 0) + 1);
+
+  return (
+    <div className="mx-auto max-w-4xl">
+      <PageHeader
+        title={t.tablesNav}
+        back="/more"
+        action={
+          rows.length > 0 && (
+            <Link href="/tables/print" className="btn-secondary btn-sm">
+              <Icon name="printer" size="sm" /> {t.tqPrint}
+            </Link>
+          )
+        }
+      />
+      <p className="muted mb-4 max-w-2xl">{t.tqHint}</p>
+
+      <form action={setTableOrdering} className="card mb-4 flex flex-wrap items-center justify-between gap-3">
+        <input type="hidden" name="on" value={on ? "0" : "1"} />
+        <div className="flex min-w-0 items-center gap-2">
+          {on && <Icon name="check" className="shrink-0 text-success-ink" />}
+          <span className={on ? "font-semibold" : "text-bean-700"}>{on ? t.tqOn : t.tqOffNote}</span>
+        </div>
+        <SubmitButton className={on ? "btn-secondary btn-sm" : "btn-primary btn-sm"}>{on ? t.tqTurnOff : t.tqTurnOn}</SubmitButton>
+      </form>
+
+      {sp.error === "duplicate" && <Notice tone="warning" className="mb-4">{t.tqDuplicate}</Notice>}
+
+      <div className="mb-6 grid grid-cols-1 gap-3 @2xl:grid-cols-2">
+        <form action={addTables} className="card flex items-end gap-2">
+          <label className="block min-w-0 flex-1">
+            <span className="label">{t.tqAddTable}</span>
+            <input name="label" required maxLength={20} placeholder={t.tqTableName} className="input" />
+          </label>
+          <SubmitButton className="btn-primary">{t.add}</SubmitButton>
+        </form>
+        <form action={addTables} className="card flex items-end gap-2">
+          <label className="block min-w-0 flex-1">
+            <span className="label">{t.tqAddMany}</span>
+            <input name="upto" type="number" inputMode="numeric" min={1} max={60} required defaultValue={rows.length ? undefined : 10} className="input num" />
+          </label>
+          <SubmitButton className="btn-secondary">{t.add}</SubmitButton>
+        </form>
+      </div>
+
+      {rows.length === 0 ? (
+        <Empty title={t.tqNoTables}>{t.tqNoTablesHint}</Empty>
+      ) : (
+        <section aria-labelledby="tables-h">
+          <h2 id="tables-h" className="eyebrow mb-2 px-1">{t.tqTables} · <span className="num">{rows.length}</span></h2>
+          <ul className="list">
+            {rows.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-(--row-py)">
+                <div className="flex min-w-0 flex-1 basis-40 items-center gap-2">
+                  <span className={`font-semibold ${r.active ? "" : "text-bean-500"}`}>{t.tqTable.replace("{n}", r.label)}</span>
+                  {!r.active && <Badge>{t.tqTableOff}</Badge>}
+                  {(waiting.get(r.id) ?? 0) > 0 && <Badge tone="info">{t.tqPending} · <span className="num">{waiting.get(r.id)}</span></Badge>}
+                </div>
+                <div className="flex flex-wrap items-center gap-1">
+                  <a href={`/t/${r.token}`} target="_blank" rel="noopener" className="icon-btn" aria-label={t.tqOpenLink} data-tip={t.tqOpenLink}>
+                    <Icon name="globe" size="sm" />
+                  </a>
+                  <form action={setTableActive}>
+                    <input type="hidden" name="id" value={r.id} />
+                    <input type="hidden" name="active" value={r.active ? "0" : "1"} />
+                    <SubmitButton className="btn-ghost btn-sm">{r.active ? t.tqTurnOff : t.tqTurnOn}</SubmitButton>
+                  </form>
+                  <form action={newTableLink}>
+                    <input type="hidden" name="id" value={r.id} />
+                    <SubmitButton className="btn-ghost btn-sm" confirmText={t.tqNewLinkSure}>{t.tqNewLink}</SubmitButton>
+                  </form>
+                  <form action={deleteTable}>
+                    <input type="hidden" name="id" value={r.id} />
+                    <SubmitButton className="icon-btn text-danger-ink" confirmText={t.tqDeleteSure} label={t.delete}>
+                      <Icon name="trash" size="sm" />
+                    </SubmitButton>
+                  </form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}

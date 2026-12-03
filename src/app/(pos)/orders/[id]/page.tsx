@@ -39,9 +39,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           </div>
           <span className="badge bg-bean-100 text-bean-700">{t[`os_${o.status}` as "os_done"]}</span>
         </div>
-        {(o.car_plate || o.customer_name || o.external_ref) && (
+        {(o.car_plate || o.customer_name || o.external_ref || o.table_no) && (
           <p className="tile mt-2 text-sm">
-            {[o.car_plate, o.car_color, o.parking_spot && `${t.spot} ${o.parking_spot}`, o.customer_name, o.customer_phone, o.external_ref].filter(Boolean).join(" · ")}
+            {[o.table_no && t.tqTable.replace("{n}", o.table_no), o.car_plate, o.car_color, o.parking_spot && `${t.spot} ${o.parking_spot}`, o.customer_name, o.customer_phone, o.external_ref].filter(Boolean).join(" · ")}
           </p>
         )}
         <ul className="mt-3 divide-y divide-line-soft">

@@ -27,6 +27,7 @@ type Row = {
   car_plate: string | null;
   car_color: string | null;
   parking_spot: string | null;
+  table_no?: string | null;
   customer_name: string | null;
   external_ref: string | null;
   notes: string | null;
@@ -43,6 +44,8 @@ const nm = (r: { name: string; name_ar: string | null }, l: Locale) => (l === "a
 const slowest = (xs: LineStatus[]) => xs.reduce((a, b) => (ORDER.indexOf(b) < ORDER.indexOf(a) ? b : a), "done" as LineStatus);
 
 const HEAD = "id, ticket_no, status, created_at, car_plate, car_color, parking_spot, customer_name, external_ref, notes, channels(name, name_ar)";
+// After migration 0016 orders also carry the table they were ordered from (QR).
+const HEAD_TABLE = HEAD.replace("notes,", "notes, table_no,");
 const LINE = "id, name, name_ar, qty, note, sort, modifiers";
 
 /**
@@ -60,6 +63,7 @@ export default function StationBoard({ station, t, locale }: { station: Station;
   const audio = useRef<AudioContext | null>(null);
   const soundOn = useRef(false);
   const busy = useRef(0);
+  const head = useRef(HEAD_TABLE);
   const supabase = useRef(createClient()).current;
 
   const beep = useCallback(() => {
@@ -81,14 +85,20 @@ export default function StationBoard({ station, t, locale }: { station: Station;
   const load = useCallback(async () => {
     const since = new Date(Date.now() - 36 * 3600_000).toISOString();
     let list: Ticket[] = [];
-    const res = await supabase
-      .from("orders")
-      .select(`${HEAD}, mine:order_lines!inner(${LINE}, station, status), others:order_lines(station, status, qty)`)
+    const query = () =>
+      supabase
+        .from("orders")
+        .select(`${head.current}, mine:order_lines!inner(${LINE}, station, status), others:order_lines(station, status, qty)`)
       .neq("status", "cancelled")
-      .eq("mine.station", station)
-      .in("mine.status", ["incoming", "preparing", "ready"])
-      .gte("created_at", since)
-      .order("created_at");
+        .eq("mine.station", station)
+        .in("mine.status", ["incoming", "preparing", "ready"])
+        .gte("created_at", since)
+        .order("created_at");
+    let res = await query();
+    if (res.error && /table_no/.test(res.error.message) && head.current !== HEAD) {
+      head.current = HEAD; // the database update for table orders has not run yet
+      res = await query();
+    }
     if (res.error && /station|status/.test(res.error.message) && /column|exist/i.test(res.error.message)) {
       // Before the 0008 update: the bar shows whole orders as it used to; the kitchen shows nothing.
       setLegacy(true);
@@ -234,6 +244,11 @@ export default function StationBoard({ station, t, locale }: { station: Station;
                         </div>
                         <span className={`num text-lg font-bold ${mins >= 10 && c.key !== "ready" ? "text-danger-ink" : "text-bean-600"}`}>{mins}′</span>
                       </div>
+                      {o.table_no && (
+                        <p className="mb-1 rounded-xl bg-accent-soft px-2 py-1 text-lg font-semibold text-accent-ink">
+                          {t.stationTable} <span className="num">{o.table_no}</span>
+                        </p>
+                      )}
                       {(o.car_plate || o.parking_spot || o.customer_name) && (
                         <p className="mb-1 rounded-xl bg-bean-50 px-2 py-1 text-sm font-semibold">
                           {o.car_plate && <span className="num">{o.car_plate}</span>} {o.car_color} {o.parking_spot && <>· {t.spot} <span className="num">{o.parking_spot}</span></>}

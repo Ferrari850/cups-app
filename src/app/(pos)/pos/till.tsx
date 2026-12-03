@@ -9,7 +9,8 @@ import { cashChange, parseAmount, splitPayments } from "@/lib/money";
 import { channelPrice, itemPrice, type Channel, type ModGroup, type PosItem, type Settings } from "@/lib/pos";
 import { eposPrint } from "@/lib/epos";
 import { Icon } from "@/components/icons";
-import { enterDraw, lookupPlate, setSoldOut, type PastOrder } from "./actions";
+import { enterDraw, findCustomer, lookupPlate, setSoldOut, type PastOrder } from "./actions";
+import TableInbox, { type PendingTableOrder } from "./table-inbox";
 import StampBox, { type Member } from "./stamp-box";
 import StampDone from "./stamp-done";
 import { earnsStamps, freeDrinks, stampsFor } from "@/lib/customers";
@@ -21,7 +22,7 @@ import { toTicket, type ReceiptOrder } from "@/lib/receipt";
 import { ticketXml } from "@/lib/epos";
 import ReceiptView from "@/components/receipt-view";
 import Sheet from "@/components/sheet";
-import { haptic } from "@/lib/feedback";
+import { haptic, toast } from "@/lib/feedback";
 
 // reward: a free drink from the stamp card (one cup; the drink is free, add-ons are still charged).
 type Line = { key: string; itemId: string; options: string[]; qty: number; note: string; reward?: boolean };
@@ -39,6 +40,7 @@ export default function Till({
   groups,
   settings,
   drawerOpen,
+  tableChannelId = null,
 }: {
   t: Dict;
   locale: Locale;
@@ -48,6 +50,8 @@ export default function Till({
   groups: ModGroup[];
   settings: Settings | null;
   drawerOpen: boolean;
+  /** The channel table (QR) orders are priced on: Walk-in. */
+  tableChannelId?: string | null;
 }) {
   const [channelId, setChannelId] = useState(channels[0]?.id ?? "");
   const ch = channels.find((c) => c.id === channelId) ?? channels[0];
@@ -70,6 +74,8 @@ export default function Till({
   const [usual, setUsual] = useState<PastOrder[]>([]);
   // Stamp card: the customer's phone and what the database knows about them.
   const [member, setMember] = useState<Member | null>(null);
+  // A table order (QR) opened in the POS: paying it sends it to the bar and kitchen with the table.
+  const [table, setTable] = useState<{ id: string; label: string } | null>(null);
   const loyaltyOn = settings?.loyalty_enabled !== undefined && !!settings.loyalty_enabled;
   const [paying, setPaying] = useState<PayMode | null>(null);
   const [tendered, setTendered] = useState("");
@@ -187,6 +193,33 @@ export default function Till({
     else addLine(it.id, []);
   }
 
+  /** A customer's order from their table: onto the POS, priced as dine-in, ready to take payment. */
+  function openTableOrder(o: PendingTableOrder) {
+    const ok = o.lines.filter((l) => {
+      const it = byId.get(l.menu_item_id);
+      return it && !it.sold_out && l.options.every((x) => optById.has(x));
+    });
+    if (ok.length < o.lines.length) toast(t.toSkipped, "info");
+    if (tableChannelId && channels.some((c) => c.id === tableChannelId)) setChannelId(tableChannelId);
+    setLines(ok.map((l) => ({ key: crypto.randomUUID(), itemId: l.menu_item_id, options: [...l.options].sort(), qty: l.qty, note: l.note ?? "" })));
+    setCar({ car_plate: "", car_color: "", parking_spot: "" });
+    setCust({ customer_name: "", customer_phone: "", external_ref: "", notes: o.note ?? "" });
+    setUsual([]);
+    setPaying(null);
+    setError(null);
+    setTable({ id: o.id, label: o.table_label });
+    const phone = o.phone;
+    if (loyaltyOn && phone) {
+      setMember({ phone });
+      if (navigator.onLine) {
+        findCustomer(phone)
+          .then((r) => r.ok && setMember((m) => (m?.phone === phone ? { phone, card: r.customer } : m)))
+          .catch(() => undefined);
+      }
+    } else setMember(null);
+    toast(t.toLoaded.replace("{n}", o.table_label), "info");
+  }
+
   function releasePrint() {
     const held = heldPrint.current;
     heldPrint.current = null;
@@ -220,6 +253,7 @@ export default function Till({
     setCust({ customer_name: "", customer_phone: "", external_ref: "", notes: "" });
     setUsual([]);
     setMember(null);
+    setTable(null);
     setPaying(null);
     setTendered("");
     setSplitCash("");
@@ -277,7 +311,9 @@ export default function Till({
     const willPrint = prefs.station || printMode === "wifi" || (printMode === "computer" && prefs.auto);
     start(async () => {
       // Saved on this device first: if the internet is down the sale goes on and it is sent later.
-      const ref = crypto.randomUUID();
+      // A table order keeps its own id: it links the sale to the table, and opening it twice
+      // (or on two tills) can never make a second order.
+      const ref = table?.id ?? crypto.randomUUID();
       const takenAt = new Date().toISOString();
       const payload: OrderPayload = {
         channel_id: ch.id,
@@ -352,6 +388,7 @@ export default function Till({
       car_plate: ch.needs_car ? s(car.car_plate.toUpperCase()) : null,
       car_color: ch.needs_car ? s(car.car_color) : null,
       parking_spot: ch.needs_car ? s(car.parking_spot) : null,
+      table_no: table?.label ?? null,
       customer_name: s(cust.customer_name) ?? (drawFilled ? s(draw.name) : null),
       customer_phone: drawFilled ? s(draw.phone) : s(cust.customer_phone),
       in_draw: drawFilled,
@@ -396,6 +433,15 @@ export default function Till({
     <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_320px] lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-4">
       {/* Menu side */}
       <section className="min-w-0">
+        <TableInbox
+          t={t}
+          locale={locale}
+          itemName={(id) => byId.get(id)}
+          optionName={(id) => optById.get(id)}
+          hasOrder={lines.length > 0}
+          activeId={table?.id ?? null}
+          onOpen={openTableOrder}
+        />
         {!online && <p className="mb-2 rounded-2xl bg-warning-muted px-3 py-2 text-sm font-semibold text-warning-ink">{t.offline}</p>}
         {online && waiting > 0 && (
           <p className="notice-warning mb-2 px-3 py-2 text-sm font-semibold">{t.offlineWaiting.replace("{n}", String(waiting))}</p>
@@ -483,6 +529,15 @@ export default function Till({
               </button>
             )}
           </div>
+
+          {table && (
+            <p className="notice-info flex items-center justify-between gap-2 px-3 py-2 text-sm font-semibold">
+              <span>{t.toFromTable.replace("{n}", table.label)}</span>
+              <button type="button" className="btn-ghost btn-sm shrink-0" onClick={() => setTable(null)}>
+                {t.toDetach}
+              </button>
+            </p>
+          )}
 
           {ch.needs_car && (
             <div className="space-y-2 rounded-2xl bg-bean-50 p-2">
