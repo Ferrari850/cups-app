@@ -6,7 +6,7 @@ import { DbUpdateNeeded } from "@/components/db-update";
 import { Badge, Empty, Notice, PageHeader } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import SubmitButton from "@/components/submit-button";
-import { ziinaReady, ziinaTest } from "@/lib/ziina";
+import { ziinaEmbed, ziinaReady, ziinaTest } from "@/lib/ziina";
 import { addTables, connectZiinaUpdates, deleteTable, newTableLink, setOnlinePayment, setTableActive, setTableOrdering } from "./actions";
 
 type Row = { id: string; label: string; token: string; active: boolean; sort: number };
@@ -63,6 +63,7 @@ export default async function TablesPage({ searchParams }: { searchParams: Promi
           )}
         </div>
         <p className="muted text-sm">{t.zHint}</p>
+        {keySet && <p className="text-sm">{ziinaEmbed() ? t.zEmbedOn : t.zEmbedOff}</p>}
         {sp.ziina === "connected" && <Notice tone="success">{t.zConnected}</Notice>}
         {sp.ziina === "failed" && <Notice tone="danger">{t.zConnectFailed}</Notice>}
         {!keySet ? (

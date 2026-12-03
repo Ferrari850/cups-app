@@ -131,6 +131,8 @@ export type TableOrderView = {
   status: "unpaid" | "pending" | "accepted" | "declined" | "expired";
   /** Paying online: Ziina's page to pay (again), and whether the last try failed or was cancelled. */
   payUrl?: string | null;
+  /** Ziina's payment box to show inside the page (embedded checkout), when switched on. */
+  embedUrl?: string | null;
   payFailed?: boolean;
   /** Paid online but the order couldn't be sent by itself: staff will sort it out. */
   paidProblem?: boolean;

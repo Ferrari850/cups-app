@@ -15,11 +15,25 @@ export type ZiinaIntent = {
   currency_code: string;
   status: "requires_payment_instrument" | "requires_user_action" | "pending" | "completed" | "failed" | "canceled";
   redirect_url?: string;
+  /** Ziina's payment box for an iframe on our own page (embedded checkout). */
+  embedded_url?: string;
   latest_error?: { message?: string; code?: string } | null;
 };
 
 export const ziinaReady = () => !!process.env.ZIINA_API_KEY?.trim();
 export const ziinaTest = () => /^(1|true|yes)$/i.test(process.env.ZIINA_TEST ?? "");
+/**
+ * Show Ziina's payment box inside the table page (ZIINA_EMBED=true). Ziina only allows it on
+ * domains they approved, so it stays off until the owner has their confirmation.
+ */
+export const ziinaEmbed = () => /^(1|true|yes)$/i.test(process.env.ZIINA_EMBED ?? "");
+/** The payment box's address in the customer's language. */
+export const embedSrc = (url: string, locale: "en" | "ar") => {
+  const u = new URL(url);
+  u.searchParams.set("version", "v1");
+  if (locale === "ar") u.searchParams.set("locale", "ar");
+  return u.toString();
+};
 /** Ziina's smallest payment. */
 export const ZIINA_MIN_AED = 2;
 /** AED to fils, the unit Ziina counts in (100 AED = 10000). */
