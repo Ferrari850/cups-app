@@ -179,9 +179,9 @@ export function AppSidebar({
         data-tip-side="end"
         data-tip-auto=""
         aria-current={on ? "page" : undefined}
-        className={`group/item relative flex min-h-10 items-center gap-2.5 rounded-md text-sm transition-[background-color,color] active:bg-pressed coarse:min-h-11 ${
+        className={`group/item relative flex min-h-10 items-center gap-2.5 rounded-control text-sm transition-[background-color,color] active:bg-pressed coarse:min-h-11 ${
           open ? "px-2.5" : compact ? "justify-center" : "justify-center lg:justify-start lg:px-2.5 lg:min-h-8 coarse:lg:min-h-10"
-        } ${on ? "bg-accent-soft font-medium text-accent-ink" : "text-bean-700 hover:bg-bean-100 hover:text-bean-900"}`}
+        } ${on ? "bg-selected font-medium text-accent-ink shadow-picked" : "text-bean-700 hover:bg-hover hover:text-bean-900"}`}
       >
         {on && <span className={`absolute inset-y-1.5 start-0 w-0.5 rounded-full bg-accent ${open ? "hidden" : compact ? "" : "lg:hidden"}`} aria-hidden />}
         <Icon name={icon} className="h-[18px] w-[18px] shrink-0" />
@@ -200,7 +200,7 @@ export function AppSidebar({
       <aside
         aria-label={labels.main}
         className={`flex h-dvh flex-col pt-[env(safe-area-inset-top)] ps-(--safe-start) ${
-          open ? "glass-panel fixed inset-y-0 start-0 z-(--z-drawer) w-72 animate-slide-in" : "sticky top-0 w-full border-e border-line bg-surface"
+          open ? "glass-panel fixed inset-y-0 start-0 z-(--z-drawer) w-72 animate-slide-in" : "glass-side sticky top-0 w-full lg:top-2 lg:ms-2 lg:h-[calc(100dvh-1rem)] lg:w-[calc(100%-0.75rem)] lg:rounded-side"
         }`}
         {...(open ? swipeClose : {})}
       >
@@ -429,7 +429,7 @@ export function PaletteButton({ label, keys, compact }: { label: string; keys: s
     <button
       type="button"
       onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}
-      className="flex min-h-10 w-full items-center gap-2 rounded-lg border border-line bg-bean-50 px-3 text-sm text-bean-500 transition-colors hover:border-bean-300 hover:text-bean-700 fine:min-h-8"
+      className="flex min-h-10 w-full items-center gap-2 rounded-field border border-(--glass-btn-edge) bg-(--glass-btn-hover) px-3 text-sm text-bean-500 shadow-(--btn-shadow) transition-colors hover:text-bean-700 fine:min-h-8"
     >
       <Icon size="sm" name="search" className="shrink-0" />
       <span className="flex-1 truncate text-start">{label}</span>

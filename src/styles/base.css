@@ -51,6 +51,23 @@ body {
   color: var(--color-bean-900);
   overflow-x: clip;
 }
+/* The app background: one fixed layer behind every page, sidebar, header and tab bar, so it never
+   seams, repeats or jumps while a long page scrolls (iOS ignores background-attachment: fixed, a
+   fixed layer works everywhere). Pure CSS gradients, no image. Off in dark mode (--app-bg: none). */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--app-bg);
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+@media print {
+  body::before {
+    display: none;
+  }
+}
 /* Arabic text gets the Arabic cut of the same family first, so both languages look like one brand. */
 :lang(ar) body {
   font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, Tahoma, sans-serif;
@@ -154,5 +171,8 @@ nav a,
 @media (pointer: fine) {
   html {
     scrollbar-gutter: stable;
+    /* A slim, quiet scrollbar over the app background instead of a white strip. */
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-bean-300) var(--color-page);
   }
 }

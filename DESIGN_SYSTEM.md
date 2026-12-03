@@ -7,9 +7,11 @@ fix the code, or change this document in the same pull request and say why.
 The live reference is **/design** in the app (managers; also under Setup in the menu). It is drawn from
 the real CSS, so it shows the current state in the current theme and density.
 
-**Brand:** espresso and cream from the Cups cup, on warm greys. Calm and dense like Linear, clear like
-Stripe, fast from the keyboard like Raycast, with Apple's touch targets and Material 3's tones. Not a copy
-of any of them, and no decorative emoji or icon tiles.
+**Brand (Stage 04.1):** light theme = frosted glass floating over a soft pastel sky (warm white at the
+top, ice and powder blue below, a lavender hint at the bottom corner), slate text and a slate-blue
+accent (#526B8B). Dark theme = espresso and caramel on warm near-black (unchanged). Calm and dense like
+Linear, clear like Stripe, fast from the keyboard like Raycast, light like a macOS app, with Apple's touch
+targets and Material 3's tones. The cup logo stays as it is. No decorative emoji or icon tiles.
 
 ## 1. Before you build anything
 
@@ -70,9 +72,46 @@ that test.
   `text-stat`, `text-figure`, `text-fit`.
 - **Spacing**: Tailwind's 4px scale plus `--space-gutter`, `--space-stack`, `--space-card`, `--space-section`
   (grow with the screen).
-- **Radius**: `rounded-chip`, `rounded-control`, `rounded-card`, `rounded-panel`.
+- **Radius**: `rounded-chip` 8, `rounded-field` 10 (inputs, search), `rounded-control` 12 (buttons),
+  `rounded-menu` 14 (dropdowns), `rounded-card` 16, `rounded-side` 18 (floating sidebar), `rounded-panel`
+  20 (dialogs), `rounded-sheet` 24 (phone bottom sheets, floating tab bar).
 - **Elevation**: `shadow-card` (on the page), `shadow-raised` (menus, toolbars), `shadow-float` (dialogs, sheets),
-  `shadow-picked` (selected segment). Glass (`glass-bar`, `glass-panel`) only on floating layers.
+  `shadow-picked` (selected segment, selected nav item).
+
+### Background and glass (light theme)
+
+- **Background**: one fixed layer (`body::before`, `--app-bg`) behind every page, sidebar, header and tab
+  bar. Pastel tokens `--bg-warm-white` #FCFAFB, `--bg-cloud-white` #F5F7FC, `--bg-ice-blue` #E8F1FC,
+  `--bg-powder-blue` #D5E5F7, `--bg-sky-blue` #DCEAF9, `--bg-lavender` #E7E6F7. A diagonal on wide screens,
+  top-to-bottom on phones and tall windows, a steep diagonal on portrait tablets. Pure CSS, no image, no
+  animation. Never give a page its own background. `--app-bg` is `none` in dark mode.
+- **Text**: `bean-900` #1E293B primary, `bean-700` #334155 icons, `bean-600` #475569 secondary,
+  `bean-500` #566579 muted (the brief's #64748B is 3.7:1 on the powder-blue corner, so muted is one step
+  darker to keep 4.5:1). Accent as text uses `accent-ink` #3F5674; `accent` #526B8B is for fills and marks.
+  Selected = `bg-selected` (#B5D2F4 at 60 %).
+- **Glass strength per layer** (all from tokens, `components.css`):
+
+| Layer | Class | Light theme | Blur |
+| --- | --- | --- | --- |
+| Header bar | `glass-bar` | white 62 to 48 % | 20 px |
+| Desktop sidebar (floats on lg, rail on md) | `glass-side` | white 60 to 40 % | 24 px |
+| Phone tab bar (floating) | `glass-tab` | white 80 to 62 % | 24 px |
+| Cards | `card` | white 70 to 42 %, lit rim, blue shadow | none (see below) |
+| Record lists, tables, inputs | `list`, `rows`, `input` (`bg-surface`) | white 88 % | none |
+| Sticky table headers, Save bars | `bg-(--panel-solid)`, `--actions-bg` | white 100 / 90 % | none |
+| Menus, dialogs, sheets, palette | `glass-panel` | white 90 % | 24 px |
+
+- **Blur only where it shows**: blur changes nothing over the smooth background, so cards, lists and
+  buttons are translucent without `backdrop-filter`; only layers that float over content (header, tab
+  bar, sidebar, menus, dialogs) blur. Never add blur to rows, inputs or nested parts.
+- **Buttons**: `btn-primary` solid slate-blue gradient with a lit top edge (always the clearest action);
+  `btn-secondary` and `chip` are glass buttons (translucent white, white rim, soft shadow, lift 1 px under a
+  mouse, press scale on touch); `btn-ghost` and `icon-btn` stay clear until hovered; `btn-danger` glass with
+  red text, `btn-danger-solid` for the final step; selected = `seg-on`, `chip-on`, `aria-current` nav items
+  (`bg-selected`); disabled and loading as before (`SubmitButton`).
+- **Fallbacks**: no backdrop-filter support, `html[data-fx="lite"]` (low-power devices, set automatically)
+  or `prefers-reduced-transparency` = solid #F5F7FC bars and white panels. Reduced motion = no lift or
+  press motion.
 - **Icons**: `--icon-xs` 14, `sm` 16, `md` 20, `lg` 24, `xl` 32.
 - **Touch**: `--tap-min` 44px, `--tap-comfort` 48px.
 - **Breakpoints**: sm 640, md 768 (rail), lg 1024 (sidebar), xl 1280, 2xl 1536. Page content uses container
@@ -150,7 +189,8 @@ One markup for every screen. Never build a separate phone page.
 - Numbers, prices, dates and phone numbers get `num` (left to right, lined-up digits, also in Arabic).
 - Money via `fmtAED`, dates via `fmtDate` / Dubai helpers in `src/lib/format.ts`, never `toLocaleString` in
   render (it differs between server and phone).
-- Floating layers (menus, sheets, palette, toolbars) use `glass-panel` / `glass-bar`; content stays solid.
+- Floating layers (menus, sheets, palette, toolbars) use `glass-panel` / `glass-bar`; cards use `card`. Never
+  invent a new glass recipe in a page: use the classes and tokens above.
 - Text on an accent fill is `text-on-accent`; on a solid status fill `text-on-status`.
 - Client components never read `window`, `localStorage`, the time or the time zone during the first render;
   do it in `useEffect` so the server and browser render the same HTML.

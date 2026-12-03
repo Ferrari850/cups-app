@@ -14,8 +14,8 @@ export type NavItem = { href: string; label: string; icon: IconName; badge?: num
 export default function BottomNav({ items }: { items: NavItem[] }) {
   const path = usePathname();
   return (
-    <nav data-keyboard-hide className="fixed inset-x-0 bottom-0 z-(--z-nav) glass-bar border-t border-line/80 pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
-      <ul className="mx-auto flex max-w-xl ps-(--safe-start) pe-(--safe-end)">
+    <nav data-keyboard-hide className="fixed inset-x-[max(0.75rem,var(--safe-start))] bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-(--z-nav) overflow-hidden glass-tab rounded-sheet md:hidden print:hidden">
+      <ul className="mx-auto flex max-w-xl">
         {items.map((it) => {
           // A page that has no tab of its own lights up More, where it is listed.
           const own = items.some((x) => (x.href === "/" ? path === "/" : path === x.href || path.startsWith(`${x.href}/`)) && x.href !== "/more");

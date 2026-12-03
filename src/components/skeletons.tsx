@@ -15,7 +15,7 @@ export function TableSkeleton({ rows = 8, media = false }: { rows?: number; medi
         <div className="skeleton h-10 flex-1 @3xl:max-w-xs" />
         <div className="skeleton h-10 w-24" />
       </div>
-      <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+      <div className="list">
         <div className="hidden gap-4 border-b border-line px-4 py-3 @3xl:flex">
           {[30, 14, 12, 12, 10].map((w, i) => (
             <div key={i} className="skeleton h-3" style={{ width: `${w}%` }} />
