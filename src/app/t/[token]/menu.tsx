@@ -6,7 +6,7 @@ import { fmtAED, type Locale } from "@/lib/format";
 import { Icon } from "@/components/icons";
 import Sheet from "@/components/sheet";
 import StampDots from "@/components/stamp-card";
-import { haptic, toast } from "@/lib/feedback";
+import { haptic } from "@/lib/feedback";
 import {
   missingGroups,
   optionIndex,
@@ -130,7 +130,7 @@ export default function TableMenuApp({
       if (same) return ls.map((l) => (l === same ? { ...l, qty: Math.min(MAX_QTY, l.qty + p.qty) } : l));
       return [...ls, { key: crypto.randomUUID(), item: p.item.id, options, qty: p.qty, note: p.note.trim() }];
     });
-    toast(`${nm(p.item, locale)} ✓`, "success");
+    haptic("success");
     setPicking(null);
   }
 
@@ -381,10 +381,13 @@ export default function TableMenuApp({
             <div className="num text-2xl font-semibold">{fmtAED(total, locale)}</div>
           </div>
           {err && <p role="alert" className="notice-danger mb-3">{err}</p>}
-          <button type="button" className="btn-primary btn-lg w-full" disabled={!cart.length || sending} onClick={send}>
-            {sending ? t.tmSending : t.tmSend}
-          </button>
-          <p className="muted mt-2 text-center text-xs">{t.tmPayNow}</p>
+          <p className="muted text-center text-xs">{t.tmPayNow}</p>
+          <div className="form-actions">
+            <button type="button" className="btn-primary btn-lg w-full justify-between" disabled={!cart.length || sending} onClick={send}>
+              <span>{sending ? t.tmSending : t.tmSend}</span>
+              <span className="num">{fmtAED(total, locale)}</span>
+            </button>
+          </div>
         </Sheet>
       )}
     </>
@@ -513,11 +516,11 @@ function ItemSheet({
           <input value={picking.note} onChange={(e) => onChange({ ...picking, note: e.target.value })} maxLength={120} className="input" />
         </label>
       </div>
-      <div className="mt-4 flex items-center gap-3">
+      <div className="form-actions items-center gap-3">
         <Stepper t={t} value={picking.qty} onChange={(q) => onChange({ ...picking, qty: q })} />
-        <button type="button" className="btn-primary btn-lg min-w-0 flex-1 justify-between" disabled={missing.length > 0} onClick={() => onAdd(picking)}>
-          <span className="truncate">{picking.editKey ? t.save : t.tmAddToOrder}</span>
-          <span className="num shrink-0">{fmtAED(price, locale)}</span>
+        <button type="button" className="btn-primary btn-lg min-w-0 flex-1 justify-between gap-2 px-4" disabled={missing.length > 0} onClick={() => onAdd(picking)}>
+          <span className="shrink-0">{picking.editKey ? t.save : t.add}</span>
+          <span className="num min-w-0 truncate">{fmtAED(price, locale)}</span>
         </button>
       </div>
     </Sheet>
