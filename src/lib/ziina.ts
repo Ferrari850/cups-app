@@ -23,10 +23,16 @@ export type ZiinaIntent = {
 export const ziinaReady = () => !!process.env.ZIINA_API_KEY?.trim();
 export const ziinaTest = () => /^(1|true|yes)$/i.test(process.env.ZIINA_TEST ?? "");
 /**
- * Show Ziina's payment box inside the table page (ZIINA_EMBED=true). Ziina only allows it on
- * domains they approved, so it stays off until the owner has their confirmation.
+ * Show Ziina's payment box inside the table page. Ziina only allows it on domains they approved,
+ * so ZIINA_EMBED lists those domains (ZIINA_EMBED=app.cupscafe.ae, comma-separated for more) or
+ * is true for every address. On any other address the customer goes to Ziina's own page.
  */
-export const ziinaEmbed = () => /^(1|true|yes)$/i.test(process.env.ZIINA_EMBED ?? "");
+export const ziinaEmbed = (host?: string) => {
+  const v = (process.env.ZIINA_EMBED ?? "").trim().toLowerCase();
+  if (!v || /^(0|false|no)$/.test(v)) return false;
+  if (/^(1|true|yes)$/.test(v)) return true;
+  return host === undefined || v.split(/[\s,]+/).includes(host.toLowerCase());
+};
 /** The payment box's address in the customer's language. */
 export const embedSrc = (url: string, locale: "en" | "ar") => {
   const u = new URL(url);

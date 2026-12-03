@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { siteUrl } from "@/lib/messaging";
+import { hereUrl, siteUrl } from "@/lib/messaging";
 import { cardByToken } from "@/lib/wallet/card";
 import { buildPass } from "@/lib/wallet/apple";
 import { checkPass } from "@/lib/wallet/apple-service";
@@ -19,7 +19,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ passType
   const since = req.headers.get("if-modified-since");
   // HTTP dates have whole seconds only.
   if (since && Math.floor(modified.getTime() / 1000) <= Math.floor(Date.parse(since) / 1000)) return new NextResponse(null, { status: 304 });
-  const file = await buildPass(card, ok.cfg, `${base}/api/wallet/apple`);
+  // The pass keeps the update address it was made with: the device just called us on it.
+  const file = await buildPass(card, ok.cfg, `${await hereUrl()}/api/wallet/apple`);
   return new NextResponse(new Uint8Array(file), {
     headers: { "Content-Type": "application/vnd.apple.pkpass", "Last-Modified": modified.toUTCString(), "Cache-Control": "no-store" },
   });
