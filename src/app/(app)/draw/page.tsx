@@ -87,16 +87,16 @@ export default async function DrawPage({
       {sp.err && <p className="notice-danger mb-3">{sp.err === "none" ? t.drawNoEntries : t.error}</p>}
       {sp.deleted && <p className="notice-success mb-3">✓ {t.drawDeleted}</p>}
 
-      <form className="card mb-3 grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_auto]">
+      <form className="card mb-3 grid grid-cols-1 gap-2 @xs:grid-cols-2 @xl:grid-cols-[1fr_1fr_auto]">
         <label className="text-xs text-bean-600">
           {t.from}
-          <input type="date" name="from" defaultValue={from} className="input" />
+          <input type="date" name="from" defaultValue={from} className="input min-w-0" />
         </label>
         <label className="text-xs text-bean-600">
           {t.to}
-          <input type="date" name="to" defaultValue={to} className="input" />
+          <input type="date" name="to" defaultValue={to} className="input min-w-0" />
         </label>
-        <button className="btn-secondary col-span-2 self-end sm:col-span-1">{t.show}</button>
+        <button className="btn-secondary self-end @xs:col-span-2 @xl:col-span-1">{t.show}</button>
       </form>
 
       <div className="card mb-4 flex flex-wrap items-center justify-between gap-3">

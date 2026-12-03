@@ -40,8 +40,8 @@ export default function AddShift({
       <form key={formKey} action={action} className="space-y-3">
         <h2 className="h2 pe-10">{t.addShift}</h2>
         <div>
-          <label className="label">{t.staffMember}</label>
-          <div className="grid max-h-44 grid-cols-2 gap-1 overflow-y-auto rounded-xl border border-line p-2">
+          <p className="label" id="shift-staff">{t.staffMember}</p>
+          <div role="group" aria-labelledby="shift-staff" className="grid max-h-44 grid-cols-2 gap-1 overflow-y-auto rounded-xl border border-line p-2">
             {staff.map((s) => (
               <label key={s.id} className="flex items-center gap-2 rounded-lg p-1.5 text-sm has-[:checked]:bg-bean-100 coarse:min-h-11">
                 <input type="checkbox" name="staff_id" value={s.id} className="h-4 w-4 accent-bean-700 coarse:h-5 coarse:w-5" />
@@ -51,30 +51,40 @@ export default function AddShift({
           </div>
         </div>
         <div>
-          <label className="label">{t.date}</label>
-          <select name="date" className="input" required>
-            {days.map((d) => (
-              <option key={d} value={d}>{fmtDay(d + "T12:00:00Z", locale)}</option>
-            ))}
-          </select>
+          <label className="block">
+            <span className="label">{t.date}</span>
+            <select name="date" className="input" required>
+              {days.map((d) => (
+                <option key={d} value={d}>{fmtDay(d + "T12:00:00Z", locale)}</option>
+              ))}
+            </select>
+          </label>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="label">{t.start}</label>
-            <input type="time" name="start" defaultValue="07:00" required className="input num" />
+            <label className="block">
+              <span className="label">{t.start}</span>
+              <input type="time" name="start" defaultValue="07:00" required className="input num" />
+            </label>
           </div>
           <div>
-            <label className="label">{t.end}</label>
-            <input type="time" name="end" defaultValue="15:00" required className="input num" />
+            <label className="block">
+              <span className="label">{t.end}</span>
+              <input type="time" name="end" defaultValue="15:00" required className="input num" />
+            </label>
           </div>
         </div>
         <div>
-          <label className="label">{t.station} <span className="muted">({t.optional})</span></label>
-          <input name="station" placeholder={t.stationHint} className="input" />
+          <label className="block">
+            <span className="label">{t.station} <span className="muted">({t.optional})</span></span>
+            <input name="station" placeholder={t.stationHint} className="input" />
+          </label>
         </div>
         <div>
-          <label className="label">{t.notes} <span className="muted">({t.optional})</span></label>
-          <input name="notes" className="input" />
+          <label className="block">
+            <span className="label">{t.notes} <span className="muted">({t.optional})</span></span>
+            <input name="notes" className="input" />
+          </label>
         </div>
         {state && !state.ok && <p className="field-error" role="alert">{state.error === "staff" ? t.staffMember : state.error}</p>}
         <div className="flex gap-2">

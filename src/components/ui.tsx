@@ -218,7 +218,7 @@ export function FilterChips({ items, label }: { items: { href: string; label: Re
       {items.map((c) => (
         <Link key={c.href} href={c.href} aria-current={c.on ? "true" : undefined} className={`chip ${c.on ? "chip-on" : ""}`}>
           {c.label}
-          {c.count != null && <span className="num text-xs opacity-70">{c.count}</span>}
+          {c.count != null && <span className="num text-xs opacity-90">{c.count}</span>}
         </Link>
       ))}
     </nav>

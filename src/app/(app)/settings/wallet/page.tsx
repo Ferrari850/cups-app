@@ -54,7 +54,7 @@ export default async function WalletSettings({ searchParams }: { searchParams: P
       )}
       <p className="muted mb-3 text-sm">{t.walletIntro}</p>
 
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid gap-3 lg:grid-cols-2 [&>*]:min-w-0">
         <section id="apple" className="card scroll-mt-24 space-y-4">
           <h2 className="eyebrow">
             Apple Wallet {apple ? <span className="text-success-ink">· ✓ {t.walletReady}</span> : null}
@@ -62,7 +62,7 @@ export default async function WalletSettings({ searchParams }: { searchParams: P
 
           <Step n={1} done={!!(cfg.apple_team_id && cfg.apple_pass_type_id)} title={t.walletStepIds}>
             <form action={saveAppleIds} className="space-y-2">
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 @sm:grid-cols-2 [&_input]:min-w-0">
                 <label className="block">
                   <span className="label">Team ID</span>
                   <input name="team" defaultValue={cfg.apple_team_id ?? "ULZ562PCJB"} dir="ltr" className="input num" required />
@@ -100,7 +100,7 @@ export default async function WalletSettings({ searchParams }: { searchParams: P
               </p>
             )}
             <form action={uploadAppleCert} className="flex flex-wrap items-center gap-2">
-              <input type="file" name="cert" accept=".cer,.pem,.crt" required className="text-sm" disabled={!cfg.apple_csr_pem} />
+              <input type="file" name="cert" accept=".cer,.pem,.crt" required aria-label={t.walletStepCert} className="text-sm" disabled={!cfg.apple_csr_pem} />
               <SubmitButton className="btn-secondary btn-sm">{t.walletUpload}</SubmitButton>
             </form>
           </Step>

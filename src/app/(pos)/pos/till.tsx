@@ -736,8 +736,10 @@ export default function Till({
           </div>
           {paying === "cash" && (
             <>
-              <label className="label">{t.cashGiven}</label>
-              <input value={tendered} onChange={(e) => setTendered(e.target.value)} inputMode="decimal" placeholder={total.toFixed(2)} className="input num mb-2 text-2xl font-bold" autoFocus />
+              <label className="block">
+                <span className="label">{t.cashGiven}</span>
+                <input value={tendered} onChange={(e) => setTendered(e.target.value)} inputMode="decimal" placeholder={total.toFixed(2)} className="input num mb-2 text-2xl font-bold" autoFocus />
+              </label>
               <div className="mb-3 grid grid-cols-4 gap-2">
                 {[...new Set([total, Math.ceil(total / 5) * 5, Math.ceil(total / 10) * 10, Math.ceil(total / 50) * 50, 100, 200])]
                   .filter((v) => v >= total)
@@ -758,8 +760,10 @@ export default function Till({
           {paying === "card" && <p className="muted mb-3">{t.cardHint}</p>}
           {paying === "split" && (
             <>
-              <label className="label">{t.cashPart}</label>
-              <input value={splitCash} onChange={(e) => setSplitCash(e.target.value)} inputMode="decimal" className="input num mb-2 text-2xl font-bold" autoFocus />
+              <label className="block">
+                <span className="label">{t.cashPart}</span>
+                <input value={splitCash} onChange={(e) => setSplitCash(e.target.value)} inputMode="decimal" className="input num mb-2 text-2xl font-bold" autoFocus />
+              </label>
               {Number(splitCash) > 0 && Number(splitCash) < total && (
                 <p className="mb-3 text-lg font-bold">
                   {t.card}: <span className="num">{fmtAED(total - Number(splitCash), locale)}</span>

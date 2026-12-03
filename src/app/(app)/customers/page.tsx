@@ -100,7 +100,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
         <div className="min-w-0">
           <form className="mb-3 flex gap-2">
             <input name="q" defaultValue={q} placeholder={t.customerSearch} className="input" type="search" />
-            <button className="btn-secondary shrink-0">
+            <button className="btn-secondary shrink-0" aria-label={t.search}>
               <Icon size="sm" name="search" /> <span className="hidden sm:inline">{t.search}</span>
             </button>
           </form>

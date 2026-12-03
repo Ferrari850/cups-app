@@ -57,8 +57,10 @@ export default async function DrawerPage({ searchParams }: { searchParams: Promi
             {t.expectedCash}: <span className="num">{fmtAED(Number(open.opening_cash) + cash, locale)}</span>
           </p>
           <form action={closeDrawer} className="space-y-2">
-            <label className="label">{t.countedCash}</label>
-            <input name="counted" required inputMode="decimal" className="input num text-xl" />
+            <label className="block">
+              <span className="label">{t.countedCash}</span>
+              <input name="counted" required inputMode="decimal" className="input num text-xl" />
+            </label>
             <input name="notes" placeholder={t.notes} className="input" />
             <SubmitButton className="btn-primary w-full">{t.closeDrawer}</SubmitButton>
           </form>
@@ -66,8 +68,10 @@ export default async function DrawerPage({ searchParams }: { searchParams: Promi
       ) : (
         <form action={openDrawer} className="card space-y-2">
           <h1 className="h2">{t.openDrawer}</h1>
-          <label className="label">{t.openingCash}</label>
-          <input name="cash" required inputMode="decimal" defaultValue="0" className="input num text-xl" />
+          <label className="block">
+            <span className="label">{t.openingCash}</span>
+            <input name="cash" required inputMode="decimal" defaultValue="0" className="input num text-xl" />
+          </label>
           <SubmitButton className="btn-primary w-full">{t.openDrawer}</SubmitButton>
         </form>
       )}

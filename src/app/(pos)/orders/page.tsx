@@ -30,11 +30,12 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   return (
     <SwipeNav prev={`/orders?day=${addDays(day, -1)}`} next={day < today ? `/orders?day=${addDays(day, 1)}` : undefined}>
     <div className="mx-auto max-w-6xl">
+      <h1 className="sr-only">{t.orders}</h1>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="seg">
-          <Link href={`/orders?day=${addDays(day, -1)}`} className="seg-item" aria-label={t.prevDay} data-tip={t.prevDay}><span className="inline-block rtl:rotate-180" aria-hidden>‹</span></Link>
+          <Link href={`/orders?day=${addDays(day, -1)}`} className="seg-item min-w-11 justify-center" aria-label={t.prevDay} data-tip={t.prevDay}><span className="inline-block rtl:rotate-180" aria-hidden>‹</span></Link>
           <span className="seg-item seg-on num">{day === today ? t.today : day}</span>
-          {day < today && <Link href={`/orders?day=${addDays(day, 1)}`} className="seg-item" aria-label={t.nextDay} data-tip={t.nextDay}><span className="inline-block rtl:rotate-180" aria-hidden>›</span></Link>}
+          {day < today && <Link href={`/orders?day=${addDays(day, 1)}`} className="seg-item min-w-11 justify-center" aria-label={t.nextDay} data-tip={t.nextDay}><span className="inline-block rtl:rotate-180" aria-hidden>›</span></Link>}
         </div>
         <dl className="flex items-baseline gap-5 text-end">
           <div>

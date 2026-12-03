@@ -54,8 +54,8 @@
   --color-bean-200: #dfdcd6;
   --color-bean-300: #c3beb6;
   --color-bean-400: #a7a198;
-  --color-bean-500: #8b857c;
-  --color-bean-600: #6c675f;
+  --color-bean-500: #716b63;
+  --color-bean-600: #5d5851;
   --color-bean-700: #45413b;
   --color-bean-800: #2c2925;
   --color-bean-900: #1a1816;
@@ -291,7 +291,7 @@
     --color-bean-200: #373431;
     --color-bean-300: #524e48;
     --color-bean-400: #706b64;
-    --color-bean-500: #8f8981;
+    --color-bean-500: #99938a;
     --color-bean-600: #a49e95;
     --color-bean-700: #d0cbc3;
     --color-bean-800: #e6e2dc;
@@ -314,7 +314,7 @@
     --color-warning-muted: #3a2c18;
     --color-warning-line: #5a4322;
     --color-warning-ink: #e6b26a;
-    --color-danger: #d4473d;
+    --color-danger: #cf4339;
     --color-danger-soft: #2c1618;
     --color-danger-muted: #3b1b1e;
     --color-danger-line: #5a272b;

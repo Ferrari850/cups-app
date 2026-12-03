@@ -38,11 +38,12 @@ export default async function ReceiptPage({ params, searchParams }: { params: Pr
   const st = s as Settings | null;
 
   return (
-    <>
+    <main>
+      <h1 className="sr-only">{t.printReceipt}</h1>
       <div className={embed ? "hidden" : "mx-auto my-3 flex w-[80mm] gap-2 print:hidden"}>
         <PrintButton label={t.printReceipt} auto={sp.print === "1"} embed={embed} />
       </div>
       <ReceiptView o={o} st={st} />
-    </>
+    </main>
   );
 }

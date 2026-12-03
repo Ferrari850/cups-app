@@ -120,10 +120,10 @@ export default function Uploader({ t }: { t: Dict }) {
       <input ref={filesRef} type="file" accept="image/*,application/pdf" multiple className="hidden" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
 
       <div className="grid grid-cols-2 gap-2">
-        <button type="button" className="btn-primary flex-col py-6 text-base" onClick={() => cameraRef.current?.click()}>
+        <button type="button" className="btn-primary h-auto flex-col py-6 text-center text-base whitespace-normal" onClick={() => cameraRef.current?.click()}>
           <Icon size="lg" name="camera" /> {pages.length ? t.addPage : t.takePhoto}
         </button>
-        <button type="button" className="btn-secondary h-auto flex-col py-6 text-base" onClick={() => filesRef.current?.click()}>
+        <button type="button" className="btn-secondary h-auto flex-col py-6 text-center text-base whitespace-normal" onClick={() => filesRef.current?.click()}>
           <Icon size="lg" name="receipt" /> {t.choosePhotos}
         </button>
       </div>

@@ -12,20 +12,26 @@ export default function ProfileForms({ t, name, phone, isManager }: { t: Dict; n
     <div className="space-y-4">
       <form action={saveProfile} className="card space-y-3">
         <div>
-          <label className="label">{t.name}</label>
-          <input name="full_name" defaultValue={name} required autoComplete="name" enterKeyHint="next" className="input" />
+          <label className="block">
+            <span className="label">{t.name}</span>
+            <input name="full_name" defaultValue={name} required autoComplete="name" enterKeyHint="next" className="input" />
+          </label>
         </div>
         <div>
-          <label className="label">{t.phone}</label>
-          <input name="phone" defaultValue={phone} type="tel" autoComplete="tel" enterKeyHint="done" className="input" dir="ltr" />
+          <label className="block">
+            <span className="label">{t.phone}</span>
+            <input name="phone" defaultValue={phone} type="tel" autoComplete="tel" enterKeyHint="done" className="input" dir="ltr" />
+          </label>
         </div>
         {p?.error && <p className="field-error" role="alert">{p.error}</p>}
         <button className="btn-primary" disabled={savingProfile}>{p?.ok ? "✓ " : ""}{t.save}</button>
       </form>
       <form action={savePw} className="card space-y-3">
         <div>
-          <label className="label">{t.newPassword}</label>
-          <input name="password" type="password" minLength={6} required autoComplete="new-password" className="input" dir="ltr" />
+          <label className="block">
+            <span className="label">{t.newPassword}</span>
+            <input name="password" type="password" minLength={6} required autoComplete="new-password" className="input" dir="ltr" />
+          </label>
         </div>
         {pw?.error && <p className="field-error" role="alert">{pw.error}</p>}
         {pw?.ok && <p className="text-sm text-success-ink">{t.passwordChanged}</p>}
@@ -34,8 +40,10 @@ export default function ProfileForms({ t, name, phone, isManager }: { t: Dict; n
       {isManager && (
         <form action={savePin} className="card space-y-3">
           <div>
-            <label className="label">{t.managerPin}</label>
-            <input name="pin" type="password" inputMode="numeric" pattern="[0-9]{4,6}" required autoComplete="off" className="input num" dir="ltr" />
+            <label className="block">
+              <span className="label">{t.managerPin}</span>
+              <input name="pin" type="password" inputMode="numeric" pattern="[0-9]{4,6}" required autoComplete="off" className="input num" dir="ltr" />
+            </label>
             <p className="muted mt-1 text-xs">{t.pinHint}</p>
           </div>
           {pin?.error && <p className="field-error" role="alert">{pin.error}</p>}

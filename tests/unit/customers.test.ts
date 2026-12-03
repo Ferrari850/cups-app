@@ -14,6 +14,7 @@ describe("phone numbers (same cases as public.normalize_phone in 03_customers.te
   it("shows and hides numbers", () => {
     expect(formatPhone("971501234567")).toBe("+971 50 123 4567");
     expect(formatPhone("447700900123")).toBe("+447700900123");
+    expect(formatPhone("+971501234567")).toBe("+971 50 123 4567");
     expect(maskPhone("971501234567")).toBe("••••••567");
   });
 });

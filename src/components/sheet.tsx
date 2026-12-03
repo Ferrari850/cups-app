@@ -37,7 +37,25 @@ export default function Sheet({
     // Only jump into a text box on a computer; on a phone that would pop the keyboard up.
     if (first && (first.tagName !== "INPUT" || window.matchMedia("(pointer: fine)").matches)) first.focus({ preventScroll: true });
     else panel.current?.focus({ preventScroll: true });
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close.current();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return close.current();
+      // Keyboard: Tab and Shift+Tab go round the panel's controls and never behind it.
+      if (e.key !== "Tab" || !panel.current) return;
+      const items = [...panel.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(
+        (el) => el.offsetParent !== null || el === document.activeElement,
+      );
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      const at = document.activeElement as HTMLElement | null;
+      const outside = !at || !panel.current.contains(at);
+      if (e.shiftKey && (at === first || outside)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (at === last || outside)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     window.addEventListener("keydown", onKey);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";

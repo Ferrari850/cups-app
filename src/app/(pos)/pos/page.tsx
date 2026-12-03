@@ -51,6 +51,8 @@ export default async function PosPage() {
   }));
 
   return (
+    <>
+      <h1 className="sr-only">{t.till}</h1>
     <Till
       t={t}
       locale={locale}
@@ -61,5 +63,6 @@ export default async function PosPage() {
       settings={(settings.data ?? null) as Settings | null}
       drawerOpen={!!reg.data}
     />
+    </>
   );
 }

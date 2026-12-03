@@ -440,19 +440,19 @@ export default function DataGrid({
   return (
     <div className="stack gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <label className="relative min-w-40 flex-1">
+        <label className="relative min-w-0 basis-full @xs:min-w-40 @xs:flex-1 @xs:basis-auto">
           <span className="sr-only">{labels.filter}</span>
           <Icon name="search" size="sm" className="pointer-events-none absolute inset-y-0 start-3 my-auto text-bean-500" />
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={labels.filter} className="input ps-9" enterKeyHint="search" autoComplete="off" />
         </label>
         {toolbar}
         {sortable.length > 0 && (
-          <button type="button" className="btn-secondary @3xl:hidden" onClick={() => setSheet("sort")} aria-haspopup="dialog">
+          <button type="button" className="btn-secondary flex-1 @xs:flex-none @3xl:hidden" onClick={() => setSheet("sort")} aria-haspopup="dialog">
             <SortIcon /> {labels.sort}
           </button>
         )}
         {bulk && (
-          <button type="button" className={`btn-secondary @3xl:hidden ${selecting ? "chip-on" : ""}`} aria-pressed={selecting} onClick={() => (selecting ? clearSel() : setSelecting(true))}>
+          <button type="button" className={`btn-secondary flex-1 @xs:flex-none @3xl:hidden ${selecting ? "chip-on" : ""}`} aria-pressed={selecting} onClick={() => (selecting ? clearSel() : setSelecting(true))}>
             {labels.select}
           </button>
         )}
@@ -503,6 +503,10 @@ export default function DataGrid({
               {visible.map((c) => {
                 const dir = sort?.col === c.id ? sort.dir : 0;
                 return (
+                  // A column without a heading (the photo) is a plain cell, not an empty heading.
+                  !c.label ? (
+                    <td key={c.id} aria-hidden className={`sticky z-(--z-sticky) w-14 bg-surface ${PRIORITY[c.priority ?? 1]}`} style={{ top: stickyTop }} />
+                  ) : (
                   <th
                     key={c.id}
                     scope="col"
@@ -513,7 +517,7 @@ export default function DataGrid({
                     {c.sort ? (
                       <button
                         type="button"
-                        className={`-mx-1.5 inline-flex items-center gap-1 rounded px-1.5 py-0.5 hover:bg-hover hover:text-bean-900 ${dir ? "text-bean-900" : ""} ${c.align === "end" ? "flex-row-reverse" : ""}`}
+                        className={`-mx-1.5 inline-flex items-center gap-1 rounded px-1.5 py-0.5 coarse:-my-3 coarse:min-h-11 hover:bg-hover hover:text-bean-900 ${dir ? "text-bean-900" : ""} ${c.align === "end" ? "flex-row-reverse" : ""}`}
                         onClick={() => changeSort(dir === 0 ? { col: c.id, dir: c.num ? -1 : 1 } : dir === (c.num ? -1 : 1) ? { col: c.id, dir: c.num ? 1 : -1 } : null)}
                       >
                         {c.label}
@@ -523,6 +527,7 @@ export default function DataGrid({
                       c.label
                     )}
                   </th>
+                  )
                 );
               })}
               {hasMore && <th className={`sticky z-(--z-sticky) w-10 bg-surface ${hidden.length ? "" : "@6xl:hidden"}`} style={{ top: stickyTop }}><span className="sr-only">{labels.details}</span></th>}
