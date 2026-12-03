@@ -7,6 +7,7 @@ import type { NavGroup, QuickAction } from "@/lib/nav";
 import { searchRecords, type SearchHit, type SearchKind } from "@/lib/search";
 import { applyTheme, isDarkNow } from "./theme";
 import { setLocale, signOut } from "@/lib/actions";
+import { atLeast } from "@/lib/design-tokens";
 
 export const OPEN_EVENT = "cups:palette";
 
@@ -163,7 +164,7 @@ export default function CommandPalette({
     // Phones: keep the panel inside the part of the screen the keyboard leaves visible.
     const vv = window.visualViewport;
     const fit = () => {
-      if (!panel.current || !vv || window.matchMedia("(min-width: 640px)").matches) return;
+      if (!panel.current || !vv || atLeast("sm")) return;
       panel.current.style.height = `${vv.height}px`;
     };
     fit();
@@ -311,7 +312,7 @@ export default function CommandPalette({
   let i = -1;
   const empty = !!term && !loading && flat.length === 0;
   return (
-    <div className="scrim fixed inset-0 z-[60] flex animate-fade-in items-start justify-center sm:px-4 sm:pt-[max(1rem,10vh)]" onClick={close} role="presentation">
+    <div className="scrim fixed inset-0 z-(--z-overlay) flex animate-fade-in items-start justify-center sm:px-4 sm:pt-[max(1rem,10vh)]" onClick={close} role="presentation">
       <div
         ref={panel}
         role="dialog"
@@ -320,10 +321,10 @@ export default function CommandPalette({
         className="flex h-dvh w-full animate-fade-in flex-col overflow-hidden bg-page pt-[env(safe-area-inset-top)] sm:glass-panel sm:h-auto sm:max-h-[min(36rem,80vh)] sm:max-w-xl sm:animate-pop-in sm:rounded-2xl sm:pt-0"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex shrink-0 items-center gap-2 border-b border-bean-200/80 px-3 py-2 sm:px-2">
+        <div className="flex shrink-0 items-center gap-2 border-b border-line/80 px-3 py-2 sm:px-2">
           <label className="relative block flex-1">
             <span className="sr-only">{labels.goTo}</span>
-            <Icon name="search" className="pointer-events-none absolute inset-y-0 start-3 my-auto h-4 w-4 text-bean-500" />
+            <Icon size="sm" name="search" className="pointer-events-none absolute inset-y-0 start-3 my-auto text-bean-500" />
             <input
               ref={input}
               type="search"
@@ -344,10 +345,10 @@ export default function CommandPalette({
             />
             {loading && <span className="absolute inset-y-0 end-3 my-auto h-4 w-4 animate-spin rounded-full border-2 border-bean-300 border-t-accent" aria-hidden />}
           </label>
-          <button type="button" onClick={close} className="min-h-11 shrink-0 px-2 text-[15px] font-medium text-accent-ink sm:hidden">
+          <button type="button" onClick={close} className="min-h-11 shrink-0 px-2 text-md font-medium text-accent-ink sm:hidden">
             {labels.cancel}
           </button>
-          <kbd className="hidden shrink-0 rounded border border-bean-200 bg-surface px-1.5 py-0.5 font-sans text-[11px] text-bean-500 fine:sm:inline" dir="ltr">
+          <kbd className="hidden shrink-0 rounded border border-line bg-surface px-1.5 py-0.5 font-sans text-2xs text-bean-500 fine:sm:inline" dir="ltr">
             Esc
           </kbd>
         </div>
@@ -373,16 +374,16 @@ export default function CommandPalette({
                     data-i={n}
                     onMouseMove={() => sel !== n && setSel(n)}
                     onClick={r.run}
-                    className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 transition-colors fine:min-h-10 fine:py-1.5 ${on ? "bg-bean-100 text-bean-900" : "text-bean-800 active:bg-bean-100"}`}
+                    className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 transition-colors fine:min-h-10 fine:py-1.5 ${on ? "bg-bean-100 text-bean-900" : "text-bean-800 active:bg-pressed"}`}
                   >
                     <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md fine:h-7 fine:w-7 ${on ? "bg-surface text-accent-ink" : "bg-bean-100/70 text-bean-600"}`}>
-                      <Icon name={r.icon} className="h-4 w-4" />
+                      <Icon size="sm" name={r.icon} />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] fine:text-sm">{r.label}</span>
+                      <span className="block truncate text-md fine:text-sm">{r.label}</span>
                       {r.sub && <span className="num block truncate text-xs text-bean-500">{r.sub}</span>}
                     </span>
-                    {on && <Icon name="chevron" className="hidden h-4 w-4 shrink-0 text-bean-400 fine:block rtl:rotate-180" />}
+                    {on && <Icon size="sm" name="chevron" className="hidden shrink-0 text-bean-400 fine:block rtl:rotate-180" />}
                   </div>
                 );
               })}
@@ -404,7 +405,7 @@ export default function CommandPalette({
           )}
           {empty && (
             <div className="px-4 py-10 text-center" role="status">
-              <Icon name="search" className="mx-auto mb-3 h-7 w-7 text-bean-300" />
+              <Icon size="xl" name="search" className="mx-auto mb-3 text-bean-300" />
               <p className="font-medium text-bean-800">
                 {labels.none} “{term}”
               </p>
@@ -413,7 +414,7 @@ export default function CommandPalette({
           )}
         </div>
 
-        <div className="hidden shrink-0 items-center gap-4 border-t border-bean-200/80 px-4 py-2 text-xs text-bean-500 fine:sm:flex">
+        <div className="hidden shrink-0 items-center gap-4 border-t border-line/80 px-4 py-2 text-xs text-bean-500 fine:sm:flex">
           <span><kbd className="font-sans">↑↓</kbd> {labels.keysMove}</span>
           <span><kbd className="font-sans">↵</kbd> {labels.keysOpen}</span>
           <span><kbd className="font-sans">Esc</kbd> {labels.keysClose}</span>

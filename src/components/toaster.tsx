@@ -28,7 +28,7 @@ export default function Toaster() {
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[90] flex flex-col items-center gap-2 px-4 md:inset-x-auto md:end-4 md:bottom-4 md:items-end"
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-(--z-toast) flex flex-col items-center gap-2 px-4 md:inset-x-auto md:end-4 md:bottom-4 md:items-end"
     >
       {items.map((x) => (
         <button
@@ -36,12 +36,12 @@ export default function Toaster() {
           type="button"
           role={x.tone === "error" ? "alert" : "status"}
           onClick={() => setItems((xs) => xs.filter((y) => y.id !== x.id))}
-          className={`pointer-events-auto flex min-h-11 max-w-sm items-center gap-2.5 rounded-xl px-4 py-2.5 text-start text-sm font-medium shadow-float transition-opacity duration-200 ${
+          className={`pointer-events-auto flex min-h-11 max-w-sm items-center gap-2.5 rounded-xl px-4 py-2.5 text-start text-sm font-medium shadow-float transition-opacity duration-(--duration-base) ${
             x.leaving ? "opacity-0" : "animate-pop-in"
-          } ${x.tone === "error" ? "bg-red-700 text-white" : "bg-bean-900 text-page"}`}
+          } ${x.tone === "error" ? "bg-danger text-on-status" : "bg-bean-900 text-page"}`}
         >
           {x.tone === "success" && (
-            <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 animate-check text-green-400" fill="none" stroke="currentColor" strokeWidth={2.5} aria-hidden>
+            <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 animate-check text-success-ink" fill="none" stroke="currentColor" strokeWidth={2.5} aria-hidden>
               <path d="m5 12.5 4.5 4.5L19 7.5" />
             </svg>
           )}

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireManager } from "@/lib/session";
 import { fmtAED } from "@/lib/format";
 import { localName } from "@/lib/i18n";
-import { Empty, PageHeader, RowLink } from "@/components/ui";
+import { DataTable, Empty, PageHeader } from "@/components/ui";
 import { createMenuItem } from "./actions";
 import { costPct, pctColor } from "@/lib/costing";
 
@@ -62,96 +62,52 @@ export default async function MenuPage() {
       {groups.size === 0 && <Empty icon="calculator" title={t.emptyMenuTitle}>{t.emptyMenu}</Empty>}
       {groups.size > 0 && (
         <>
-          {/* Wide screens: one table, a heading row per category, every figure in its own column. */}
-          <div className="hidden overflow-hidden rounded-2xl border border-bean-200 bg-surface shadow-card @3xl:block">
-            <table className="tbl">
-              <thead>
-                <tr>
-                  <th className="w-14" />
-                  <th>{t.name}</th>
-                  <th className="text-end">{t.cost}</th>
-                  <th className="text-end">{t.colPrice}</th>
-                  <th className="text-end">{t.foodCost}</th>
-                </tr>
-              </thead>
-              {[...groups.entries()].map(([cat, rows]) => (
-                <tbody key={cat}>
-                  {cat && (
-                    <tr className="hover:bg-transparent">
-                      <th colSpan={5} className="bg-bean-50 py-1.5 text-bean-700">{cat} <span className="num font-normal text-bean-500">· {rows.length}</span></th>
-                    </tr>
-                  )}
-                  {rows.map((m) => {
-                    const c = costOf.get(m.id);
-                    const cost = Number(c?.portion_cost ?? 0);
-                    const p = c?.ingredient_count ? costPct(cost, m.selling_price) : null;
-                    return (
-                      <tr key={m.id} className="relative">
-                        <td className="py-1.5">
-                          {m.image_url ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={m.image_url} alt="" loading="lazy" className="h-8 w-8 rounded-md object-cover" />
-                          ) : (
-                            <span className="block h-8 w-8 rounded-md bg-bean-100" />
-                          )}
-                        </td>
-                        <td className="font-medium"><Link href={`/menu/${m.id}`} className="row-link">{localName(m, locale)}</Link></td>
-                        <td className="num text-end text-bean-700">
-                          {c?.ingredient_count ? fmtAED(cost, locale) : <span className="text-bean-300">–</span>}
-                          {!!c?.missing_prices && <span className="ms-1 text-amber-700" title={t.missingPrices}>⚠</span>}
-                        </td>
-                        <td className="num text-end">{fmtAED(m.selling_price, locale)}</td>
-                        <td className={`num text-end font-semibold ${pctColor(p)}`}>{p != null ? `${p.toFixed(0)}%` : <span className="font-normal text-bean-300">–</span>}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              ))}
-            </table>
-          </div>
-
-          {/* Phones: rows under a heading per category. */}
-          <div className="stack @3xl:hidden">
+          {/* One table for every screen: columns when there is room, two-line rows on a phone. */}
+          <DataTable>
+            <thead>
+              <tr>
+                <th className="w-14" />
+                <th>{t.name}</th>
+                <th className="text-end">{t.cost}</th>
+                <th className="text-end">{t.colPrice}</th>
+                <th className="text-end">{t.foodCost}</th>
+              </tr>
+            </thead>
             {[...groups.entries()].map(([cat, rows]) => (
-              <section key={cat}>
-                {cat && <h2 className="eyebrow mb-1.5 px-1 text-bean-600">{cat}</h2>}
-                <ul className="rows">
-                  {rows.map((m) => {
-                    const c = costOf.get(m.id);
-                    const cost = Number(c?.portion_cost ?? 0);
-                    const p = c?.ingredient_count ? costPct(cost, m.selling_price) : null;
-                    return (
-                      <li key={m.id}>
-                        <RowLink href={`/menu/${m.id}`}>
-                          <div className="flex items-center gap-3">
-                            {m.image_url ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img src={m.image_url} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-md object-cover" />
-                            ) : (
-                              <span className="h-10 w-10 shrink-0 rounded-md bg-bean-100" />
-                            )}
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="truncate font-medium">{localName(m, locale)}</span>
-                                <span className={`num font-semibold ${pctColor(p)}`}>{p != null ? `${p.toFixed(0)}%` : "–"}</span>
-                              </div>
-                              <div className="num flex justify-between text-sm text-bean-600">
-                                <span>
-                                  {t.cost} {c?.ingredient_count ? fmtAED(cost, locale) : "–"}
-                                  {!!c?.missing_prices && " ⚠"}
-                                </span>
-                                <span>{fmtAED(m.selling_price, locale)}</span>
-                              </div>
-                            </div>
-                          </div>
-                        </RowLink>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
+              <tbody key={cat}>
+                {cat && (
+                  <tr data-group className="hover:bg-transparent">
+                    <th colSpan={5} className="bg-sunken py-1.5 text-bean-700">{cat} <span className="num font-normal text-bean-500">· {rows.length}</span></th>
+                  </tr>
+                )}
+                {rows.map((m) => {
+                  const c = costOf.get(m.id);
+                  const cost = Number(c?.portion_cost ?? 0);
+                  const p = c?.ingredient_count ? costPct(cost, m.selling_price) : null;
+                  return (
+                    <tr key={m.id} className="relative">
+                      <td data-cell="media" className="w-14">
+                        {m.image_url ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={m.image_url} alt="" loading="lazy" className="h-10 w-10 rounded-md object-cover @3xl:h-8 @3xl:w-8" />
+                        ) : (
+                          <span className="block h-10 w-10 rounded-md bg-bean-100 @3xl:h-8 @3xl:w-8" />
+                        )}
+                      </td>
+                      <td data-cell="title" className="font-medium"><Link href={`/menu/${m.id}`} className="row-link">{localName(m, locale)}</Link></td>
+                      <td data-cell="sub" className="num text-end text-bean-700">
+                        <span className="@3xl:hidden">{t.cost} </span>
+                        {c?.ingredient_count ? fmtAED(cost, locale) : <span className="text-bean-300">–</span>}
+                        {!!c?.missing_prices && <span className="ms-1 text-warning-ink" title={t.missingPrices}>⚠</span>}
+                      </td>
+                      <td data-cell="sub-end" className="num text-end">{fmtAED(m.selling_price, locale)}</td>
+                      <td data-cell="lead" className={`num text-end font-semibold ${pctColor(p)}`}>{p != null ? `${p.toFixed(0)}%` : <span className="font-normal text-bean-300">–</span>}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
             ))}
-          </div>
+          </DataTable>
         </>
       )}
     </>

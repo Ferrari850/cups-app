@@ -82,10 +82,10 @@ export default function StampBox({
             className="input num min-w-0 flex-1"
           />
           <button type="submit" className="btn-primary shrink-0" disabled={pending || !phone.trim()}>
-            <Icon name="cup" className="h-4 w-4" /> {pending ? "…" : t.stampFind}
+            <Icon size="sm" name="cup" /> {pending ? "…" : t.stampFind}
           </button>
         </form>
-        {err && <p className="mt-1 text-sm text-red-700">{err}</p>}
+        {err && <p className="mt-1 text-sm text-danger-ink">{err}</p>}
       </div>
     );
   }
@@ -111,8 +111,8 @@ export default function StampBox({
         <>
           <StampDots filled={c.card_stamps} total={c.per_reward} size="sm" />
           {(c.free_drinks > 0 || c.birthday_gift) && (
-            <p className="rounded-xl bg-green-100 px-2 py-1 text-sm font-semibold text-green-800">
-              <Icon name="gift" className="inline h-4 w-4" />{" "}
+            <p className="rounded-xl bg-success-muted px-2 py-1 text-sm font-semibold text-success-ink">
+              <Icon size="sm" name="gift" className="inline" />{" "}
               {c.birthday_gift && <>{t.birthdayGiftPos} · </>}
               {t.freeDrinksLeft.replace("{n}", String(Math.max(0, freeLeft)))}
             </p>
@@ -131,7 +131,7 @@ export default function StampBox({
           ))}
         </div>
       )}
-      {err && <p className="text-sm text-red-700">{err}</p>}
+      {err && <p className="field-error" role="alert">{err}</p>}
     </div>
   );
 }

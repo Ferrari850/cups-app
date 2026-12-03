@@ -1,4 +1,5 @@
 import "server-only";
+import { brand } from "@/lib/design-tokens";
 import sharp, { type OverlayOptions } from "sharp";
 import { BLUE_CUP, STEEL, WHITE_CUP } from "./card-art";
 
@@ -10,7 +11,7 @@ const CUP_H = 270;
  * Pictures on the Wallet card, drawn on the server: the cafe icon, and the stamp strip (a row of
  * cups, filled for each stamp). Brand colours from public/icon.svg.
  */
-export const BRAND = { bg: "#6e4524", fg: "#faf6f1", soft: "#e3d0b8" };
+export const BRAND = { bg: brand.espresso, fg: brand.cream, soft: brand.foam };
 /** The Wallet card: stainless steel, dark text. */
 export const CARD = { bg: "#c4c6cb", fg: "#1c1c24", label: "#4f5260", cupBlue: "#34308f" };
 

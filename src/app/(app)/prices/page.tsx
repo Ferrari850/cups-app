@@ -43,7 +43,7 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
         ))}
       </div>
       {empty > 0 && (
-        <form action={fillEmptyPrices} className="card mb-3 flex flex-wrap items-center justify-between gap-2 ring-1 ring-amber-300">
+        <form action={fillEmptyPrices} className="card mb-3 flex flex-wrap items-center justify-between gap-2 ring-1 ring-warning-line">
           <span className="text-sm">{t.emptyPrices.replace("{n}", String(empty)).replace("{pct}", String(target))}</span>
           <SubmitButton className="btn-primary btn-sm" confirmText={t.areYouSure}>{t.fillPrices}</SubmitButton>
         </form>
@@ -51,7 +51,7 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
       <div className="card overflow-x-auto p-0">
         <table className="w-full text-sm">
           <thead className="text-xs text-bean-600">
-            <tr className="border-b border-bean-100">
+            <tr className="border-b border-line-soft">
               <th className="p-2 text-start">{t.item}</th>
               <th className="p-2 text-end">{t.cost}</th>
               <th className="p-2 text-end">{t.suggested}</th>
@@ -63,10 +63,10 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
               const c = costBy.get(m.id);
               const cost = c?.ingredient_count ? Number(c.portion_cost) : null;
               return (
-                <tr key={m.id} className="border-b border-bean-100 last:border-0">
+                <tr key={m.id} className="border-b border-line-soft last:border-0">
                   <td className="p-2">
                     <Link href={`/menu/${m.id}`} className="font-medium hover:text-accent-ink">{localName(m, locale)}</Link>
-                    {m.sold_out && <span className="badge ms-1 bg-red-100 text-red-800">{t.soldOut}</span>}
+                    {m.sold_out && <span className="badge ms-1 bg-danger-muted text-danger-ink">{t.soldOut}</span>}
                   </td>
                   <td className="num p-2 text-end text-bean-600">{cost != null ? fmtNum(cost, locale) : "–"}{c?.missing_prices ? " ⚠" : ""}</td>
                   <td className="num p-2 text-end text-bean-600">{cost ? fmtNum(suggestedPrice(cost, target), locale) : "–"}</td>
@@ -78,7 +78,7 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
                     return (
                       <td key={ch.id} className="num p-2 text-end">
                         <span className={`font-semibold ${f != null ? "text-accent-ink" : ""}`}>{price != null ? fmtNum(price, locale) : "–"}</span>
-                        {pct != null && <div className={`text-[11px] ${pct > alert ? "font-bold text-red-700" : "text-bean-500"}`}>{pct.toFixed(0)}%</div>}
+                        {pct != null && <div className={`text-2xs ${pct > alert ? "font-bold text-danger-ink" : "text-bean-500"}`}>{pct.toFixed(0)}%</div>}
                       </td>
                     );
                   })}

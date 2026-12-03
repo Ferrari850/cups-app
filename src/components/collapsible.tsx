@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { atLeast } from "@/lib/design-tokens";
 
 /**
  * A panel that is open on tablets and computers and folded on phones, so a phone shows the
@@ -21,7 +22,7 @@ export default function Collapsible({
 }) {
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
-    if (!mobileOpen && ref.current && !window.matchMedia("(min-width: 768px)").matches) ref.current.open = false;
+    if (!mobileOpen && ref.current && !atLeast("md")) ref.current.open = false;
   }, [mobileOpen]);
   return (
     <details ref={ref} open className={`group card min-w-0 p-0 ${className}`}>

@@ -9,7 +9,7 @@ export default function StampDots({ filled, total, size = "md" }: { filled: numb
       {Array.from({ length: total }, (_, i) => (
         <span
           key={i}
-          className={`grid ${box} place-items-center rounded-full ${i < filled ? "bg-accent text-on-accent" : "border-2 border-dashed border-bean-200 text-bean-300"}`}
+          className={`grid ${box} place-items-center rounded-full ${i < filled ? "bg-accent text-on-accent" : "border-2 border-dashed border-line text-bean-300"}`}
         >
           <Icon name="cup" className={icon} />
         </span>

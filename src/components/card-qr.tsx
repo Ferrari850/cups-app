@@ -39,7 +39,7 @@ export default function CardQr({ t, customerId, className = "" }: { t: Dict; cus
       <button type="button" className="btn-secondary btn-sm" disabled={pending} onClick={show}>
         {pending ? "…" : t.showCardQr}
       </button>
-      {failed && <span className="ms-2 text-sm text-red-700">{t.error}</span>}
+      {failed && <span className="ms-2 text-sm text-danger-ink">{t.error}</span>}
     </span>
   );
 }

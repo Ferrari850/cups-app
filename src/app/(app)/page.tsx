@@ -59,11 +59,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         {/* Shortcuts as one compact list: a short name with a plain line icon, two columns when there's room. */}
         <section className="@2xl:col-span-2">
           <h2 className="eyebrow mb-2 px-1">{t.quickActions}</h2>
-          <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-bean-200 bg-bean-200 @xl:grid-cols-3 @4xl:grid-cols-6">
+          <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-bean-200 @xl:grid-cols-3 @4xl:grid-cols-6">
             {actions.map((a) => (
               <li key={a.href + a.title} className="bg-surface">
-                <Link href={a.href} className="flex h-full min-h-14 items-center gap-3 px-3.5 py-3 transition-colors hover:bg-bean-50 active:bg-bean-50">
-                  <Icon name={a.icon} className="h-5 w-5 shrink-0 text-accent-ink" />
+                <Link href={a.href} className="flex h-full min-h-14 items-center gap-3 px-3.5 py-3 transition-colors hover:bg-hover active:bg-bean-50">
+                  <Icon name={a.icon} className="shrink-0 text-accent-ink" />
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium text-bean-900">{a.title}</span>
                     <span className="block truncate text-xs text-bean-600">{a.n !== undefined ? <span className="num">{a.n}</span> : a.sub}</span>
@@ -76,7 +76,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
         <Panel title={t.myNextShifts} aside={<Link href="/schedule" className="font-medium hover:text-accent-ink">{t.seeAll}</Link>}>
           {shifts?.length ? (
-            <ul className="-mx-4 -mb-4 divide-y divide-bean-100 border-t border-bean-100">
+            <ul className="-mx-4 -mb-4 divide-y divide-line-soft border-t border-line-soft">
               {shifts.map((s, i) => (
                 <li key={s.id} className={`flex items-center justify-between gap-3 px-4 py-3 ${i === 0 ? "bg-accent-soft/60" : ""}`}>
                   <div className="min-w-0">
@@ -96,13 +96,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
         <Panel title={t.myEvents} aside={<Link href="/events" className="font-medium hover:text-accent-ink">{t.seeAll}</Link>}>
           {events.length ? (
-            <ul className="-mx-4 -mb-4 divide-y divide-bean-100 border-t border-bean-100">
+            <ul className="-mx-4 -mb-4 divide-y divide-line-soft border-t border-line-soft">
               {events.map((e) => (
                 <li key={e.events.id}>
-                  <Link href={`/events/${e.events.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-bean-50">
-                    <span className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg border border-bean-200 leading-none text-bean-800">
+                  <Link href={`/events/${e.events.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-hover">
+                    <span className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg border border-line leading-none text-bean-800">
                       <span className="num text-base font-semibold">{fmtDate(e.events.starts_at, locale, { month: undefined })}</span>
-                      <span className="mt-0.5 text-[10px] font-medium text-bean-500 uppercase">{fmtDate(e.events.starts_at, locale, { day: undefined })}</span>
+                      <span className="mt-0.5 text-micro font-medium text-bean-500 uppercase">{fmtDate(e.events.starts_at, locale, { day: undefined })}</span>
                     </span>
                     <div className="min-w-0">
                       <div className="truncate font-medium">{e.events.title}</div>

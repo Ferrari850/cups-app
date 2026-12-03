@@ -72,7 +72,7 @@ export default async function DrawPage({
 
       {won && (
         <div className="card mb-4 border-2 border-accent text-center">
-          <Icon name="gift" className="mx-auto h-8 w-8 text-accent-ink" />
+          <Icon size="xl" name="gift" className="mx-auto text-accent-ink" />
           <div className="eyebrow mt-2">{t.drawWinner}</div>
           <div className="mt-1 text-3xl font-semibold">{won.winner_name}</div>
           <a href={`tel:${won.winner_phone}`} dir="ltr" className="num mt-1 block text-xl font-bold text-accent-ink">
@@ -84,8 +84,8 @@ export default async function DrawPage({
           </p>
         </div>
       )}
-      {sp.err && <p className="card mb-3 text-red-700">{sp.err === "none" ? t.drawNoEntries : t.error}</p>}
-      {sp.deleted && <p className="card mb-3 text-green-700">✓ {t.drawDeleted}</p>}
+      {sp.err && <p className="notice-danger mb-3">{sp.err === "none" ? t.drawNoEntries : t.error}</p>}
+      {sp.deleted && <p className="notice-success mb-3">✓ {t.drawDeleted}</p>}
 
       <form className="card mb-3 grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_auto]">
         <label className="text-xs text-bean-600">
@@ -108,7 +108,7 @@ export default async function DrawPage({
           <input type="hidden" name="from" value={from} />
           <input type="hidden" name="to" value={to} />
           <SubmitButton className="btn-primary" confirmText={t.drawPickConfirm} pendingText={t.saving}>
-            <Icon name="gift" className="h-5 w-5" /> {t.drawPick}
+            <Icon name="gift" /> {t.drawPick}
           </SubmitButton>
         </form>
       </div>
@@ -117,12 +117,12 @@ export default async function DrawPage({
       {list.length === 0 ? (
         <Empty>{t.drawNoEntries}</Empty>
       ) : (
-        <ul className="card divide-y divide-bean-100 px-3 py-1">
+        <ul className="card divide-y divide-line-soft px-3 py-1">
           {list.map((e) => (
             <li key={e.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
               <div className="min-w-0">
                 <div className="truncate font-semibold">
-                  {e.customer_name} {e.won_draw_id && <span className="badge bg-green-100 text-green-800">{t.drawWinner}</span>}
+                  {e.customer_name} {e.won_draw_id && <span className="badge-success">{t.drawWinner}</span>}
                 </div>
                 <div className="num text-xs text-bean-500" dir="ltr">{mask(e.phone)}</div>
               </div>
@@ -142,7 +142,7 @@ export default async function DrawPage({
       {past.length > 0 && (
         <>
           <h2 className="eyebrow mb-2 mt-6 px-1">{t.drawPast}</h2>
-          <ul className="card divide-y divide-bean-100 px-3 py-1">
+          <ul className="card divide-y divide-line-soft px-3 py-1">
             {past.map((d) => (
               <li key={d.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                 <div className="min-w-0">
@@ -165,7 +165,7 @@ export default async function DrawPage({
           <input type="hidden" name="to" value={to} />
           <p className="muted mb-2 text-xs">{t.drawDeleteHint}</p>
           <SubmitButton className="btn-danger w-full" confirmText={t.drawDeleteConfirm} pendingText={t.saving}>
-            <Icon name="trash" className="h-4 w-4" /> {t.drawDelete}
+            <Icon size="sm" name="trash" /> {t.drawDelete}
           </SubmitButton>
         </form>
       )}

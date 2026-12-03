@@ -172,9 +172,9 @@ export default function StationBoard({ station, t, locale }: { station: Station;
   const stageName: Record<LineStatus, string> = { incoming: t.os_incoming, preparing: t.os_preparing, ready: t.os_ready, done: t.os_done, cancelled: "" };
   const otherName = station === "bar" ? t.stationKitchen : t.stationBar;
   const cols: { key: Status; title: string; tone: string; action: string }[] = [
-    { key: "incoming", title: t.barIncoming, tone: "bg-amber-100 text-amber-800", action: t.startMaking },
-    { key: "preparing", title: t.preparing, tone: "bg-blue-100 text-blue-800", action: t.markReady },
-    { key: "ready", title: t.ready, tone: "bg-green-100 text-green-800", action: t.handedOver },
+    { key: "incoming", title: t.barIncoming, tone: "bg-warning-muted text-warning-ink", action: t.startMaking },
+    { key: "preparing", title: t.preparing, tone: "bg-info-muted text-info-ink", action: t.markReady },
+    { key: "ready", title: t.ready, tone: "bg-success-muted text-success-ink", action: t.handedOver },
   ];
 
   return (
@@ -194,7 +194,7 @@ export default function StationBoard({ station, t, locale }: { station: Station;
           </button>
           <button
             type="button"
-            className={`btn btn-sm ${sound ? "bg-green-100 text-green-800" : "btn-secondary"}`}
+            className={`btn btn-sm ${sound ? "bg-success-muted text-success-ink" : "btn-secondary"}`}
             onClick={() => {
               if (!audio.current) audio.current = new AudioContext();
               audio.current.resume();
@@ -207,8 +207,8 @@ export default function StationBoard({ station, t, locale }: { station: Station;
           </button>
         </div>
       </div>
-      {error && <p className="mb-2 text-sm text-red-700">{error}</p>}
-      {legacy && <p className="mb-2 rounded-xl bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800">{t.stationsNotReady}</p>}
+      {error && <p className="mb-2 text-sm text-danger-ink">{error}</p>}
+      {legacy && <p className="mb-2 notice-warning font-semibold">{t.stationsNotReady}</p>}
       <div className="grid gap-3 md:grid-cols-3">
         {cols.map((c) => {
           const list = tickets.filter((o) => o.stage === c.key);
@@ -221,7 +221,7 @@ export default function StationBoard({ station, t, locale }: { station: Station;
               <ul className="space-y-2">
                 {list.map((o) => {
                   const mins = Math.floor((now - new Date(o.created_at).getTime()) / 60_000);
-                  const late = c.key !== "ready" && mins >= 10 ? "ring-2 ring-red-400" : c.key !== "ready" && mins >= 5 ? "ring-2 ring-amber-300" : "";
+                  const late = c.key !== "ready" && mins >= 10 ? "ring-2 ring-danger" : c.key !== "ready" && mins >= 5 ? "ring-2 ring-warning-line" : "";
                   return (
                     <li key={o.id} className={`card p-3 ${late}`}>
                       <div className="mb-1 flex items-start justify-between gap-2">
@@ -232,7 +232,7 @@ export default function StationBoard({ station, t, locale }: { station: Station;
                             {o.external_ref && <span className="num"> · {o.external_ref}</span>}
                           </div>
                         </div>
-                        <span className={`num text-lg font-bold ${mins >= 10 && c.key !== "ready" ? "text-red-700" : "text-bean-600"}`}>{mins}′</span>
+                        <span className={`num text-lg font-bold ${mins >= 10 && c.key !== "ready" ? "text-danger-ink" : "text-bean-600"}`}>{mins}′</span>
                       </div>
                       {(o.car_plate || o.parking_spot || o.customer_name) && (
                         <p className="mb-1 rounded-xl bg-bean-50 px-2 py-1 text-sm font-semibold">
@@ -245,13 +245,13 @@ export default function StationBoard({ station, t, locale }: { station: Station;
                           <li key={l.id} className="leading-tight">
                             <b className="num">{l.qty}×</b> <span className="font-semibold">{nm(l, locale)}</span>
                             {l.modifiers?.length > 0 && <div className="ps-6 text-sm text-bean-600">{l.modifiers.map((m) => nm(m, locale)).join(" · ")}</div>}
-                            {l.note && <div className="ps-6 text-sm font-semibold text-amber-800">* {l.note}</div>}
+                            {l.note && <div className="ps-6 text-sm font-semibold text-warning-ink">* {l.note}</div>}
                           </li>
                         ))}
                       </ul>
-                      {o.notes && <p className="mb-2 text-sm font-semibold text-amber-800">* {o.notes}</p>}
+                      {o.notes && <p className="mb-2 text-sm font-semibold text-warning-ink">* {o.notes}</p>}
                       {o.other && (
-                        <p className={`mb-2 rounded-xl px-2 py-1 text-xs font-semibold ${o.other.stage === "ready" || o.other.stage === "done" ? "bg-green-50 text-green-800" : "bg-bean-50 text-bean-700"}`}>
+                        <p className={`mb-2 rounded-xl px-2 py-1 text-xs font-semibold ${o.other.stage === "ready" || o.other.stage === "done" ? "bg-success-soft text-success-ink" : "bg-bean-50 text-bean-700"}`}>
                           {t.alsoAt} {otherName}: <span className="num">{o.other.qty}</span> · {stageName[o.other.stage]}
                         </p>
                       )}

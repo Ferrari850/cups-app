@@ -39,7 +39,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                     </div>
                     <div className="muted">
                       {fmtDate(e.starts_at, locale, { weekday: "short" })} · <span className="num">{fmtTime(e.starts_at, locale)}</span>
-                      {e.location && ` · ${e.location}`} · <Icon name="users" className="inline h-3.5 w-3.5 align-[-2px]" /> <span className="num">{e.event_staff.length}</span>
+                      {e.location && ` · ${e.location}`} · <Icon size="xs" name="users" className="inline align-[-2px]" /> <span className="num">{e.event_staff.length}</span>
                     </div>
                   </RowLink>
                 </li>

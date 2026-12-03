@@ -103,7 +103,7 @@ export default function ReviewForm({
       </div>
 
       {invoice.ai_notes && (
-        <div className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
+        <div className="notice-warning p-4 text-sm">
           <b>{t.aiNotes}:</b> {invoice.ai_notes}
         </div>
       )}
@@ -121,11 +121,11 @@ export default function ReviewForm({
                   <div className="truncate font-medium" dir="auto">{items.find((it) => it.id === l.item_id)?.label ?? l.raw_name}</div>
                   <div className="muted truncate" dir="auto">{l.raw_name}</div>
                 </div>
-                <span className="badge shrink-0 bg-green-100 text-green-800">✓ {t.alreadySaved}</span>
+                <span className="badge shrink-0 bg-success-muted text-success-ink">✓ {t.alreadySaved}</span>
               </li>
             );
           return (
-            <li key={l.id} className={`card space-y-3 ${l.skip ? "opacity-60" : !l.item_id ? "ring-2 ring-amber-300" : ""}`}>
+            <li key={l.id} className={`card space-y-3 ${l.skip ? "opacity-60" : !l.item_id ? "ring-2 ring-warning-line" : ""}`}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="font-medium" dir="auto">{l.raw_name}</div>
@@ -203,11 +203,11 @@ export default function ReviewForm({
       </ul>
 
       {unlinked > 0 && (
-        <p className="text-sm text-amber-800">
+        <p className="text-sm text-warning-ink">
           {unlinked} {t.unlinkedLines}
         </p>
       )}
-      {msg && <p className={`text-sm ${msg.ok ? "text-green-700" : "text-red-700"}`}>{msg.text}</p>}
+      {msg && <p className={`text-sm ${msg.ok ? "text-success-ink" : "text-danger-ink"}`}>{msg.text}</p>}
       <div className="glass-panel glass-raised sticky bottom-20 flex gap-2 rounded-2xl p-2 md:bottom-4">
         <button className="btn-secondary" disabled={pending} onClick={() => submit(false)}>{t.save}</button>
         <button className="btn-primary flex-1" disabled={pending} onClick={() => submit(true)}>

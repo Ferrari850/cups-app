@@ -9,7 +9,7 @@ export function costPct(cost: number, sellingInclVat: number | null) {
 
 export function pctColor(p: number | null) {
   if (p == null) return "text-bean-500";
-  if (p <= 25) return "text-green-700";
-  if (p <= 35) return "text-amber-700";
-  return "text-red-700";
+  if (p <= 25) return "text-success-ink";
+  if (p <= 35) return "text-warning-ink";
+  return "text-danger-ink";
 }

@@ -396,12 +396,12 @@ export default function Till({
     <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_320px] lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-4">
       {/* Menu side */}
       <section className="min-w-0">
-        {!online && <p className="mb-2 rounded-2xl bg-amber-100 px-3 py-2 text-sm font-semibold text-amber-800">{t.offline}</p>}
+        {!online && <p className="mb-2 rounded-2xl bg-warning-muted px-3 py-2 text-sm font-semibold text-warning-ink">{t.offline}</p>}
         {online && waiting > 0 && (
-          <p className="mb-2 rounded-2xl bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800">{t.offlineWaiting.replace("{n}", String(waiting))}</p>
+          <p className="notice-warning mb-2 px-3 py-2 text-sm font-semibold">{t.offlineWaiting.replace("{n}", String(waiting))}</p>
         )}
         {!drawerOpen && (
-          <Link href="/drawer" className="mb-2 block rounded-2xl bg-amber-100 px-3 py-2 text-sm font-semibold text-amber-800">
+          <Link href="/drawer" className="mb-2 block rounded-2xl bg-warning-muted px-3 py-2 text-sm font-semibold text-warning-ink">
             {t.drawerClosedHint}
           </Link>
         )}
@@ -411,7 +411,7 @@ export default function Till({
               key={c.id}
               type="button"
               onClick={() => setChannelId(c.id)}
-              className={`btn shrink-0 border ${c.id === ch.id ? "border-accent bg-accent text-on-accent" : "border-bean-200 bg-surface text-bean-700 hover:bg-bean-50"}`}
+              className={`btn shrink-0 border ${c.id === ch.id ? "border-accent bg-accent text-on-accent" : "border-line bg-surface text-bean-700 hover:bg-hover"}`}
             >
               {nm(c, locale)}
             </button>
@@ -423,13 +423,13 @@ export default function Till({
             <button
               type="button"
               onClick={() => setSoldOutMode((v) => !v)}
-              className={`btn shrink-0 ${soldOutMode ? "bg-red-600 text-white" : "btn-secondary"}`}
+              className={`btn shrink-0 ${soldOutMode ? "bg-danger text-on-status" : "btn-secondary"}`}
             >
               {t.soldOut}
             </button>
           )}
         </div>
-        {soldOutMode && <p className="mb-2 text-sm font-semibold text-red-700">{t.soldOutModeHint}</p>}
+        {soldOutMode && <p className="mb-2 text-sm font-semibold text-danger-ink">{t.soldOutModeHint}</p>}
         <div className="mb-2 flex gap-1.5 overflow-x-auto pb-1">
           {["", ...cats].map((c) => (
             <button
@@ -452,9 +452,9 @@ export default function Till({
                 type="button"
                 onClick={() => tapItem(it)}
                 disabled={pending && soldOutMode}
-                className={`flex min-h-20 flex-col justify-between overflow-hidden rounded-lg border text-start transition-[background-color,border-color,transform] duration-150 active:duration-75 ${
-                  off ? "border-bean-100 bg-bean-100 text-bean-500" : "border-bean-200 bg-surface hover:border-bean-300 active:scale-[0.97] active:bg-bean-50"
-                } ${soldOutMode ? "ring-2 ring-red-300" : ""} ${it.image_url ? "pb-2" : "p-2"}`}
+                className={`flex min-h-20 flex-col justify-between overflow-hidden rounded-lg border text-start transition-[background-color,border-color,transform] duration-(--duration-fast) active:duration-(--duration-instant) ${
+                  off ? "border-line-soft bg-bean-100 text-bean-500" : "border-line bg-surface hover:border-bean-300 active:scale-[0.97] active:bg-bean-50"
+                } ${soldOutMode ? "ring-2 ring-danger-line" : ""} ${it.image_url ? "pb-2" : "p-2"}`}
               >
                 {it.image_url && (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -463,7 +463,7 @@ export default function Till({
                 <span className={`line-clamp-2 text-sm font-medium leading-tight ${it.image_url ? "px-2" : ""}`}>{nm(it, locale)}</span>
                 <span className={`mt-1 flex items-end justify-between gap-1 ${it.image_url ? "px-2" : ""}`}>
                   <span className="num text-sm font-semibold text-bean-800">{price != null ? fmtAED(price, locale) : t.noPriceSet}</span>
-                  {it.sold_out && <span className="badge bg-red-100 text-red-800">{t.soldOut}</span>}
+                  {it.sold_out && <span className="badge-danger">{t.soldOut}</span>}
                   {!it.sold_out && it.groups.length > 0 && <span className="text-xs text-bean-500">+</span>}
                 </span>
               </button>
@@ -478,7 +478,7 @@ export default function Till({
           <div className="flex items-center justify-between">
             <h2 className="h2">{t.order} · {nm(ch, locale)}</h2>
             {lines.length > 0 && (
-              <button type="button" onClick={reset} className="text-sm font-semibold text-red-700">
+              <button type="button" onClick={reset} className="text-sm font-semibold text-danger-ink">
                 {t.clear}
               </button>
             )}
@@ -502,7 +502,7 @@ export default function Till({
                   <ul className="space-y-1">
                     {usual.map((o) => (
                       <li key={o.id}>
-                        <button type="button" onClick={() => repeat(o)} className="w-full rounded-lg border border-bean-200 bg-surface px-3 py-2 text-start text-sm hover:bg-bean-50">
+                        <button type="button" onClick={() => repeat(o)} className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-start text-sm hover:bg-hover">
                           {o.customer_name && <b>{o.customer_name}: </b>}
                           {o.lines.map((l) => `${l.qty}× ${nm(l, locale)}`).join(", ")}
                         </button>
@@ -534,12 +534,12 @@ export default function Till({
                 const it = byId.get(l.itemId);
                 if (!it) return null;
                 return (
-                  <li key={l.key} className="rounded-lg border border-bean-200 p-2">
+                  <li key={l.key} className="rounded-lg border border-line p-2">
                     <div className="flex items-start gap-2">
                       <div className="min-w-0 flex-1">
                         <div className="font-medium leading-tight">
                           {nm(it, locale)}
-                          {l.reward && <span className="badge ms-1.5 bg-green-100 text-green-800">{t.freeDrink}</span>}
+                          {l.reward && <span className="badge ms-1.5 bg-success-muted text-success-ink">{t.freeDrink}</span>}
                         </div>
                         {l.options.length > 0 && (
                           <div className="text-xs text-bean-600">
@@ -575,8 +575,8 @@ export default function Till({
                         +
                       </button>
                       {canBeFree(l) && (
-                        <button type="button" className="btn-sm rounded-xl bg-green-100 px-2 font-semibold text-green-800" onClick={() => makeFree(l.key)}>
-                          <Icon name="gift" className="h-4 w-4" /> {t.makeFree}
+                        <button type="button" className="btn-sm rounded-xl bg-success-muted px-2 font-semibold text-success-ink" onClick={() => makeFree(l.key)}>
+                          <Icon size="sm" name="gift" /> {t.makeFree}
                         </button>
                       )}
                       {l.reward && (
@@ -604,7 +604,7 @@ export default function Till({
             </ul>
           )}
 
-          <details className="rounded-lg border border-bean-200 px-3 py-2 text-sm">
+          <details className="rounded-lg border border-line px-3 py-2 text-sm">
             <summary className="cursor-pointer font-medium">{t.customerAndNotes}</summary>
             <div className="mt-2 space-y-2">
               <div className="grid grid-cols-2 gap-2">
@@ -615,7 +615,7 @@ export default function Till({
             </div>
           </details>
 
-          <div className="flex items-end justify-between border-t border-bean-100 pt-3">
+          <div className="flex items-end justify-between border-t border-line-soft pt-3">
             <div>
               <div className="eyebrow">{t.total}</div>
               <div className="muted num text-xs">
@@ -625,7 +625,7 @@ export default function Till({
             <div className="num text-3xl font-semibold tracking-tight">{fmtAED(total, locale)}</div>
           </div>
 
-          {error && !paying && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+          {error && !paying && <p className="notice-danger">{error}</p>}
 
           {ch.is_app ? (
             <button type="button" className="btn-primary w-full py-4 text-base" disabled={!lines.length || pending} onClick={() => pay("app")}>
@@ -649,7 +649,7 @@ export default function Till({
 
       {/* Floating total on phones */}
       {lines.length > 0 && !orderInView && (
-        <a href="#order" className="fixed inset-x-[max(0.75rem,env(safe-area-inset-left))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex min-h-12 items-center justify-between rounded-xl bg-accent px-4 py-3 font-semibold text-on-accent shadow-float md:hidden"
+        <a href="#order" className="fixed inset-x-[max(0.75rem,env(safe-area-inset-left))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-(--z-nav) flex min-h-12 items-center justify-between rounded-xl bg-accent px-4 py-3 font-semibold text-on-accent shadow-float md:hidden"
           onClick={(e) => {
             e.preventDefault();
             document.querySelector("aside")?.scrollIntoView({ behavior: "smooth" });
@@ -672,7 +672,7 @@ export default function Till({
                 return (
                   <div key={g.id}>
                     <div className="eyebrow mb-1.5">
-                      {nm(g, locale)} {g.min_select > 0 && <span className="text-red-700">*</span>}
+                      {nm(g, locale)} {g.min_select > 0 && <span className="text-danger-ink">*</span>}
                       {g.max_select > 1 && <span className="ms-1 normal-case">(≤ {g.max_select})</span>}
                     </div>
                     <div className="grid grid-cols-2 gap-2">
@@ -691,7 +691,7 @@ export default function Till({
                               }
                               setPicking({ ...picking, options: next });
                             }}
-                            className={`rounded-lg border p-3 text-start text-sm font-medium ${on ? "border-accent bg-accent text-on-accent" : "border-bean-200 bg-surface hover:bg-bean-50"}`}
+                            className={`rounded-lg border p-3 text-start text-sm font-medium ${on ? "border-accent bg-accent text-on-accent" : "border-line bg-surface hover:bg-hover"}`}
                           >
                             {nm(o, locale)}
                             {o.price_delta !== 0 && <span className="num block text-xs opacity-80">+{fmtAED(optPrice(o.id), locale)}</span>}
@@ -749,7 +749,7 @@ export default function Till({
                   ))}
               </div>
               {tendered && cashChange(total, parseAmount(tendered)) != null && (
-                <p className="mb-3 rounded-2xl bg-green-50 px-3 py-2 text-lg font-bold text-green-800">
+                <p className="notice-success mb-3 px-3 py-2 text-lg font-bold">
                   {t.change}: <span className="num">{fmtAED(cashChange(total, parseAmount(tendered)), locale)}</span>
                 </p>
               )}
@@ -770,7 +770,7 @@ export default function Till({
           {drawOn && total > drawMin && (
             <div className="mb-3 space-y-2 rounded-2xl bg-accent-soft p-3">
               <div className="flex items-center gap-2 font-bold">
-                <Icon name="gift" className="h-5 w-5 text-accent-ink" /> {t.drawOffer}
+                <Icon name="gift" className="text-accent-ink" /> {t.drawOffer}
               </div>
               <p className="text-xs text-bean-600">{t.drawOfferHint.replace("{min}", fmtAED(drawMin, locale))}</p>
               <div className="grid grid-cols-2 gap-2">
@@ -778,10 +778,10 @@ export default function Till({
                 <input value={draw.phone} onChange={(e) => setDraw({ ...draw, phone: e.target.value })} placeholder="05X XXX XXXX" type="tel" inputMode="tel" dir="ltr" className="input num" />
               </div>
               <p className="text-xs text-bean-600">{t.drawPrivacy}</p>
-              {drawErr && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{drawErr}</p>}
+              {drawErr && <p className="notice-danger">{drawErr}</p>}
             </div>
           )}
-          {error && <p className="mb-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+          {error && <p className="mb-3 notice-danger">{error}</p>}
           <button type="button" className="btn-primary w-full py-4 text-base" disabled={pending} onClick={() => pay(paying)}>
             {pending ? t.saving : t.confirmPayment}
           </button>
@@ -795,16 +795,16 @@ export default function Till({
             <div className="eyebrow">{t.ticket}</div>
             <div className="num text-6xl font-semibold text-accent-ink">#{done.local ? `L${done.order.ticket_no}` : done.order.ticket_no}</div>
             {done.local && <p className="muted mt-1 text-xs">{t.offlineTicketHint}</p>}
-            {done.local && <p className="mt-3 rounded-2xl bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800">{t.offlineSaved}</p>}
+            {done.local && <p className="notice-warning mt-3 px-3 py-2 text-sm font-semibold">{t.offlineSaved}</p>}
             {done.change > 0 && (
-              <p className="mt-3 rounded-2xl bg-green-50 px-3 py-3 text-2xl font-semibold text-green-800">
+              <p className="notice-success mt-3 px-3 py-3 text-2xl font-semibold">
                 {t.change}: <span className="num">{fmtAED(done.change, locale)}</span>
               </p>
             )}
             {printMsg && <p className="muted mt-2">{printMsg}</p>}
           </div>
           {done.member && <StampDone t={t} locale={locale} member={done.member} placed={done.order.customer ?? null} offline={!!done.local} earn={done.earn ?? 0} />}
-          {done.drawn && <p className="mt-4 rounded-2xl bg-green-50 px-3 py-3 text-center font-bold text-green-800">✓ {t.drawEntered}</p>}
+          {done.drawn && <p className="notice-success mt-4 px-3 py-3 text-center font-bold">✓ {t.drawEntered}</p>}
           {drawOn && done.order.total > drawMin && !done.drawn && (
             <DrawEntry
               key={done.order.id}
@@ -841,7 +841,7 @@ export default function Till({
           </div>
           {printMode === "wifi" && !done.local && (
             <button type="button" className="btn-secondary btn-sm mt-2 w-full" onClick={() => wifiPrint(done.order.id)}>
-              <Icon name="receipt" className="h-4 w-4" /> {t.printAgainWifi}
+              <Icon size="sm" name="receipt" /> {t.printAgainWifi}
             </button>
           )}
         </Sheet>
@@ -859,12 +859,12 @@ function DrawEntry({ t, orderId, local, minTotal, locale, initial, onEntered, fi
   const [err, setErr] = useState<string | null>(firstError ?? null);
 
   if (state === "done") {
-    return <p className="mt-4 rounded-2xl bg-green-50 px-3 py-3 text-center font-bold text-green-800">✓ {t.drawEntered}</p>;
+    return <p className="notice-success mt-4 px-3 py-3 text-center font-bold">✓ {t.drawEntered}</p>;
   }
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="mt-4 flex w-full items-center gap-3 rounded-2xl bg-accent-soft px-3 py-3 text-start">
-        <Icon name="gift" className="h-6 w-6 shrink-0 text-accent-ink" />
+        <Icon size="lg" name="gift" className="shrink-0 text-accent-ink" />
         <span className="min-w-0 flex-1">
           <span className="block font-bold">{t.drawOffer}</span>
           <span className="block text-xs text-bean-600">{t.drawOfferHint.replace("{min}", fmtAED(minTotal, locale))}</span>
@@ -887,12 +887,12 @@ function DrawEntry({ t, orderId, local, minTotal, locale, initial, onEntered, fi
   return (
     <div className="mt-4 space-y-2 rounded-2xl bg-bean-50 p-3">
       <div className="flex items-center gap-2 font-bold">
-        <Icon name="gift" className="h-5 w-5 text-accent-ink" /> {t.prizeDraw}
+        <Icon name="gift" className="text-accent-ink" /> {t.prizeDraw}
       </div>
       <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.customerName} className="input" autoFocus />
       <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="05X XXX XXXX" type="tel" inputMode="tel" dir="ltr" className="input num" />
       <p className="text-xs text-bean-600">{t.drawPrivacy}</p>
-      {err && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>}
+      {err && <p className="notice-danger">{err}</p>}
       <div className="grid grid-cols-2 gap-2">
         <button type="button" className="btn-secondary" onClick={() => setOpen(false)}>
           {t.drawSkip}

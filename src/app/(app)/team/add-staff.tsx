@@ -29,7 +29,7 @@ export default function AddStaff({ t, isOwner }: { t: Dict; isOwner: boolean }) 
         </select>
       )}
       {state?.ok && (
-        <div className="rounded-xl bg-green-50 p-3 text-sm text-green-900">
+        <div className="notice-success p-3 text-sm">
           <p className="font-semibold">{t.staffAdded}</p>
           <p className="num mt-1">
             {state.email} · {t.tempPassword}: <b>{state.password}</b>
@@ -37,7 +37,7 @@ export default function AddStaff({ t, isOwner }: { t: Dict; isOwner: boolean }) 
           <p className="mt-1">{t.tempPasswordHint}</p>
         </div>
       )}
-      {state && !state.ok && <p className="text-sm text-red-700">{state.error}</p>}
+      {state && !state.ok && <p className="field-error" role="alert">{state.error}</p>}
       <div className="flex gap-2">
         <button className="btn-primary flex-1" disabled={pending}>{pending ? t.saving : t.add}</button>
         <button type="button" className="btn-secondary" onClick={() => setOpen(false)}>{t.close}</button>

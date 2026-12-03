@@ -35,12 +35,12 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           {fmtTime(ev.starts_at, locale)}
           {ev.ends_at && `–${fmtTime(ev.ends_at, locale)}`}
         </div>
-        {ev.location && <div className="flex items-center gap-1.5 text-bean-700"><Icon name="store" className="h-4 w-4 text-bean-500" />{ev.location}</div>}
-        {ev.guests != null && <div className="flex items-center gap-1.5 text-bean-700"><Icon name="users" className="h-4 w-4 text-bean-500" /><span className="num">{ev.guests}</span> {t.guests}</div>}
+        {ev.location && <div className="flex items-center gap-1.5 text-bean-700"><Icon size="sm" name="store" className="text-bean-500" />{ev.location}</div>}
+        {ev.guests != null && <div className="flex items-center gap-1.5 text-bean-700"><Icon size="sm" name="users" className="text-bean-500" /><span className="num">{ev.guests}</span> {t.guests}</div>}
         {ev.description && <p className="whitespace-pre-wrap pt-2 text-bean-800">{ev.description}</p>}
       </div>
       <h2 className="eyebrow mb-2.5 px-1">{t.assignedStaff}</h2>
-      <ul className="card divide-y divide-bean-100 p-0">
+      <ul className="card divide-y divide-line-soft p-0">
         {staff.map((s) => (
           <li key={s.staff_id} className="flex items-center justify-between px-4 py-3">
             <div>
@@ -48,7 +48,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
               {s.duty && <div className="muted">{s.duty}</div>}
             </div>
             {isManager && (
-              <span className={`badge ${s.seen_at ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"}`}>
+              <span className={`badge ${s.seen_at ? "bg-success-muted text-success-ink" : "bg-warning-muted text-warning-ink"}`}>
                 {s.seen_at ? `✓ ${t.seen}` : t.notSeen}
               </span>
             )}

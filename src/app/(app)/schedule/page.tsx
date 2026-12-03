@@ -71,15 +71,15 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
       <>
         {isMine && future && (
           <Link href={`/swaps/new?shift=${s.id}`} className={compact ? "icon-btn h-7! w-7!" : "btn-secondary btn-sm"} title={t.requestSwap} aria-label={t.requestSwap}>
-            <Icon name="swap" className="h-4 w-4" />
+            <Icon size="sm" name="swap" />
             {!compact && t.requestSwap}
           </Link>
         )}
         {isManager && (
           <form action={deleteShift}>
             <input type="hidden" name="id" value={s.id} />
-            <SubmitButton className={`${compact ? "icon-btn h-7! w-7!" : "icon-btn"} text-bean-500 hover:text-red-600`} confirmText={t.areYouSure}>
-              <Icon name="trash" className="h-4 w-4" />
+            <SubmitButton className={`${compact ? "icon-btn h-7! w-7!" : "icon-btn"} text-bean-500 hover:text-danger-ink`} confirmText={t.areYouSure}>
+              <Icon size="sm" name="trash" />
             </SubmitButton>
           </form>
         )}
@@ -99,15 +99,15 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
 
       {/* Toolbar: week picker, then the manager's buttons. Wraps to two lines on a phone. */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="flex flex-1 items-center rounded-lg border border-bean-200 bg-surface sm:flex-none">
+        <div className="flex flex-1 items-center rounded-lg border border-line bg-surface sm:flex-none">
           <Link href={link(addDays(week, -7))} className="icon-btn" aria-label={t.prevWeek} data-tip={t.prevWeek}>
-            <Icon name="chevron" className="h-5 w-5 rotate-180 rtl:rotate-0" />
+            <Icon name="chevron" className="rotate-180 rtl:rotate-0" />
           </Link>
           <span className="num flex-1 px-2 text-center text-sm font-medium whitespace-nowrap sm:min-w-40">
             {fmtDate(days[0] + "T12:00:00Z", locale)} – {fmtDate(days[6] + "T12:00:00Z", locale)}
           </span>
           <Link href={link(addDays(week, 7))} className="icon-btn" aria-label={t.nextWeek} data-tip={t.nextWeek}>
-            <Icon name="chevron" className="h-5 w-5 rtl:rotate-180" />
+            <Icon name="chevron" className="rtl:rotate-180" />
           </Link>
         </div>
         {week !== weekStart(today) && (
@@ -128,10 +128,10 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
 
       {/* Wide screens: the whole week as a grid, people down the side, days across, weekly hours at the end. */}
       {rows.length > 0 && (
-        <div className="hidden overflow-x-auto rounded-2xl border border-bean-200 bg-surface shadow-card @4xl:block">
+        <div className="hidden overflow-x-auto rounded-2xl border border-line bg-surface shadow-card @4xl:block">
           <table className="w-full min-w-[56rem] table-fixed border-collapse text-sm">
             <thead>
-              <tr className="border-b border-bean-200">
+              <tr className="border-b border-line">
                 <th className="th w-40 ps-4">{t.staffMember}</th>
                 {days.map((d) => (
                   <th key={d} className={`th ${d === today ? "text-accent-ink" : ""}`}>
@@ -142,15 +142,15 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
                 <th className="th w-16 pe-4 text-end">{t.hours}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-bean-100">
+            <tbody className="divide-y divide-line-soft">
               {rows.map(([id, name]) => (
                 <tr key={id} className={id === profile.id ? "bg-accent-soft/40" : ""}>
                   <td className="truncate px-4 py-2 font-medium">{name}</td>
                   {days.map((d) => (
                     <td key={d} className={`px-1.5 py-1.5 align-top ${d === today ? "bg-bean-50" : ""}`}>
                       {(cell.get(`${id}|${d}`) ?? []).map((s) => (
-                        <div key={s.id} className="group relative mb-1 rounded-md border border-bean-200 bg-surface px-2 py-1 last:mb-0">
-                          <div className="num text-[13px] font-medium whitespace-nowrap">{fmtTime(s.starts_at, locale)}–{fmtTime(s.ends_at, locale)}</div>
+                        <div key={s.id} className="group relative mb-1 rounded-md border border-line bg-surface px-2 py-1 last:mb-0">
+                          <div className="num text-label font-medium whitespace-nowrap">{fmtTime(s.starts_at, locale)}–{fmtTime(s.ends_at, locale)}</div>
                           {(s.station || s.notes) && <div className="truncate text-xs text-bean-600">{[s.station, s.notes].filter(Boolean).join(" · ")}</div>}
                           <div className="-me-1 flex justify-end empty:hidden fine:absolute fine:end-0.5 fine:top-0.5 fine:me-0 fine:rounded-md fine:bg-surface fine:opacity-0 fine:shadow-raised fine:group-focus-within:opacity-100 fine:group-hover:opacity-100">
                             {shiftActions(s, true)}

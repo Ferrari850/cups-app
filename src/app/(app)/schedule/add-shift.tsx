@@ -41,7 +41,7 @@ export default function AddShift({
         <h2 className="h2 pe-10">{t.addShift}</h2>
         <div>
           <label className="label">{t.staffMember}</label>
-          <div className="grid max-h-44 grid-cols-2 gap-1 overflow-y-auto rounded-xl border border-bean-200 p-2">
+          <div className="grid max-h-44 grid-cols-2 gap-1 overflow-y-auto rounded-xl border border-line p-2">
             {staff.map((s) => (
               <label key={s.id} className="flex items-center gap-2 rounded-lg p-1.5 text-sm has-[:checked]:bg-bean-100 coarse:min-h-11">
                 <input type="checkbox" name="staff_id" value={s.id} className="h-4 w-4 accent-bean-700 coarse:h-5 coarse:w-5" />
@@ -76,7 +76,7 @@ export default function AddShift({
           <label className="label">{t.notes} <span className="muted">({t.optional})</span></label>
           <input name="notes" className="input" />
         </div>
-        {state && !state.ok && <p className="text-sm text-red-700">{state.error === "staff" ? t.staffMember : state.error}</p>}
+        {state && !state.ok && <p className="field-error" role="alert">{state.error === "staff" ? t.staffMember : state.error}</p>}
         <div className="flex gap-2">
           <button className="btn-primary flex-1" disabled={pending} aria-busy={pending || undefined}>{pending ? t.saving : t.add}</button>
           <button type="button" className="btn-secondary" onClick={() => setOpen(false)}>{t.close}</button>

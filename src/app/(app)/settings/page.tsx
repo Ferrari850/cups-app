@@ -27,7 +27,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHeader title={t.posSettings} back="/more" />
-      {sp.saved && <p className="card mb-3 text-green-700">✓ {t.saved}</p>}
+      {sp.saved && <p className="notice-success mb-3">✓ {t.saved}</p>}
       <form action={saveSettings} className="space-y-4">
         <section className="card space-y-3">
           <h2 className="eyebrow">{t.receiptHeader}</h2>
@@ -47,7 +47,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         {s.vat_emirate !== undefined && (
           <section id="vat" className="card scroll-mt-24 space-y-3">
             <h2 className="eyebrow">{t.vatSettings}</h2>
-            {!validTrn(s.trn) && <p className="rounded-xl bg-amber-50 p-2 text-sm text-amber-900">{s.trn ? t.trnInvalid : t.trnMissing}</p>}
+            {!validTrn(s.trn) && <p className="notice-warning p-2 text-sm">{s.trn ? t.trnInvalid : t.trnMissing}</p>}
             <div className="grid gap-3 sm:grid-cols-2">
               <F k="legal_name" label={t.legalName} />
               <label className="block">

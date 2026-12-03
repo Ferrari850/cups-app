@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "./icons";
 import type { NavGroup } from "@/lib/nav";
 import { OPEN_EVENT } from "./command-palette";
+import { mq, atLeast } from "@/lib/design-tokens";
 
 type Labels = { find: string; noMatch: string };
 
@@ -32,7 +33,7 @@ function SearchBox({ q, setQ, label, inputRef, onKeyDown }: {
   return (
     <label className="relative block">
       <span className="sr-only">{label}</span>
-      <Icon name="search" className="pointer-events-none absolute inset-y-0 start-3 my-auto h-4 w-4 text-bean-500" />
+      <Icon size="sm" name="search" className="pointer-events-none absolute inset-y-0 start-3 my-auto text-bean-500" />
       <input ref={inputRef} type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKeyDown} placeholder={label} className="input ps-9" />
     </label>
   );
@@ -53,9 +54,9 @@ export function MoreMenu({ groups, labels }: { groups: NavGroup[]; labels: Label
             {g.links.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className="flex min-h-12 items-center gap-3 px-3.5 active:bg-bean-50">
-                  <Icon name={l.icon} className="h-5 w-5 shrink-0 text-bean-600" />
-                  <span className="flex-1 text-[15px]">{l.label}</span>
-                  <Icon name="chevron" className="h-4 w-4 text-bean-300 rtl:rotate-180" />
+                  <Icon name={l.icon} className="shrink-0 text-bean-600" />
+                  <span className="flex-1 text-md">{l.label}</span>
+                  <Icon size="sm" name="chevron" className="text-bean-300 rtl:rotate-180" />
                 </Link>
               </li>
             ))}
@@ -119,7 +120,7 @@ export function AppSidebar({
   // Close the overlay after picking a page, and when the screen grows past tablet width.
   useEffect(() => setOpen(false), [path]);
   useEffect(() => {
-    const lg = window.matchMedia("(min-width: 1024px)");
+    const lg = window.matchMedia(mq("lg"));
     const onChange = () => lg.matches && setOpen(false);
     lg.addEventListener("change", onChange);
     return () => lg.removeEventListener("change", onChange);
@@ -130,8 +131,8 @@ export function AppSidebar({
       const el = e.target as HTMLElement;
       if (e.key !== "[" || e.metaKey || e.ctrlKey || e.altKey || el.closest?.("input, textarea, select, [contenteditable=true]")) return;
       e.preventDefault();
-      if (window.matchMedia("(min-width: 1024px)").matches) setCompact(!compact);
-      else if (window.matchMedia("(min-width: 768px)").matches) setOpen((o) => !o);
+      if (atLeast("lg")) setCompact(!compact);
+      else if (atLeast("md")) setOpen((o) => !o);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -178,7 +179,7 @@ export function AppSidebar({
         data-tip-side="end"
         data-tip-auto=""
         aria-current={on ? "page" : undefined}
-        className={`group/item relative flex min-h-10 items-center gap-2.5 rounded-md text-sm transition-[background-color,color] active:bg-bean-100 coarse:min-h-11 ${
+        className={`group/item relative flex min-h-10 items-center gap-2.5 rounded-md text-sm transition-[background-color,color] active:bg-pressed coarse:min-h-11 ${
           open ? "px-2.5" : compact ? "justify-center" : "justify-center lg:justify-start lg:px-2.5 lg:min-h-8 coarse:lg:min-h-10"
         } ${on ? "bg-accent-soft font-medium text-accent-ink" : "text-bean-700 hover:bg-bean-100 hover:text-bean-900"}`}
       >
@@ -193,13 +194,13 @@ export function AppSidebar({
 
   return (
     <>
-      {open && <div className="scrim z-40 animate-fade-in lg:hidden" onClick={() => setOpen(false)} aria-hidden />}
+      {open && <div className="scrim z-(--z-sheet) animate-fade-in lg:hidden" onClick={() => setOpen(false)} aria-hidden />}
       {/* The outer box keeps the rail's room in the layout while the full menu floats over the page. */}
-      <div className={`hidden w-[calc(4.25rem+env(safe-area-inset-left))] shrink-0 transition-[width] duration-200 md:block ${width}`}>
+      <div className={`hidden w-[calc(4.25rem+env(safe-area-inset-left))] shrink-0 transition-[width] duration-(--duration-base) md:block ${width}`}>
       <aside
         aria-label={labels.main}
         className={`flex h-dvh flex-col pt-[env(safe-area-inset-top)] ps-[env(safe-area-inset-left)] ${
-          open ? "glass-panel fixed inset-y-0 start-0 z-50 w-72 animate-slide-in" : "sticky top-0 w-full border-e border-bean-200 bg-surface"
+          open ? "glass-panel fixed inset-y-0 start-0 z-(--z-drawer) w-72 animate-slide-in" : "sticky top-0 w-full border-e border-line bg-surface"
         }`}
         {...(open ? swipeClose : {})}
       >
@@ -214,7 +215,7 @@ export function AppSidebar({
             aria-expanded={open}
             onClick={() => setOpen((o) => !o)}
           >
-            <Icon name={open ? "x" : "sidebar"} className="h-5 w-5" />
+            <Icon name={open ? "x" : "sidebar"} />
           </button>
           <Link href="/" className={`items-center gap-2 px-1 font-semibold tracking-tight text-bean-900 ${fullFlex}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -249,7 +250,7 @@ export function AppSidebar({
             return (
               <section key={g.id} className="mt-2">
                 {/* Rail: a thin line between groups. Full menu: a heading that folds the group. */}
-                <div className={`mx-2 mb-2 border-t border-bean-100 ${railOnly}`} aria-hidden />
+                <div className={`mx-2 mb-2 border-t border-line-soft ${railOnly}`} aria-hidden />
                 <button
                   type="button"
                   onClick={() => toggleGroup(g.id)}
@@ -276,7 +277,7 @@ export function AppSidebar({
           data-tip={profile.name}
           data-tip-side="end"
           data-tip-auto=""
-          className={`flex shrink-0 items-center gap-2.5 border-t border-bean-200 py-3 transition-colors hover:bg-bean-50 ${open ? "px-4" : compact ? "justify-center" : "justify-center lg:justify-start lg:px-4"} pb-[max(0.75rem,env(safe-area-inset-bottom))]`}
+          className={`flex shrink-0 items-center gap-2.5 border-t border-line py-3 transition-colors hover:bg-hover ${open ? "px-4" : compact ? "justify-center" : "justify-center lg:justify-start lg:px-4"} pb-[max(0.75rem,env(safe-area-inset-bottom))]`}
         >
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-on-accent">{initial}</span>
           <span data-nav-label className={`min-w-0 flex-1 ${full}`}>
@@ -330,12 +331,12 @@ export function Breadcrumbs({ groups, home, label }: { groups: NavGroup[]; home:
       <ol className="flex min-w-0 items-center gap-1.5 text-sm text-bean-500">
         <li className="shrink-0">
           <Link href="/" className="rounded px-1 py-0.5 transition-colors hover:text-bean-900" aria-label={home}>
-            <Icon name="home" className="h-4 w-4" />
+            <Icon size="sm" name="home" />
           </Link>
         </li>
         {crumbs.map((c, i) => (
           <li key={i} className={`flex min-w-0 items-center gap-1.5 ${i === 0 ? "hidden shrink-0 lg:flex" : ""}`}>
-            <Icon name="chevron" className="h-3.5 w-3.5 shrink-0 text-bean-300 rtl:rotate-180" />
+            <Icon size="xs" name="chevron" className="shrink-0 text-bean-300 rtl:rotate-180" />
             {c.href ? (
               <Link href={c.href} className="truncate rounded px-1 py-0.5 transition-colors hover:text-bean-900">{c.label}</Link>
             ) : (
@@ -399,11 +400,11 @@ export function PhoneTopNav({ groups, tabs, logo, labels }: { groups: NavGroup[]
     );
   return (
     <div className="flex min-w-0 flex-1 items-center md:hidden">
-      <Link href={parent} className="-ms-2 flex min-h-11 shrink-0 items-center gap-0.5 rounded-lg pe-2 text-[15px] font-medium text-accent-ink active:opacity-60">
-        <Icon name="chevron" className="h-6 w-6 rotate-180 rtl:rotate-0" />
+      <Link href={parent} className="-ms-2 flex min-h-11 shrink-0 items-center gap-0.5 rounded-lg pe-2 text-md font-medium text-accent-ink active:opacity-60">
+        <Icon size="lg" name="chevron" className="rotate-180 rtl:rotate-0" />
         <span className="max-w-[7.5rem] truncate">{parentLabel}</span>
       </Link>
-      <span className={`min-w-0 flex-1 truncate px-1 text-center text-[15px] font-semibold text-bean-900 transition-opacity duration-150 ${title ? "opacity-100" : "opacity-0"}`} aria-hidden={!title}>
+      <span className={`min-w-0 flex-1 truncate px-1 text-center text-md font-semibold text-bean-900 transition-opacity duration-(--duration-fast) ${title ? "opacity-100" : "opacity-0"}`} aria-hidden={!title}>
         {title}
       </span>
     </div>
@@ -420,7 +421,7 @@ export function PaletteButton({ label, keys, compact }: { label: string; keys: s
   if (compact) {
     return (
       <button type="button" className="icon-btn" aria-label={label} data-tip={label} data-tip-keys={mac ? "⌘ K" : keys} onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>
-        <Icon name="search" className="h-5 w-5" />
+        <Icon name="search" />
       </button>
     );
   }
@@ -428,11 +429,11 @@ export function PaletteButton({ label, keys, compact }: { label: string; keys: s
     <button
       type="button"
       onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}
-      className="flex min-h-10 w-full items-center gap-2 rounded-lg border border-bean-200 bg-bean-50 px-3 text-sm text-bean-500 transition-colors hover:border-bean-300 hover:text-bean-700 fine:min-h-8"
+      className="flex min-h-10 w-full items-center gap-2 rounded-lg border border-line bg-bean-50 px-3 text-sm text-bean-500 transition-colors hover:border-bean-300 hover:text-bean-700 fine:min-h-8"
     >
-      <Icon name="search" className="h-4 w-4 shrink-0" />
+      <Icon size="sm" name="search" className="shrink-0" />
       <span className="flex-1 truncate text-start">{label}</span>
-      <kbd className="hidden rounded border border-bean-200 bg-surface px-1.5 font-sans text-[11px] text-bean-500 fine:inline" dir="ltr">
+      <kbd className="hidden rounded border border-line bg-surface px-1.5 font-sans text-2xs text-bean-500 fine:inline" dir="ltr">
         {mac ? "⌘ K" : keys}
       </kbd>
     </button>

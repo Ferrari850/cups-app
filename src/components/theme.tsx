@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Icon } from "./icons";
+import { densities, type Density } from "@/lib/design-tokens";
 
 export type ThemeChoice = "system" | "light" | "dark";
 
@@ -49,7 +50,7 @@ export function ThemeButton({ label }: { label: string }) {
   const s = useThemeState();
   return (
     <button type="button" className="icon-btn" aria-label={label} data-tip={label} onClick={() => applyTheme(isDarkNow() ? "light" : "dark")}>
-      <Icon name={s?.dark ? "moon" : "sun"} className="h-5 w-5" />
+      <Icon name={s?.dark ? "moon" : "sun"} />
     </button>
   );
 }
@@ -69,6 +70,31 @@ export function ThemePicker({ labels }: { labels: Record<ThemeChoice, string> })
           onClick={() => applyTheme(o)}
           className={`seg-item flex-1 ${s?.choice === o ? "seg-on" : ""}`}
         >
+          {labels[o]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Auto | Compact | Standard | Touch for the More page. Saved per device, applied before first paint. */
+export function DensityPicker({ labels, initial }: { labels: Record<Density, string>; initial: Density }) {
+  const [d, setD] = useState<Density>(initial);
+  const pick = (v: Density) => {
+    setD(v);
+    const root = document.documentElement;
+    if (v === "auto") {
+      root.removeAttribute("data-density");
+      document.cookie = "density=; path=/; max-age=0";
+    } else {
+      root.setAttribute("data-density", v);
+      document.cookie = `density=${v}; path=/; max-age=${60 * 60 * 24 * 365}`;
+    }
+  };
+  return (
+    <div className="seg" role="radiogroup">
+      {densities.map((o) => (
+        <button key={o} type="button" role="radio" aria-checked={d === o} onClick={() => pick(o)} className={`seg-item flex-1 ${d === o ? "seg-on" : ""}`}>
           {labels[o]}
         </button>
       ))}

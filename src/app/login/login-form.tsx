@@ -16,7 +16,7 @@ export default function LoginForm({ t }: { t: Dict }) {
         <label className="label" htmlFor="password">{t.password}</label>
         <input id="password" name="password" type="password" autoComplete="current-password" required className="input" dir="ltr" />
       </div>
-      {state?.error && <p className="text-sm text-red-700">{t.wrongLogin}</p>}
+      {state?.error && <p className="field-error" role="alert">{t.wrongLogin}</p>}
       <button className="btn-primary w-full" disabled={pending}>{pending ? "…" : t.signIn}</button>
     </form>
   );

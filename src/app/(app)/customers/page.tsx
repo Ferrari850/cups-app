@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireManager } from "@/lib/session";
 import { missingTable } from "@/lib/pos";
 import { DbUpdateNeeded } from "@/components/db-update";
-import { Empty, PageHeader } from "@/components/ui";
+import { DataTable, Empty, PageHeader } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { dubaiDate, fmtDate } from "@/lib/format";
 import { birthdayLabel, formatPhone, normalizePhone } from "@/lib/customers";
@@ -67,7 +67,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   const stamps = (c: Row) => (
     <span className="num font-semibold text-accent-ink">
       {c.stamps % per}/{per}
-      {c.stamps >= per && <span className="ms-1 text-green-700">+{Math.floor(c.stamps / per)} {t.freeDrink}</span>}
+      {c.stamps >= per && <span className="ms-1 text-success-ink">+{Math.floor(c.stamps / per)} {t.freeDrink}</span>}
     </span>
   );
   const name = (c: Row) => (
@@ -85,7 +85,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
         subtitle={<><span className="num">{count.count ?? 0}</span> {t.customersOnCard.replace("{n}", String(per))}</>}
         action={<Link href="/settings#stamps" className="btn-secondary btn-sm">{t.stampSettings}</Link>}
       />
-      {sp.deleted && <p className="card mb-3 text-green-700">✓ {t.customerDeleted}</p>}
+      {sp.deleted && <p className="notice-success mb-3">✓ {t.customerDeleted}</p>}
 
       {/* Wide: the list is the main column, today's switches and birthdays sit beside it. */}
       <div className="grid items-start gap-4 @4xl:grid-cols-[minmax(0,1fr)_20rem]">
@@ -94,7 +94,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
           {soon.length > 0 && (
             <section className="card">
               <h2 className="eyebrow mb-2">{t.birthdaysThisWeek}</h2>
-              <ul className="divide-y divide-bean-100 text-sm">
+              <ul className="divide-y divide-line-soft text-sm">
                 {soon.map((c) => (
                   <li key={c.id}>
                     <Link href={`/customers/${c.id}`} className="flex justify-between gap-2 py-2 hover:text-accent-ink">
@@ -112,7 +112,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
           <form className="mb-3 flex gap-2">
             <input name="q" defaultValue={q} placeholder={t.customerSearch} className="input" type="search" />
             <button className="btn-secondary shrink-0">
-              <Icon name="search" className="h-4 w-4" /> <span className="hidden sm:inline">{t.search}</span>
+              <Icon size="sm" name="search" /> <span className="hidden sm:inline">{t.search}</span>
             </button>
           </form>
 
@@ -121,51 +121,34 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
               {q ? null : t.customersEmptyHint}
             </Empty>
           ) : (
-            <>
-              <div className="hidden overflow-hidden rounded-2xl border border-bean-200 bg-surface shadow-card @3xl:block">
-                <table className="tbl">
-                  <thead>
-                    <tr>
-                      <th>{t.name}</th>
-                      <th>{t.phone}</th>
-                      <th>{t.colStamps}</th>
-                      <th className="text-end">{t.colVisits}</th>
-                      <th>{t.colLastVisit}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((c) => (
-                      <tr key={c.id} className="relative">
-                        <td className="font-medium"><Link href={`/customers/${c.id}`} className="row-link">{name(c)}</Link></td>
-                        <td className="num text-bean-700" dir="ltr">{formatPhone(c.phone)}</td>
-                        <td>{stamps(c)}</td>
-                        <td className="num text-end">{c.visits}</td>
-                        <td className="num text-bean-600">{c.last_visit_at ? fmtDate(c.last_visit_at, locale, { day: "numeric", month: "short" }) : "–"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <ul className="rows @3xl:hidden">
+            <DataTable>
+              <thead>
+                <tr>
+                  <th>{t.name}</th>
+                  <th>{t.phone}</th>
+                  <th>{t.colStamps}</th>
+                  <th className="text-end">{t.colVisits}</th>
+                  <th>{t.colLastVisit}</th>
+                </tr>
+              </thead>
+              <tbody>
                 {rows.map((c) => (
-                  <li key={c.id}>
-                    <Link href={`/customers/${c.id}`} className="flex min-h-14 items-center gap-3 px-4 py-2.5 text-sm hover:bg-bean-50">
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate font-medium">{name(c)}</div>
-                        <div className="num text-xs text-bean-500" dir="ltr">{formatPhone(c.phone)}</div>
-                      </div>
-                      <div className="shrink-0 text-end text-xs text-bean-600">
-                        <div>{stamps(c)}</div>
-                        <div>
-                          {t.stampVisits.replace("{n}", String(c.visits))}
-                          {c.last_visit_at && <> · {fmtDate(c.last_visit_at, locale, { day: "numeric", month: "short" })}</>}
-                        </div>
-                      </div>
-                    </Link>
-                  </li>
+                  <tr key={c.id} className="relative">
+                    <td data-cell="title" className="font-medium"><Link href={`/customers/${c.id}`} className="row-link">{name(c)}</Link></td>
+                    <td data-cell="sub" className="num text-bean-700" dir="ltr">{formatPhone(c.phone)}</td>
+                    <td data-cell="lead" className="text-xs @3xl:text-sm">{stamps(c)}</td>
+                    <td data-cell="sub-end" className="num text-end text-xs @3xl:text-sm">
+                      <span className="@3xl:hidden">
+                        {t.stampVisits.replace("{n}", String(c.visits))}
+                        {c.last_visit_at && <> · {fmtDate(c.last_visit_at, locale, { day: "numeric", month: "short" })}</>}
+                      </span>
+                      <span className="hidden @3xl:inline">{c.visits}</span>
+                    </td>
+                    <td data-cell="wide" className="num text-bean-600">{c.last_visit_at ? fmtDate(c.last_visit_at, locale, { day: "numeric", month: "short" }) : "–"}</td>
+                  </tr>
                 ))}
-              </ul>
-            </>
+              </tbody>
+            </DataTable>
           )}
         </div>
       </div>

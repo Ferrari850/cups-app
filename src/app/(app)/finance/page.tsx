@@ -68,9 +68,9 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
       </div>
 
       {warnings.length > 0 && (
-        <section className="mb-4 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-900">
+        <section className="notice-warning mb-4 border border-warning-line px-4 py-3">
           <h2 className="mb-1.5 text-sm font-semibold">{t.warnings}</h2>
-          <ul className="list-disc space-y-1 ps-5 text-sm marker:text-amber-500">
+          <ul className="list-disc space-y-1 ps-5 text-sm marker:text-warning-ink">
             {warnings.map((w) => (
               <li key={w.text}>
                 {w.text}{" "}
@@ -158,7 +158,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                 </thead>
                 <tbody>
                   {rep.by_channel.map((c) => (
-                    <tr key={c.code} className="border-t border-bean-100">
+                    <tr key={c.code} className="border-t border-line-soft">
                       <td className="py-1.5">{localName(c, locale)}{c.is_app && <span className="muted num text-xs"> · {fmtNum(c.commission_pct, locale)}%</span>}</td>
                       <td className="num text-end">{fmtNum(c.orders, locale)}</td>
                       <td className="num text-end">{a(c.gross)}</td>
@@ -202,7 +202,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                 {rep.by_month.map((m) => {
                   const net = Number(m.gross) - Number(m.vat);
                   return (
-                    <tr key={m.month} className="border-t border-bean-100">
+                    <tr key={m.month} className="border-t border-line-soft">
                       <td className="num py-1.5">{m.month}</td>
                       <td className="num text-end">{a(net)}</td>
                       <td className="num text-end">{a(m.vat)}</td>
@@ -221,7 +221,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
         <div className="grid gap-4 @2xl:grid-cols-2">
           <div className="space-y-4">
             <Panel title={t.addExpense}>
-              {sp.added && <p className="mb-2 text-sm text-green-700">✓ {t.saved}</p>}
+              {sp.added && <p className="mb-2 text-sm text-success-ink">✓ {t.saved}</p>}
               <p className="muted mb-3 text-xs">{t.expenseHint}</p>
               <form action={addExpense} className="space-y-2">
                 <input type="hidden" name="back" value={`/finance?tab=costs&${period}`} />
@@ -254,7 +254,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
           <div className="space-y-4">
             <Panel title={t.expensesTitle} aside={<span className="num">{a(rep.expenses.reduce((s, e) => s + Number(e.amount), 0))}</span>}>
               {rep.expenses.length ? (
-                <ul className="divide-y divide-bean-100 text-sm">
+                <ul className="divide-y divide-line-soft text-sm">
                   {[...rep.expenses].reverse().map((e) => (
                     <li key={e.id} className="flex items-start justify-between gap-2 py-2">
                       <div className="min-w-0">
@@ -272,7 +272,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                         <form action={deleteExpense}>
                           <input type="hidden" name="id" value={e.id} />
                           <input type="hidden" name="back" value={here} />
-                          <SubmitButton className="icon-btn h-8 w-8 text-red-700" confirmText={t.deleteExpenseConfirm}>×</SubmitButton>
+                          <SubmitButton className="icon-btn h-8 w-8 text-danger-ink" confirmText={t.deleteExpenseConfirm}>×</SubmitButton>
                         </form>
                       </div>
                     </li>
@@ -284,7 +284,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
             </Panel>
             <Panel title={t.purchasesTitle} aside={<span className="num">{a(pl.purchasesNet)}</span>}>
               {rep.purchases.length ? (
-                <ul className="divide-y divide-bean-100 text-sm">
+                <ul className="divide-y divide-line-soft text-sm">
                   {rep.purchases.map((p) => (
                     <li key={p.id}>
                       <Link href={`/invoices/${p.id}`} className="flex items-start justify-between gap-2 py-2">
@@ -317,7 +317,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
 }
 
 function Kpi({ label, value, sub, bad }: { label: string; value: string; sub?: string; bad?: boolean }) {
-  return <Stat label={label} value={value} note={sub} tone={bad ? "text-red-700" : ""} />;
+  return <Stat label={label} value={value} note={sub} tone={bad ? "text-danger-ink" : ""} />;
 }
 
 function Exports({ t, qs }: { t: import("@/lib/i18n").Dict; qs: string }) {

@@ -63,7 +63,7 @@ export default function SwapForm({
         <label className="label">{t.message} <span className="muted">({t.optional})</span></label>
         <textarea name="message" rows={2} className="input py-2" />
       </div>
-      {state?.error && <p className="text-sm text-red-700">{state.error}</p>}
+      {state?.error && <p className="field-error" role="alert">{state.error}</p>}
       <button className="btn-primary w-full" disabled={pending}>{pending ? t.saving : t.sendRequest}</button>
     </form>
   );

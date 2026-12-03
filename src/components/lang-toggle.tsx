@@ -14,7 +14,7 @@ export default function LangToggle({ locale, label, className = "btn-secondary" 
       disabled={pending}
       onClick={() => start(() => setLocale(locale === "ar" ? "en" : "ar"))}
     >
-      <Icon name="globe" className="h-4 w-4" /> {label}
+      <Icon size="sm" name="globe" /> {label}
     </button>
   );
 }

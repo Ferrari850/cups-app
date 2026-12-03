@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { atLeast } from "@/lib/design-tokens";
 
 /**
  * A panel over the page. On a phone it slides up from the bottom, with a grab handle: drag it
@@ -44,7 +45,7 @@ export default function Sheet({
   // Drag down to close (phones). Starts only from the handle area or when the sheet is scrolled to the top.
   const drag = useRef<{ y: number; dy: number; t: number } | null>(null);
   const onDown = (e: React.PointerEvent) => {
-    if (e.pointerType === "mouse" || window.matchMedia("(min-width: 640px)").matches) return;
+    if (e.pointerType === "mouse" || atLeast("sm")) return;
     const el = panel.current;
     if (!el || el.scrollTop > 0) return;
     const fromHandle = (e.target as Element).closest("[data-sheet-handle]");
@@ -78,7 +79,7 @@ export default function Sheet({
 
   return (
     <div
-      className="scrim fixed inset-0 z-40 flex animate-fade-in items-end justify-center p-0 sm:items-center sm:p-4"
+      className="scrim fixed inset-0 z-(--z-sheet) flex animate-fade-in items-end justify-center p-0 sm:items-center sm:p-4"
       onClick={onClose}
       role="presentation"
     >

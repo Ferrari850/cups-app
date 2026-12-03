@@ -73,6 +73,7 @@ const GROUPS: { id: string; key: Key; folded?: boolean; entries: Entry[] }[] = [
       { href: "/addons", key: "addons", icon: "plusCircle", staff: false, extra: "milk extra" },
       { href: "/stations", key: "stations", icon: "monitor", staff: false },
       { href: "/settings", key: "posSettings", icon: "printer", staff: false, extra: "trn pin receipt" },
+      { href: "/design", key: "designSystem", icon: "palette", staff: false, extra: "colors tokens components style" },
     ],
   },
   {

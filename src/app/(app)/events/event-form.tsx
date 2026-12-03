@@ -64,7 +64,7 @@ export default function EventForm({
 
       <div className="card">
         <h2 className="h2 mb-2">{t.assignedStaff}</h2>
-        <ul className="divide-y divide-bean-100">
+        <ul className="divide-y divide-line-soft">
           {people.map((p) => {
             const on = values.staff ? p.id in values.staff : false;
             return (
@@ -85,7 +85,7 @@ export default function EventForm({
           })}
         </ul>
       </div>
-      {state?.error && <p className="text-sm text-red-700">{state.error}</p>}
+      {state?.error && <p className="field-error" role="alert">{state.error}</p>}
       <button className="btn-primary w-full" disabled={pending}>{pending ? t.saving : t.save}</button>
     </form>
   );

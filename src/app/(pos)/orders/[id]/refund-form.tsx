@@ -11,7 +11,7 @@ export default function RefundForm({ id, t, isManager }: { id: string; t: Dict; 
   const [restock, setRestock] = useState(false);
   return (
     <details className="card">
-      <summary className="cursor-pointer font-semibold text-red-700">{t.refund}</summary>
+      <summary className="cursor-pointer font-semibold text-danger-ink">{t.refund}</summary>
       <form action={action} className="mt-3 space-y-2">
         <input type="hidden" name="id" value={id} />
         <input name="reason" required value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t.refundReason} className="input" />
@@ -21,7 +21,7 @@ export default function RefundForm({ id, t, isManager }: { id: string; t: Dict; 
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="restock" checked={restock} onChange={(e) => setRestock(e.target.checked)} /> {t.restockHint}
         </label>
-        {state?.error && <p className="text-sm text-red-700">{state.error === "pin" ? t.wrongPin : state.error}</p>}
+        {state?.error && <p className="field-error" role="alert">{state.error === "pin" ? t.wrongPin : state.error}</p>}
         <button className="btn-danger w-full" disabled={pending} onClick={(e) => { if (!confirm(t.areYouSure)) e.preventDefault(); }}>
           {pending ? t.saving : t.refundFull}
         </button>

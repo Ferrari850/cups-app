@@ -44,8 +44,8 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
               <div className="num text-end">{fmtAED(inv.subtotal, locale)}</div>
               <div className="text-bean-600">{t.vat}</div>
               <div className="num text-end">{fmtAED(inv.vat, locale)}</div>
-              <div className="border-t border-bean-100 pt-2 font-semibold">{t.total}</div>
-              <div className="num border-t border-bean-100 pt-2 text-end font-semibold">{fmtAED(inv.total, locale)}</div>
+              <div className="border-t border-line-soft pt-2 font-semibold">{t.total}</div>
+              <div className="num border-t border-line-soft pt-2 text-end font-semibold">{fmtAED(inv.total, locale)}</div>
             </div>
           )}
           {signed.length > 0 && (
@@ -58,7 +58,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                   ) : (
                     <a key={i} href={s.signedUrl ?? "#"} target="_blank" className="shrink-0">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={s.signedUrl ?? ""} alt={`page ${i + 1}`} className="h-40 rounded-lg border border-bean-200 @4xl:h-auto @4xl:w-full" />
+                      <img src={s.signedUrl ?? ""} alt={`page ${i + 1}`} className="h-40 rounded-lg border border-line @4xl:h-auto @4xl:w-full" />
                     </a>
                   ),
                 )}
@@ -69,7 +69,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
         <div className="min-w-0">
       {inv.status === "reading" && (
         <div className="card flex flex-col items-center gap-4 py-10 text-center">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-bean-200 border-t-accent" />
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-line border-t-accent" />
           <p>{t.reading}</p>
           <Poller />
           <RetryButton id={id} label={t.tryAgain} subtle />
@@ -78,7 +78,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
 
       {inv.status === "failed" && (
         <div className="card space-y-3 text-center">
-          <p className="font-semibold text-red-700">{t.readFailed}</p>
+          <p className="font-semibold text-danger-ink">{t.readFailed}</p>
           {inv.error && <p className="muted">{inv.error}</p>}
           <RetryButton id={id} label={t.tryAgain} />
         </div>
@@ -119,9 +119,9 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
       {inv.status === "confirmed" && (
         <div className="space-y-4">
           {unsaved > 0 && (
-            <form action={reopenInvoice} className="card space-y-3 border-amber-300 bg-amber-50/60">
+            <form action={reopenInvoice} className="card space-y-3 border-warning-line bg-warning-soft/60">
               <input type="hidden" name="id" value={id} />
-              <p className="text-sm text-amber-800">
+              <p className="text-sm text-warning-ink">
                 <span className="num font-semibold">{unsaved}</span> {t.reopenHint}
               </p>
               <SubmitButton className="btn-primary w-full">{t.reopenInvoice}</SubmitButton>
@@ -148,7 +148,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                     </div>
                   </div>
                   {alert && (
-                    <div className={`mt-2 badge ${Number(alert.change_pct) > 0 ? "bg-red-100 text-red-800" : "bg-green-100 text-green-800"}`}>
+                    <div className={`mt-2 badge ${Number(alert.change_pct) > 0 ? "bg-danger-muted text-danger-ink" : "bg-success-muted text-success-ink"}`}>
                       <span className="num">{Number(alert.change_pct) > 0 ? "▲ +" : "▼ "}{alert.change_pct}%</span>
                     </div>
                   )}

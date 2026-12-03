@@ -19,7 +19,7 @@ export default function ProfileForms({ t, name, phone, isManager }: { t: Dict; n
           <label className="label">{t.phone}</label>
           <input name="phone" defaultValue={phone} type="tel" className="input" dir="ltr" />
         </div>
-        {p?.error && <p className="text-sm text-red-700">{p.error}</p>}
+        {p?.error && <p className="field-error" role="alert">{p.error}</p>}
         <button className="btn-primary" disabled={savingProfile}>{p?.ok ? "✓ " : ""}{t.save}</button>
       </form>
       <form action={savePw} className="card space-y-3">
@@ -27,8 +27,8 @@ export default function ProfileForms({ t, name, phone, isManager }: { t: Dict; n
           <label className="label">{t.newPassword}</label>
           <input name="password" type="password" minLength={6} required autoComplete="new-password" className="input" dir="ltr" />
         </div>
-        {pw?.error && <p className="text-sm text-red-700">{pw.error}</p>}
-        {pw?.ok && <p className="text-sm text-green-700">{t.passwordChanged}</p>}
+        {pw?.error && <p className="field-error" role="alert">{pw.error}</p>}
+        {pw?.ok && <p className="text-sm text-success-ink">{t.passwordChanged}</p>}
         <button className="btn-secondary" disabled={savingPw}>{t.changePassword}</button>
       </form>
       {isManager && (
@@ -38,8 +38,8 @@ export default function ProfileForms({ t, name, phone, isManager }: { t: Dict; n
             <input name="pin" type="password" inputMode="numeric" pattern="[0-9]{4,6}" required autoComplete="off" className="input num" dir="ltr" />
             <p className="muted mt-1 text-xs">{t.pinHint}</p>
           </div>
-          {pin?.error && <p className="text-sm text-red-700">{pin.error}</p>}
-          {pin?.ok && <p className="text-sm text-green-700">✓ {t.saved}</p>}
+          {pin?.error && <p className="field-error" role="alert">{pin.error}</p>}
+          {pin?.ok && <p className="text-sm text-success-ink">✓ {t.saved}</p>}
           <button className="btn-secondary" disabled={savingPin}>{t.setPin}</button>
         </form>
       )}

@@ -38,7 +38,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         initialCompact={compact}
       />
       <div className="min-w-0 flex-1 pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-10">
-        <header className="sticky top-0 z-20 glass-bar border-b border-bean-200/80 pt-[env(safe-area-inset-top)]">
+        <header className="sticky top-0 z-(--z-sticky) glass-bar border-b border-line/80 pt-[env(safe-area-inset-top)]">
           <PageWidth className="flex h-14 items-center justify-between gap-3 px-safe">
             <PhoneTopNav groups={groups} tabs={items.map((i) => i.href)} logo={t.appName} labels={{ back: t.navBack, more: t.more, home: t.home }} />
             <Breadcrumbs groups={groups} home={t.home} label={t.navBreadcrumb} />
@@ -49,9 +49,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <span className="lg:hidden"><PaletteButton label={t.navGoTo} keys={t.navKeys} compact /></span>
               <ThemeButton label={t.switchTheme} />
               <Link href="/notifications" className="icon-btn relative" aria-label={t.notifications} data-tip={t.notifications}>
-                <Icon name="bell" className="h-5 w-5" />
+                <Icon name="bell" />
                 {!!unread && (
-                  <span className="absolute end-1 top-1 min-w-4 rounded-full bg-red-600 px-1 text-center text-[10px] leading-4 font-semibold text-white">
+                  <span className="absolute end-1 top-1 count-dot">
                     {unread}
                   </span>
                 )}

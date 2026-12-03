@@ -45,9 +45,9 @@ export default async function CustomerPage({ params, searchParams }: { params: P
   return (
     <>
       <PageHeader title={c.name ?? formatPhone(c.phone)} back="/customers" />
-      {sp.given && <p className="card mb-3 text-green-700">✓ {t.stampsGiven.replace("{n}", sp.given)}</p>}
-      {sp.err && <p className="card mb-3 text-red-700">{t.error}</p>}
-      {sp.wmsg && <p className="card mb-3 text-green-700">✓ {t.walletMessageSent}</p>}
+      {sp.given && <p className="notice-success mb-3">✓ {t.stampsGiven.replace("{n}", sp.given)}</p>}
+      {sp.err && <p className="notice-danger mb-3">{t.error}</p>}
+      {sp.wmsg && <p className="notice-success mb-3">✓ {t.walletMessageSent}</p>}
       {sp.msg && <p className="card mb-3">{sp.msg === "sent" ? `✓ ${t.linkSent}` : sp.msg === "off" ? t.messagesOff : t.linkNotSent}</p>}
 
       <div className="grid items-start gap-4 @3xl:grid-cols-2">
@@ -62,11 +62,11 @@ export default async function CustomerPage({ params, searchParams }: { params: P
             </div>
             <div className="text-end">
               <div className="num text-2xl font-semibold">{c.stamps % per}/{per}</div>
-              {c.stamps >= per && <div className="text-sm font-semibold text-green-700">{t.freeDrinksLeft.replace("{n}", String(Math.floor(c.stamps / per)))}</div>}
+              {c.stamps >= per && <div className="text-sm font-semibold text-success-ink">{t.freeDrinksLeft.replace("{n}", String(Math.floor(c.stamps / per)))}</div>}
             </div>
           </div>
           <StampDots filled={c.stamps % per} total={per} />
-          {gift && <p className="rounded-xl bg-green-50 px-3 py-2 text-sm font-semibold text-green-800">🎁 {t.birthdayGiftUntil.replace("{date}", fmtDate(c.birthday_gift_until, locale))}</p>}
+          {gift && <p className="notice-success font-semibold">🎁 {t.birthdayGiftUntil.replace("{date}", fmtDate(c.birthday_gift_until, locale))}</p>}
           <p className="muted text-xs">
             {c.birthday_messages ? t.saysYesBirthday : t.saysNoBirthday} · {c.offers_messages ? t.saysYesOffers : t.saysNoOffers}
           </p>
@@ -83,7 +83,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
             <p className="muted text-xs">{t.bonusHint}</p>
             <SubmitButton className="btn-primary w-full">{t.giveStamps}</SubmitButton>
           </form>
-          <div className="flex flex-wrap gap-2 border-t border-bean-100 pt-3">
+          <div className="flex flex-wrap gap-2 border-t border-line-soft pt-3">
             <CardQr t={t} customerId={c.id} className="w-full" />
             {messagingReady() && (
               <form action={resendLink}>
@@ -93,7 +93,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
             )}
             <form action={deleteCustomer}>
               <input type="hidden" name="id" value={c.id} />
-              <SubmitButton className="btn-secondary btn-sm text-red-700" confirmText={t.customerDeleteConfirm}>{t.customerDelete}</SubmitButton>
+              <SubmitButton className="btn-secondary btn-sm text-danger-ink" confirmText={t.customerDeleteConfirm}>{t.customerDelete}</SubmitButton>
             </form>
           </div>
         </section>
@@ -119,14 +119,14 @@ export default async function CustomerPage({ params, searchParams }: { params: P
           {events.length === 0 ? (
             <p className="muted text-sm">{t.none}</p>
           ) : (
-            <ul className="divide-y divide-bean-100 text-sm">
+            <ul className="divide-y divide-line-soft text-sm">
               {events.map((e) => (
                 <li key={e.id} className="flex items-center justify-between gap-2 py-2">
                   <div className="min-w-0">
                     <div className="font-medium">{kindLabel(e.kind)}{e.note && <span className="muted"> · {e.note}</span>}</div>
                     <div className="muted text-xs">{fmtDate(e.created_at, locale)} {fmtTime(e.created_at, locale)}</div>
                   </div>
-                  <span className={`num font-bold ${e.stamps < 0 ? "text-red-700" : "text-green-700"}`}>{e.stamps > 0 ? `+${e.stamps}` : e.stamps || "🎁"}</span>
+                  <span className={`num font-bold ${e.stamps < 0 ? "text-danger-ink" : "text-success-ink"}`}>{e.stamps > 0 ? `+${e.stamps}` : e.stamps || "🎁"}</span>
                 </li>
               ))}
             </ul>
@@ -138,7 +138,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
           {orders.length === 0 ? (
             <p className="muted text-sm">{t.none}</p>
           ) : (
-            <ul className="divide-y divide-bean-100 text-sm">
+            <ul className="divide-y divide-line-soft text-sm">
               {orders.map((o) => (
                 <li key={o.id}>
                   <Link href={`/orders/${o.id}`} className="flex justify-between gap-2 py-2">
@@ -156,7 +156,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
                 {messages.map((m) => (
                   <li key={m.id} className="flex justify-between gap-2">
                     <span>{kindLabel(`msg_${m.kind}`)} · {fmtDate(m.created_at, locale)}</span>
-                    <span className={m.status === "sent" ? "text-green-700" : "text-red-700"} title={m.error ?? ""}>{m.status === "sent" ? "✓" : "✕"}</span>
+                    <span className={m.status === "sent" ? "text-success-ink" : "text-danger-ink"} title={m.error ?? ""}>{m.status === "sent" ? "✓" : "✕"}</span>
                   </li>
                 ))}
               </ul>

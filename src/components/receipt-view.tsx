@@ -31,7 +31,7 @@ export default function ReceiptView({ o, st }: { o: ReceiptOrder; st: Settings |
         </header>
         <div className="my-2 text-center text-3xl font-extrabold num">#{offline ? `L${o.local_no}` : o.ticket_no}</div>
         <div className="flex justify-between num"><span>{offline ? "OFFLINE" : invoiceNo(st?.invoice_prefix, o.invoice_no)}</span><span>{when}</span></div>
-        {offline && <div className="text-center text-[11px]">Saved offline · invoice no. given when sent · حُفظ بدون إنترنت</div>}
+        {offline && <div className="text-center text-2xs">Saved offline · invoice no. given when sent · حُفظ بدون إنترنت</div>}
         <div className="flex justify-between">
           <span>{o.channels?.name}</span>
           {o.channels?.name_ar && <span dir="rtl">{o.channels.name_ar}</span>}
@@ -56,9 +56,9 @@ export default function ReceiptView({ o, st }: { o: ReceiptOrder; st: Settings |
                   {l.name}
                   {l.name_ar && <div dir="rtl">{l.name_ar}</div>}
                   {l.modifiers.map((m) => (
-                    <div key={m.id} className="ps-2 text-[11px]">+ {m.name}{m.name_ar ? ` / ${m.name_ar}` : ""}</div>
+                    <div key={m.id} className="ps-2 text-2xs">+ {m.name}{m.name_ar ? ` / ${m.name_ar}` : ""}</div>
                   ))}
-                  {l.note && <div className="ps-2 text-[11px]">* {l.note}</div>}
+                  {l.note && <div className="ps-2 text-2xs">* {l.note}</div>}
                 </td>
                 <td className="num ps-1 text-end whitespace-nowrap">{Number(l.line_total).toFixed(2)}</td>
               </tr>

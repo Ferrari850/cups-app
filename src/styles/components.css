@@ -1,0 +1,463 @@
+/*
+ * Cups components: the shared building blocks every page uses. Each one reads its sizes from the
+ * density tokens (--control-h, --row-py, --cell-py) and its colors from the theme tokens, so one
+ * markup adapts to phone, tablet and computer, to light and dark, and to compact or touch density.
+ * React wrappers for the ones with structure live in src/components/ui.tsx (Badge, Notice, Field,
+ * Chips, DataTable, Meter, BarChart …). The live reference is the /design page.
+ */
+
+/* ---------- Surfaces ---------- */
+@utility card {
+  @apply rounded-card border border-line bg-surface shadow-card;
+  padding: var(--space-card);
+}
+/* A softer block inside a card. */
+@utility tile {
+  @apply rounded-lg bg-sunken p-3;
+}
+/* Records in one box split by hairlines. */
+@utility list {
+  @apply divide-y divide-line-soft overflow-hidden rounded-card border border-line bg-surface shadow-card;
+}
+/* Records as rows in one box, flowing into columns on wide screens. */
+@utility rows {
+  @apply grid overflow-hidden rounded-card border border-line bg-surface shadow-card;
+  & > * {
+    box-shadow: 0 1px 0 var(--color-line-soft), 1px 0 0 var(--color-line-soft);
+  }
+}
+/* Space between the blocks of a page: tighter on phones, roomier on big screens. */
+@utility stack {
+  @apply flex flex-col;
+  gap: var(--space-stack);
+}
+/* Page side padding that also clears the notch when a phone is turned sideways. */
+@utility px-safe {
+  padding-left: max(var(--space-gutter), env(safe-area-inset-left));
+  padding-right: max(var(--space-gutter), env(safe-area-inset-right));
+}
+
+/* ---------- Text ---------- */
+@utility h1 {
+  @apply text-title font-semibold tracking-[-0.015em] text-bean-900;
+}
+@utility h2 {
+  @apply text-base font-semibold text-bean-900;
+}
+/* Title of a panel or a list, in plain sentence case. */
+@utility eyebrow {
+  @apply text-label font-semibold text-bean-700;
+}
+@utility muted {
+  @apply text-sm text-bean-600;
+}
+
+/* ---------- Buttons ---------- */
+/* Hover tint where the device can hover, a quick press on every device, a clear disabled look.
+   Height and padding come from the density. */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-control font-semibold whitespace-nowrap select-none;
+  min-height: var(--control-h);
+  padding-inline: var(--control-px);
+  font-size: var(--text-sm);
+  transition-property: background-color, border-color, color, opacity, transform;
+  transition-duration: var(--duration-fast);
+  &:active:not(:disabled) {
+    transform: scale(var(--press-scale));
+    transition-duration: var(--duration-instant);
+  }
+  &:disabled,
+  &[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: var(--state-disabled-opacity);
+    filter: saturate(0.5);
+  }
+  &[aria-disabled="true"] {
+    pointer-events: none;
+  }
+}
+@utility btn-primary {
+  @apply btn bg-accent text-on-accent hover:bg-accent-strong active:bg-accent-strong;
+}
+@utility btn-secondary {
+  @apply btn border border-line bg-surface text-bean-800 hover:bg-hover active:bg-pressed;
+}
+@utility btn-ghost {
+  @apply btn text-bean-700 hover:bg-hover hover:text-bean-900 active:bg-pressed;
+}
+@utility btn-danger {
+  @apply btn border border-danger-line bg-surface text-danger-ink hover:bg-danger-soft active:bg-danger-soft;
+}
+@utility btn-danger-solid {
+  @apply btn bg-danger text-on-status hover:opacity-90;
+}
+/* Sizes: small stays 44px on a touch screen; large is for the one main action of a screen. */
+@utility btn-sm {
+  @apply rounded-chip text-xs;
+  min-height: var(--control-h-sm);
+  padding-inline: calc(var(--control-px) - 0.25rem);
+}
+@utility btn-lg {
+  @apply text-base;
+  min-height: max(var(--control-h), var(--tap-comfort));
+  padding-inline: calc(var(--control-px) + 0.5rem);
+}
+@utility icon-btn {
+  @apply inline-flex shrink-0 items-center justify-center rounded-control text-bean-700 hover:bg-hover hover:text-bean-900 active:bg-pressed;
+  width: max(var(--control-h), 2.25rem);
+  height: max(var(--control-h), 2.25rem);
+  transition-property: background-color, color, transform;
+  transition-duration: var(--duration-fast);
+  &:active {
+    transform: scale(0.9);
+    transition-duration: var(--duration-instant);
+  }
+}
+/* Segmented switch with one option picked, e.g. Upcoming | Past. */
+@utility seg {
+  @apply flex gap-0.5 rounded-control bg-bean-100 p-0.5 text-sm font-medium;
+}
+@utility seg-item {
+  @apply flex items-center justify-center rounded-md px-3 text-center text-bean-600 hover:text-bean-900 active:bg-bean-200/60;
+  min-height: var(--control-h-sm);
+  transition-property: background-color, color, box-shadow;
+  transition-duration: var(--duration-fast);
+}
+@utility seg-on {
+  @apply bg-raised text-bean-900 shadow-picked hover:text-bean-900;
+}
+/* Filter chips: a row of on/off filters above a list. */
+@utility chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-sm font-medium whitespace-nowrap text-bean-700 hover:bg-hover active:bg-pressed;
+  min-height: var(--control-h-sm);
+  transition-property: background-color, border-color, color;
+  transition-duration: var(--duration-fast);
+}
+@utility chip-on {
+  @apply border-accent bg-selected text-accent-ink hover:bg-selected;
+}
+
+/* ---------- Forms ---------- */
+@utility input {
+  @apply block w-full rounded-control border border-line bg-surface px-3 text-bean-900 outline-none placeholder:text-bean-500 hover:border-bean-300 focus:border-accent focus:ring-3 focus:ring-accent-soft disabled:cursor-not-allowed disabled:bg-sunken disabled:text-bean-500 aria-invalid:border-danger aria-invalid:focus:ring-danger-soft;
+  min-height: var(--control-h);
+  font-size: var(--control-text);
+  transition: border-color var(--duration-fast), box-shadow var(--duration-fast);
+  &:focus-visible {
+    outline: none;
+  }
+}
+@utility label {
+  @apply mb-1.5 block text-label font-medium text-bean-700;
+}
+@utility field-hint {
+  @apply mt-1 text-xs text-bean-600;
+}
+@utility field-error {
+  @apply mt-1 text-sm text-danger-ink;
+}
+
+/* ---------- Status ---------- */
+@utility badge {
+  @apply inline-flex items-center gap-1 rounded-chip px-1.5 py-0.5 text-xs font-medium whitespace-nowrap;
+}
+@utility badge-neutral {
+  @apply badge bg-bean-100 text-bean-700;
+}
+@utility badge-accent {
+  @apply badge bg-accent-soft text-accent-ink;
+}
+@utility badge-success {
+  @apply badge bg-success-muted text-success-ink;
+}
+@utility badge-warning {
+  @apply badge bg-warning-muted text-warning-ink;
+}
+@utility badge-danger {
+  @apply badge bg-danger-muted text-danger-ink;
+}
+@utility badge-info {
+  @apply badge bg-info-muted text-info-ink;
+}
+/* A counter on an icon (unread, items in a queue). */
+@utility count-dot {
+  @apply min-w-4 rounded-full bg-danger px-1 text-center text-micro leading-4 font-semibold text-on-status;
+}
+/* A message inside the page: saved, warning, error, tip. */
+@utility notice {
+  @apply rounded-xl px-3 py-2 text-sm;
+}
+@utility notice-success {
+  @apply notice bg-success-soft text-success-ink;
+}
+@utility notice-warning {
+  @apply notice bg-warning-soft text-warning-ink;
+}
+@utility notice-danger {
+  @apply notice bg-danger-soft text-danger-ink;
+}
+@utility notice-info {
+  @apply notice bg-info-soft text-info-ink;
+}
+
+/* ---------- Tables ---------- */
+/* Quiet headings, hairline rows, numbers lined up. Put `relative` on a row and `row-link` on its
+   main link to make the whole row clickable. Row height follows the density. */
+@utility tbl {
+  @apply w-full border-collapse text-sm;
+  & :where(th) {
+    @apply px-3 py-2 text-start text-xs font-medium whitespace-nowrap text-bean-600;
+  }
+  & :where(td) {
+    @apply border-t border-line-soft px-3 align-middle;
+    padding-block: var(--cell-py);
+  }
+  & :where(tbody tr) {
+    @apply hover:bg-hover active:bg-pressed;
+    transition: background-color var(--duration-fast);
+  }
+  & :where(th:first-child, td:first-child) {
+    @apply ps-4;
+  }
+  & :where(th:last-child, td:last-child) {
+    @apply pe-4;
+  }
+}
+@utility row-link {
+  @apply outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus;
+}
+@utility th {
+  @apply px-3 py-2 text-start text-xs font-medium text-bean-600;
+}
+
+/* ---------- Loading and feedback ---------- */
+@utility skeleton {
+  @apply rounded-md;
+  background: linear-gradient(90deg, var(--color-bean-100) 0%, var(--color-bean-50) 50%, var(--color-bean-100) 100%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+@utility pressable {
+  @apply active:bg-pressed;
+  transition: background-color var(--duration-fast), transform var(--duration-fast);
+  &:active {
+    transition-duration: var(--duration-instant);
+  }
+}
+
+/* ---------- Menus and dialogs ---------- */
+/* A dropdown or context menu: use as `menu glass-panel glass-raised`, rows as menu-item. */
+@utility menu {
+  @apply animate-drop-down rounded-panel p-1;
+}
+@utility menu-item {
+  @apply flex w-full items-center gap-2.5 rounded-lg px-3 text-start text-sm text-bean-800 hover:bg-hover active:bg-pressed;
+  min-height: var(--control-h);
+}
+
+/* ---------- Icons ---------- */
+@utility icon-xs {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+}
+@utility icon-sm {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+@utility icon-md {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+@utility icon-lg {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+@utility icon-xl {
+  width: var(--icon-xl);
+  height: var(--icon-xl);
+}
+
+/* Outside the layers on purpose: on narrow content these rules must win over the table's own
+   cell utilities (padding, borders, text-end). */
+  /*
+ * Adaptive table: one markup for every screen. Wide content shows a table; narrow content (under
+ * 48rem, i.e. phones and split screens) shows the same rows as a list. Mark cells with data-cell:
+ *   media    picture or avatar, at the start, both lines
+ *   title    the name, first line
+ *   lead     the main figure, end of first line
+ *   sub      second line, start          sub-end   second line, end
+ *   wide     only on wide screens
+ * Cells without data-cell are hidden on narrow screens unless they carry data-label, which then
+ * shows "Label: value" as an extra line. Category rows (<tr data-group>) become headings.
+ */
+@container (max-width: 47.99rem) {
+  .tbl-adaptive,
+  .tbl-adaptive > tbody {
+    display: block;
+  }
+  .tbl-adaptive > thead,
+  .tbl-adaptive td[data-cell="wide"],
+  .tbl-adaptive td:not([data-cell]):not([data-label]) {
+    display: none;
+  }
+  .tbl-adaptive > tbody > tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+    row-gap: 0.125rem;
+    align-items: center;
+    padding: var(--row-py) 1rem;
+    border-top: 1px solid var(--color-line-soft);
+  }
+  .tbl-adaptive > tbody:first-of-type > tr:first-child {
+    border-top: 0;
+  }
+  .tbl-adaptive > tbody > tr > td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: start;
+  }
+  .tbl-adaptive td[data-cell="media"] {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .tbl-adaptive td[data-cell="title"] {
+    grid-column: 2;
+    grid-row: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--text-md);
+  }
+  .tbl-adaptive td[data-cell="lead"] {
+    grid-column: 3;
+    grid-row: 1;
+    text-align: end;
+  }
+  .tbl-adaptive td[data-cell="sub"] {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: var(--text-sm);
+    color: var(--color-bean-600);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tbl-adaptive td[data-cell="sub-end"] {
+    grid-column: 3;
+    grid-row: 2;
+    text-align: end;
+    font-size: var(--text-sm);
+    color: var(--color-bean-600);
+  }
+  .tbl-adaptive td[data-label]:not([data-cell]) {
+    grid-column: 2 / -1;
+    font-size: var(--text-sm);
+    color: var(--color-bean-600);
+  }
+  .tbl-adaptive td[data-label]:not([data-cell])::before {
+    content: attr(data-label) " · ";
+  }
+  .tbl-adaptive tr:not(:has(td[data-cell="media"])) > td {
+    grid-column-start: 1;
+  }
+  .tbl-adaptive tr:not(:has(td[data-cell="media"])) > td[data-cell="title"],
+  .tbl-adaptive tr:not(:has(td[data-cell="media"])) > td[data-cell="sub"] {
+    grid-column: 1 / 3;
+  }
+  .tbl-adaptive tr:not(:has(td[data-cell="media"])) > td[data-cell="lead"],
+  .tbl-adaptive tr:not(:has(td[data-cell="media"])) > td[data-cell="sub-end"] {
+    grid-column: 3;
+  }
+  .tbl-adaptive tr:not(:has(td[data-cell="media"])) > td[data-label]:not([data-cell]) {
+    grid-column: 1 / -1;
+  }
+  .tbl-adaptive > tbody > tr[data-group] {
+    display: block;
+    padding: 0.625rem 1rem 0.25rem;
+    background: var(--color-sunken);
+  }
+  .tbl-adaptive > tbody > tr[data-group] > th {
+    display: block;
+    padding: 0;
+    background: none;
+  }
+}
+
+@layer components {
+  /* Glass, only for things floating above content. Starts solid; turns see-through only where
+     the browser can blur, the device is up to it (data-fx) and transparency is welcome. */
+  .glass-bar {
+    background-color: var(--color-page);
+  }
+  .glass-panel {
+    background-color: var(--color-surface);
+    box-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 1px 0 var(--glass-light), var(--shadow-float);
+  }
+  .glass-panel.glass-raised {
+    box-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 1px 0 var(--glass-light), var(--shadow-raised);
+  }
+  .scrim {
+    background-color: var(--scrim);
+  }
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    :root:not([data-fx="lite"]) .glass-bar {
+      background-color: var(--glass-bar);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      backdrop-filter: blur(20px) saturate(170%);
+    }
+    :root:not([data-fx="lite"]) .glass-panel {
+      background-color: var(--glass-panel);
+      -webkit-backdrop-filter: blur(24px) saturate(170%);
+      backdrop-filter: blur(24px) saturate(170%);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    :root .glass-bar {
+      background-color: var(--color-page) !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+    :root .glass-panel {
+      background-color: var(--color-surface) !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+  }
+
+  /* Select boxes get the same chevron as the rest of the app, on the reading-end side. */
+  select.input {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b857c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: 1.1rem;
+    background-position: right 0.8rem center;
+    padding-inline-end: 2.4rem;
+  }
+  [dir="rtl"] select.input {
+    background-position: left 0.8rem center;
+  }
+
+  /* Tooltip bubble drawn by components/tooltips.tsx for any element with data-tip. */
+  .tip {
+    position: fixed;
+    z-index: var(--z-tip);
+    max-width: 16rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-md);
+    background: var(--color-bean-900);
+    color: var(--color-page);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    line-height: 1.35;
+    pointer-events: none;
+    animation: var(--animate-fade-in);
+  }
+  .tip kbd {
+    margin-inline-start: 0.375rem;
+    font-family: inherit;
+    opacity: 0.65;
+  }
+}
