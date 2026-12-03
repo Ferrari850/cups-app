@@ -7,7 +7,7 @@ type V201 = ReturnType<typeof vat201>;
 
 function Line({ label, value, strong, sub, negative }: { label: React.ReactNode; value: string; strong?: boolean; sub?: boolean; negative?: boolean }) {
   return (
-    <tr className={`border-t border-bean-100 ${strong ? "font-bold" : ""}`}>
+    <tr className={`border-t border-line-soft ${strong ? "font-bold" : ""}`}>
       <td className={`py-1.5 ${sub ? "ps-4 text-bean-600" : ""}`}>{label}</td>
       <td className={`num py-1.5 text-end ${negative ? "text-bean-600" : ""}`}>{value}</td>
     </tr>
@@ -43,7 +43,7 @@ export function PnlTable({ pl, t, locale }: { pl: PL; t: Dict; locale: Locale })
         <Line label={t.totalExpenses} value={neg(pl.opexTotal)} />
         <tr className="border-t-2 border-bean-300 text-base font-semibold">
           <td className="py-2">{t.netProfit}</td>
-          <td className={`num py-2 text-end ${pl.netProfit < 0 ? "text-red-700" : ""}`}>{a(pl.netProfit)}</td>
+          <td className={`num py-2 text-end ${pl.netProfit < 0 ? "text-danger-ink" : ""}`}>{a(pl.netProfit)}</td>
         </tr>
         <Line label={t.netMargin} value={pct(pl.netMargin)} sub />
       </tbody>
@@ -56,7 +56,7 @@ export function Vat201Table({ v, t, locale }: { v: V201; t: Dict; locale: Locale
   const nf = new Intl.NumberFormat(locale === "ar" ? "ar-AE-u-nu-latn" : "en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const a = (x: number) => nf.format(x);
   const Row = ({ box, label, amount, vat, strong }: { box: string; label: string; amount?: number; vat?: number; strong?: boolean }) => (
-    <tr className={`border-t border-bean-100 align-top ${strong ? "font-bold" : ""}`}>
+    <tr className={`border-t border-line-soft align-top ${strong ? "font-bold" : ""}`}>
       <td className="num w-7 py-1.5 pe-1 text-xs text-bean-500">{box}</td>
       <td className="py-1.5 pe-2">{label}</td>
       <td className="num py-1.5 text-end whitespace-nowrap">{amount == null ? "" : a(amount)}</td>
@@ -93,7 +93,7 @@ export function Vat201Table({ v, t, locale }: { v: V201; t: Dict; locale: Locale
           <tr className="border-t-2 border-bean-300 align-top text-base font-semibold">
             <td className="num py-2 pe-1 text-xs text-bean-500">14</td>
             <td colSpan={2} className="py-2">{t.vatBox14}</td>
-            <td className={`num py-2 ps-3 text-end whitespace-nowrap ${v.box14 < 0 ? "text-green-700" : ""}`}>{a(v.box14)}</td>
+            <td className={`num py-2 ps-3 text-end whitespace-nowrap ${v.box14 < 0 ? "text-success-ink" : ""}`}>{a(v.box14)}</td>
           </tr>
         </tbody>
       </table>

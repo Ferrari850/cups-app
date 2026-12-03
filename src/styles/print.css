@@ -1,0 +1,66 @@
+/* Receipts on the POS thermal printer. Print-only values: real paper sizes and pure black. */
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 3mm;
+  }
+  body {
+    background: #fff;
+  }
+}
+
+/* The receipt itself: 72 mm is what an 80 mm thermal printer actually prints (576 dots).
+   Black, bold-ish text: thermal heads print thin grey strokes faintly. The page height is
+   set to the receipt's length when printing (print-button.tsx), so no paper is wasted. */
+.receipt {
+  font-family: "Plus Jakarta Sans Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  width: 72mm;
+  margin: 0 auto;
+  padding: 3mm 0 6mm;
+  background: #fff;
+  color: #000;
+  font-size: 12.5px;
+  line-height: 1.35;
+  font-weight: 500;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.receipt b,
+.receipt .font-bold,
+.receipt .font-extrabold {
+  font-weight: 800;
+}
+@media screen {
+  .receipt {
+    padding-inline: 3mm;
+    width: 78mm;
+    box-shadow: 0 1px 6px rgb(0 0 0 / 0.15);
+  }
+}
+.receipt-tail {
+  position: relative;
+  height: var(--tail, 0mm);
+}
+.receipt-tail::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  background: #000;
+}
+@media screen {
+  .receipt-tail {
+    display: none;
+  }
+}
+@media print {
+  /* Fill whatever width the printer's paper is (80 mm, or 72 mm printable on some drivers). */
+  .receipt {
+    width: auto;
+    margin: 0;
+    padding: 0 2mm;
+  }
+}
+

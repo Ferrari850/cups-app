@@ -39,13 +39,27 @@ const paths = {
   sidebar: "M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM9 4v16",
   x: "M6 6l12 12M18 6 6 18",
   check: "m5 12 5 5 9-10",
+  palette: "M12 21a9 9 0 1 1 9-9c0 2-1.5 3-3.5 3H16a2 2 0 0 0-1.4 3.4A1.5 1.5 0 0 1 13.5 21zM7.5 11h.01M10 7h.01M15 7.5h.01M17.5 11h.01",
 } as const;
 
 export type IconName = keyof typeof paths;
 
-export function Icon({ name, className = "h-5 w-5" }: { name: IconName; className?: string }) {
+export type IconSize = "xs" | "sm" | "md" | "lg" | "xl";
+const SIZE: Record<IconSize, string> = { xs: "icon-xs", sm: "icon-sm", md: "icon-md", lg: "icon-lg", xl: "icon-xl" };
+
+/** Line icon from the Cups set. Sizes come from the icon tokens: xs 14, sm 16, md 20, lg 24, xl 32. */
+export function Icon({ name, size = "md", className = "" }: { name: IconName; size?: IconSize; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      style={{ strokeWidth: "var(--icon-stroke)" }}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={`${SIZE[size]} ${className}`.trim()}
+      aria-hidden
+    >
       <path d={paths[name]} />
     </svg>
   );

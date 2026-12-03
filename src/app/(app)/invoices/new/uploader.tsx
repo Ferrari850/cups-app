@@ -88,7 +88,7 @@ export default function Uploader({ t }: { t: Dict }) {
   if (busy)
     return (
       <div className="card flex flex-col items-center gap-4 py-12 text-center">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-bean-200 border-t-accent" />
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-line border-t-accent" />
         <p className="font-medium">{busy === "upload" ? t.uploading : t.reading}</p>
       </div>
     );
@@ -100,10 +100,10 @@ export default function Uploader({ t }: { t: Dict }) {
 
       <div className="grid grid-cols-2 gap-2">
         <button className="btn-primary flex-col py-6 text-base" onClick={() => cameraRef.current?.click()}>
-          <Icon name="camera" className="h-6 w-6" /> {pages.length ? t.addPage : t.takePhoto}
+          <Icon size="lg" name="camera" /> {pages.length ? t.addPage : t.takePhoto}
         </button>
         <button className="btn-secondary h-auto flex-col py-6 text-base" onClick={() => filesRef.current?.click()}>
-          <Icon name="receipt" className="h-6 w-6" /> {t.choosePhotos}
+          <Icon size="lg" name="receipt" /> {t.choosePhotos}
         </button>
       </div>
 
@@ -121,8 +121,8 @@ export default function Uploader({ t }: { t: Dict }) {
                 ) : (
                   <div className="flex aspect-[3/4] items-center justify-center p-2 text-center text-xs">{p.name}</div>
                 )}
-                <span className="absolute start-1 top-1 rounded-full bg-black/60 px-2 text-xs text-white">{i + 1}</span>
-                <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/50 text-white">
+                <span className="absolute start-1 top-1 rounded-full bg-overlay px-2 text-xs text-on-overlay">{i + 1}</span>
+                <div className="absolute inset-x-0 bottom-0 flex justify-between bg-overlay text-on-overlay">
                   <button className="px-2 py-1" onClick={() => move(i, -1)} aria-label="earlier">‹</button>
                   <button className="px-2 py-1" onClick={() => setPages((ps) => ps.filter((_, j) => j !== i))} aria-label={t.delete}>✕</button>
                   <button className="px-2 py-1" onClick={() => move(i, 1)} aria-label="later">›</button>
@@ -130,7 +130,7 @@ export default function Uploader({ t }: { t: Dict }) {
               </li>
             ))}
           </ul>
-          {error && <p className="text-sm text-red-700">{error}</p>}
+          {error && <p className="field-error" role="alert">{error}</p>}
           <button className="btn-primary w-full py-4 text-base" onClick={submit}>
             {t.readInvoice} →
           </button>

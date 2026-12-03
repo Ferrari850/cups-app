@@ -52,7 +52,7 @@ export default async function FinancePrint({ searchParams }: { searchParams: Pro
           </thead>
           <tbody>
             {rep.by_channel.map((c) => (
-              <tr key={c.code} className="border-t border-bean-100">
+              <tr key={c.code} className="border-t border-line-soft">
                 <td className="py-1">{localName(c, locale)}</td>
                 <td className="num text-end">{c.orders}</td>
                 <td className="num text-end">{a(c.gross)}</td>
@@ -74,7 +74,7 @@ export default async function FinancePrint({ searchParams }: { searchParams: Pro
           </thead>
           <tbody>
             {rep.purchases.map((p) => (
-              <tr key={p.id} className="border-t border-bean-100">
+              <tr key={p.id} className="border-t border-line-soft">
                 <td className="num py-1">{p.date}</td><td>{p.supplier}</td><td className="num">{p.supplier_trn ?? ""}</td><td className="num">{p.invoice_number ?? ""}</td>
                 <td className="num text-end">{a(p.net)}</td><td className="num text-end">{a(p.vat)}</td><td className="num text-end">{a(p.total)}</td>
               </tr>
@@ -90,7 +90,7 @@ export default async function FinancePrint({ searchParams }: { searchParams: Pro
           </thead>
           <tbody>
             {rep.expenses.map((e) => (
-              <tr key={e.id} className="border-t border-bean-100">
+              <tr key={e.id} className="border-t border-line-soft">
                 <td className="num py-1">{e.expense_date}</td><td>{t[`cat_${e.category}`]}</td><td>{e.payee ?? ""}</td><td className="num">{e.payee_trn ?? ""}</td>
                 <td className="num text-end">{a(e.amount)}</td><td className="num text-end">{e.has_tax_invoice ? a(e.vat) : `(${a(e.vat)})`}</td>
               </tr>
@@ -99,7 +99,7 @@ export default async function FinancePrint({ searchParams }: { searchParams: Pro
         </table>
       </Section>
 
-      <p className="mt-6 border-t border-bean-200 pt-3 text-xs text-bean-600">{t.finDisclaimer}</p>
+      <p className="mt-6 border-t border-line pt-3 text-xs text-bean-600">{t.finDisclaimer}</p>
     </main>
   );
 }

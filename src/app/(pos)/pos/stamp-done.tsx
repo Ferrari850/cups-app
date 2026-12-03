@@ -39,7 +39,7 @@ export default function StampDone({
       <div className="flex justify-center">
         <StampDots filled={placed.card_stamps} total={placed.per_reward} size="sm" />
       </div>
-      {freeDrinks(placed) > 0 && <p className="text-sm font-semibold text-green-800">{t.freeDrinksLeft.replace("{n}", String(freeDrinks(placed)))}</p>}
+      {freeDrinks(placed) > 0 && <p className="text-sm font-semibold text-success-ink">{t.freeDrinksLeft.replace("{n}", String(freeDrinks(placed)))}</p>}
       {placed.new && <p className="text-sm">{t.stampJoined}</p>}
       <CardQr t={t} customerId={placed.id} />
     </div>

@@ -8,7 +8,8 @@ import { useEffect, useRef, useState } from "react";
  * or at once on keyboard focus. Never on touch, and never the only way to learn what a control
  * does: the same text is also the control's accessible name or visible elsewhere.
  * `data-tip-side="end"` puts it beside the element (for the icon rail); default is below.
- * `data-tip-keys="Ctrl K"` adds a keyboard shortcut hint. `data-tip-wide` = only on md rail (<lg).
+ * `data-tip-keys="Ctrl K"` adds a keyboard shortcut hint. `data-tip-auto` shows it only while the
+ * element's [data-nav-label] is hidden (the icon rail).
  */
 export default function Tooltips() {
   const [tip, setTip] = useState<{ text: string; keys?: string; x: number; y: number; side: "end" | "below" } | null>(null);
@@ -17,7 +18,11 @@ export default function Tooltips() {
   useEffect(() => {
     const target = (e: Event) => (e.target instanceof Element ? (e.target.closest("[data-tip]") as HTMLElement | null) : null);
     const show = (el: HTMLElement) => {
-      if (el.dataset.tipRail !== undefined && window.matchMedia("(min-width: 1024px)").matches) return;
+      // data-tip-auto: only while the element's own name is hidden (icon rail, compact menu).
+      if (el.dataset.tipAuto !== undefined) {
+        const name = el.querySelector<HTMLElement>("[data-nav-label]");
+        if (name && getComputedStyle(name).display !== "none") return;
+      }
       const r = el.getBoundingClientRect();
       const rtl = document.documentElement.dir === "rtl";
       const side = el.dataset.tipSide === "end" ? "end" : "below";

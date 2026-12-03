@@ -42,8 +42,8 @@ export default async function PrepSection({ item, sp }: { item: Item; sp: { err?
   return (
     <>
       <p className="muted mb-4 text-sm">{t.homemadeHint}</p>
-      {sp.err === "cycle" && <p className="card mb-3 text-red-700">{t.prepCycle}</p>}
-      {sp.batch && <p className="card mb-3 text-green-700">✓ {t.batchSaved}</p>}
+      {sp.err === "cycle" && <p className="notice-danger mb-3">{t.prepCycle}</p>}
+      {sp.batch && <p className="notice-success mb-3">✓ {t.batchSaved}</p>}
 
       <form action={setPrepSettings} className="card mb-4 space-y-3">
         <input type="hidden" name="id" value={id} />
@@ -52,7 +52,7 @@ export default async function PrepSection({ item, sp }: { item: Item; sp: { err?
           <input name="batch_yield" defaultValue={item.batch_yield ?? ""} inputMode="decimal" required className="input num min-h-9 w-28" />
           {unitLabel(item.base_unit)}
         </div>
-        {!yieldQty && <p className="text-sm text-amber-800">{t.setYieldFirst}</p>}
+        {!yieldQty && <p className="text-sm text-warning-ink">{t.setYieldFirst}</p>}
         <fieldset className="space-y-1.5 text-sm">
           <legend className="eyebrow mb-1">{t.stockMode}</legend>
           <label className="flex items-start gap-2">
@@ -105,8 +105,8 @@ export default async function PrepSection({ item, sp }: { item: Item; sp: { err?
                 <span className="text-sm">{unitLabel(l.items?.base_unit)}</span>
                 <input name="waste_pct" defaultValue={l.waste_pct || ""} inputMode="decimal" placeholder={t.waste} className="input num min-h-9 w-20" />
                 <SubmitButton className="btn-secondary btn-sm">✓</SubmitButton>
-                <button formAction={deletePrepLine} className="ms-auto p-1 text-bean-300 hover:text-red-600" aria-label={t.delete}>
-                  <Icon name="trash" className="h-4 w-4" />
+                <button formAction={deletePrepLine} className="ms-auto p-1 text-bean-300 hover:text-danger-ink" aria-label={t.delete}>
+                  <Icon size="sm" name="trash" />
                 </button>
               </form>
             </li>
@@ -122,7 +122,7 @@ export default async function PrepSection({ item, sp }: { item: Item; sp: { err?
               <span className="num font-semibold">{fmtAED((batchCost / yieldQty) * mult, locale)} / {per}</span>
             </div>
           )}
-          {missing && <p className="text-amber-800">{t.missingPrices}</p>}
+          {missing && <p className="text-warning-ink">{t.missingPrices}</p>}
         </div>
       )}
 
@@ -131,7 +131,7 @@ export default async function PrepSection({ item, sp }: { item: Item; sp: { err?
           <input type="hidden" name="id" value={id} />
           <div className="flex items-center justify-between gap-2">
             <span className="font-bold">{t.madeBatch}</span>
-            <span className={`num text-sm font-semibold ${onHand < 0 ? "text-red-700" : "text-bean-600"}`}>{t.stock}: {qtyText(onHand, item.base_unit)}</span>
+            <span className={`num text-sm font-semibold ${onHand < 0 ? "text-danger-ink" : "text-bean-600"}`}>{t.stock}: {qtyText(onHand, item.base_unit)}</span>
           </div>
           <p className="muted text-xs">{t.madeBatchHint}</p>
           <div className="flex items-center gap-2 text-sm">

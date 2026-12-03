@@ -70,20 +70,20 @@ export default function OfflineOrders({ t, locale, isManager }: { t: Labels; loc
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${stuck ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-800"}`}
+        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${stuck ? "bg-danger-muted text-danger-ink" : "bg-warning-muted text-warning-ink"}`}
       >
-        <span className={`h-2 w-2 rounded-full ${stuck ? "bg-red-600" : "animate-pulse bg-amber-600"}`} />
+        <span className={`h-2 w-2 rounded-full ${stuck ? "bg-danger" : "animate-pulse bg-warning"}`} />
         <span className="num">
           {[waiting && t.offlineWaiting.replace("{n}", String(waiting)), stuck && t.offlineStuck.replace("{n}", String(stuck))].filter(Boolean).join(" · ")}
         </span>
       </button>
       {open && (
-        <div className="absolute end-0 top-full z-50 mt-2 w-[min(22rem,calc(100vw-1.5rem))] glass-panel rounded-2xl p-3 text-sm">
+        <div className="absolute end-0 top-full z-(--z-drawer) mt-2 w-[min(22rem,calc(100vw-1.5rem))] glass-panel rounded-2xl p-3 text-sm">
           <div className="font-bold">{t.offlineTitle}</div>
           <p className="muted mb-2 text-xs">{t.offlineHint}</p>
           <ul className="max-h-[50dvh] space-y-1.5 overflow-y-auto">
             {list.map((o) => (
-              <li key={o.ref} className={`rounded-xl px-2.5 py-2 ${o.stuck ? "bg-red-50" : "bg-bean-50"}`}>
+              <li key={o.ref} className={`rounded-xl px-2.5 py-2 ${o.stuck ? "bg-danger-soft" : "bg-bean-50"}`}>
                 <div className="flex items-center justify-between gap-2">
                   <span className="num font-bold">L{o.localNo}</span>
                   <span className="num muted text-xs">
@@ -92,7 +92,7 @@ export default function OfflineOrders({ t, locale, isManager }: { t: Labels; loc
                   </span>
                   <span className="num font-bold">{fmtAED(Number(o.receipt.total), locale)}</span>
                 </div>
-                {o.error && o.stuck && <div className="mt-1 break-words text-xs text-red-700">{o.error}</div>}
+                {o.error && o.stuck && <div className="mt-1 break-words text-xs text-danger-ink">{o.error}</div>}
                 {o.stuck && (
                   <div className="mt-1.5 flex gap-2">
                     <button type="button" className="btn-secondary btn-sm" onClick={() => (retrySaved(o.ref), sendNow())}>
@@ -101,7 +101,7 @@ export default function OfflineOrders({ t, locale, isManager }: { t: Labels; loc
                     {isManager && (
                       <button
                         type="button"
-                        className="btn-sm ms-auto rounded-xl px-2 font-semibold text-red-700"
+                        className="btn-sm ms-auto rounded-xl px-2 font-semibold text-danger-ink"
                         onClick={() => confirm(t.offlineRemoveConfirm) && removeSaved(o.ref)}
                       >
                         {t.offlineRemove}

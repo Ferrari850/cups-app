@@ -15,6 +15,7 @@ import { getLocale } from "@/lib/session";
 import Toaster from "@/components/toaster";
 import Tooltips from "@/components/tooltips";
 import FxProbe from "@/components/fx-probe";
+import { themeColors } from "@/lib/design-tokens";
 
 // Before the first paint: solid surfaces instead of frosted glass on low-power devices, data saver,
 // or when a slow device was seen recently (fx-probe.tsx). Glass stays on everywhere else.
@@ -29,8 +30,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f5f3" },
-    { media: "(prefers-color-scheme: dark)", color: "#121110" },
+    { media: "(prefers-color-scheme: light)", color: themeColors.light },
+    { media: "(prefers-color-scheme: dark)", color: themeColors.dark },
   ],
   width: "device-width",
   initialScale: 1,
@@ -41,11 +42,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const [locale, jar] = await Promise.all([getLocale(), cookies()]);
   // Light or dark as picked on this device; no cookie means follow the phone's setting.
   const theme = jar.get("theme")?.value;
+  // Compact, standard or touch-sized controls as picked on this device; none means by input type.
+  const density = jar.get("density")?.value;
   return (
     <html
       lang={locale}
       dir={locale === "ar" ? "rtl" : "ltr"}
       data-theme={theme === "light" || theme === "dark" ? theme : undefined}
+      data-density={density === "compact" || density === "standard" || density === "touch" ? density : undefined}
       suppressHydrationWarning
     >
       <head>

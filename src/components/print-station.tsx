@@ -86,8 +86,8 @@ export default function PrintStation({ label }: { label: string }) {
 
   if (!on) return null;
   return (
-    <span className="hidden items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-xs font-bold text-green-800 sm:inline-flex" title={label}>
-      <span className="h-2 w-2 rounded-full bg-green-600" /> {label}
+    <span className="notice-success hidden items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold sm:inline-flex" title={label}>
+      <span className="h-2 w-2 rounded-full bg-success" /> {label}
       {count > 0 && <span className="num">· {count}</span>}
     </span>
   );

@@ -62,7 +62,7 @@ export default function BulkPhotos({ items, labels }: { items: Item[]; labels: L
               {unmatched.length > 0 && (
                 <>
                   {" · "}
-                  <b className="num text-amber-700">{unmatched.length}</b> {labels.unmatched}: {unmatched.map((u) => u.file.name).join(", ")}
+                  <b className="num text-warning-ink">{unmatched.length}</b> {labels.unmatched}: {unmatched.map((u) => u.file.name).join(", ")}
                 </>
               )}
             </p>
@@ -75,7 +75,7 @@ export default function BulkPhotos({ items, labels }: { items: Item[]; labels: L
           <p className="text-sm">
             {progress.done < progress.total ? `${labels.uploading} ${progress.done}/${progress.total}` : `✓ ${labels.done} ${progress.done - progress.errors.length}/${progress.total}`}
             {progress.errors.map((e) => (
-              <span key={e} className="block text-red-700">{e}</span>
+              <span key={e} className="block text-danger-ink">{e}</span>
             ))}
           </p>
         )}

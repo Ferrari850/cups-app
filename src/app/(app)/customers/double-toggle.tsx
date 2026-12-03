@@ -12,7 +12,7 @@ export default function DoubleToggle({ on, label, hint }: { on: boolean; label: 
         <span className="block font-semibold">{label}</span>
         <span className="block text-xs text-bean-600">{hint}</span>
       </span>
-      {on && <span className="badge bg-green-100 text-green-800">×2</span>}
+      {on && <span className="badge-success">×2</span>}
     </label>
   );
 }

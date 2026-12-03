@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireManager } from "@/lib/session";
 import { fmtAED, fmtDate } from "@/lib/format";
 import { localName } from "@/lib/i18n";
-import { Empty, PageHeader, RowLink } from "@/components/ui";
+import { Badge, DataTable, Empty, PageHeader } from "@/components/ui";
 import { createItem } from "./actions";
 
 export default async function ItemsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -48,54 +48,33 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
       </details>
       </div>
       {items.length ? (
-        <>
-        <div className="hidden overflow-hidden rounded-2xl border border-bean-200 bg-surface shadow-card @3xl:block">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th>{t.name}</th>
-                <th>{t.category}</th>
-                <th className="text-end">{t.colUnitCost}</th>
-                <th>{t.lastUpdated}</th>
+        <DataTable>
+          <thead>
+            <tr>
+              <th>{t.name}</th>
+              <th>{t.category}</th>
+              <th className="text-end">{t.colUnitCost}</th>
+              <th>{t.lastUpdated}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((i) => (
+              <tr key={i.id} className="relative">
+                <td data-cell="title" className="font-medium">
+                  <Link href={`/items/${i.id}`} className="row-link">{localName(i, locale)}</Link>
+                  {i.is_prep && <Badge tone="accent" className="ms-2">{t.homemade}</Badge>}
+                  {i.is_packaging && <Badge className="ms-2">{t.packaging}</Badge>}
+                </td>
+                <td data-cell="sub" className="text-bean-700">
+                  {i.category ?? "–"}
+                  {i.unit_cost_at && <span className="@3xl:hidden"> · {fmtDate(i.unit_cost_at, locale)}</span>}
+                </td>
+                <td data-cell="lead" className={`num text-end ${i.unit_cost == null ? "text-warning-ink" : ""}`}>{unitCost(i)}</td>
+                <td data-cell="wide" className="num text-bean-600">{i.unit_cost_at ? fmtDate(i.unit_cost_at, locale) : "–"}</td>
               </tr>
-            </thead>
-            <tbody>
-              {items.map((i) => (
-                <tr key={i.id} className="relative">
-                  <td className="font-medium">
-                    <Link href={`/items/${i.id}`} className="row-link">{localName(i, locale)}</Link>
-                    {i.is_prep && <span className="badge ms-2 bg-accent-soft text-accent-ink">{t.homemade}</span>}
-                    {i.is_packaging && <span className="badge ms-2 bg-bean-100 text-bean-700">{t.packaging}</span>}
-                  </td>
-                  <td className="text-bean-700">{i.category ?? "–"}</td>
-                  <td className={`num text-end ${i.unit_cost == null ? "text-amber-700" : ""}`}>{unitCost(i)}</td>
-                  <td className="num text-bean-600">{i.unit_cost_at ? fmtDate(i.unit_cost_at, locale) : "–"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <ul className="rows @3xl:hidden">
-          {items.map((i) => (
-            <li key={i.id}>
-              <RowLink href={`/items/${i.id}`}>
-                <div className="flex justify-between gap-2">
-                  <span className="truncate font-medium">
-                    {localName(i, locale)}
-                    {i.is_prep && <span className="badge ms-2 bg-accent-soft text-accent-ink">{t.homemade}</span>}
-                    {i.is_packaging && <span className="badge ms-2 bg-bean-100 text-bean-700">{t.packaging}</span>}
-                  </span>
-                  <span className={`num shrink-0 ${i.unit_cost == null ? "text-amber-700" : ""}`}>{unitCost(i)}</span>
-                </div>
-                <div className="muted">
-                  {i.category}
-                  {i.unit_cost_at && ` · ${t.lastUpdated} ${fmtDate(i.unit_cost_at, locale)}`}
-                </div>
-              </RowLink>
-            </li>
-          ))}
-        </ul>
-        </>
+            ))}
+          </tbody>
+        </DataTable>
       ) : (
         q ? <Empty>{t.none}</Empty> : <Empty icon="leaf" title={t.emptyItemsTitle} action={{ href: "/invoices/new", label: t.emptyItemsAdd, icon: "plus" }}>{t.emptyItems}</Empty>
       )}

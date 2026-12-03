@@ -36,11 +36,11 @@ export default async function DrawerPage({ searchParams }: { searchParams: Promi
   return (
     <div className="mx-auto max-w-xl space-y-3">
       {sp.diff != null && (
-        <p className={`card text-lg font-bold ${Number(sp.diff) === 0 ? "text-green-700" : "text-amber-800"}`}>
+        <p className={`card text-lg font-bold ${Number(sp.diff) === 0 ? "text-success-ink" : "text-warning-ink"}`}>
           {t.drawerClosed}: {Number(sp.diff) === 0 ? t.drawerExact : `${Number(sp.diff) > 0 ? t.drawerOver : t.drawerShort} ${fmtAED(Math.abs(Number(sp.diff)), locale)}`}
         </p>
       )}
-      {sp.err && <p className="card text-red-700">{sp.err}</p>}
+      {sp.err && <p className="notice-danger">{sp.err}</p>}
       {open ? (
         <div className="card space-y-3">
           <h1 className="h2">{t.drawerOpen}</h1>
@@ -74,7 +74,7 @@ export default async function DrawerPage({ searchParams }: { searchParams: Promi
       {(recent ?? []).length > 0 && (
         <section className="card">
           <h2 className="eyebrow mb-2">{t.pastDrawers}</h2>
-          <ul className="divide-y divide-bean-100 text-sm">
+          <ul className="divide-y divide-line-soft text-sm">
             {(recent ?? []).map((r) => {
               const diff = Number(r.counted_cash) - Number(r.expected_cash);
               return (
@@ -85,7 +85,7 @@ export default async function DrawerPage({ searchParams }: { searchParams: Promi
                   </div>
                   <div className="text-end">
                     <div className="num">{fmtAED(r.counted_cash, locale)}</div>
-                    <div className={`num text-xs font-bold ${diff === 0 ? "text-green-700" : "text-amber-800"}`}>{diff > 0 ? "+" : ""}{diff.toFixed(2)}</div>
+                    <div className={`num text-xs font-bold ${diff === 0 ? "text-success-ink" : "text-warning-ink"}`}>{diff > 0 ? "+" : ""}{diff.toFixed(2)}</div>
                   </div>
                 </li>
               );

@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 const Step = ({ n, done, title, children }: { n: number; done: boolean; title: string; children: React.ReactNode }) => (
   <div className="flex gap-3">
-    <span className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm font-bold ${done ? "bg-green-600 text-white" : "bg-accent-soft text-accent-ink"}`}>
+    <span className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm font-bold ${done ? "bg-success text-on-status" : "bg-accent-soft text-accent-ink"}`}>
       {done ? "✓" : n}
     </span>
     <div className="min-w-0 flex-1 space-y-2">
@@ -45,9 +45,9 @@ export default async function WalletSettings({ searchParams }: { searchParams: P
   return (
     <>
       <PageHeader title={t.walletCard} back="/settings#stamps" />
-      {sp.ok && <p className="card mb-3 text-green-700">✓ {t.saved}</p>}
+      {sp.ok && <p className="notice-success mb-3">✓ {t.saved}</p>}
       {err && (
-        <p className="card mb-3 text-red-700">
+        <p className="notice-danger mb-3">
           {err}
           {sp.detail && <span className="mt-1 block text-xs">{sp.detail}</span>}
         </p>
@@ -57,7 +57,7 @@ export default async function WalletSettings({ searchParams }: { searchParams: P
       <div className="grid gap-3 lg:grid-cols-2">
         <section id="apple" className="card scroll-mt-24 space-y-4">
           <h2 className="eyebrow">
-            Apple Wallet {apple ? <span className="text-green-700">· ✓ {t.walletReady}</span> : null}
+            Apple Wallet {apple ? <span className="text-success-ink">· ✓ {t.walletReady}</span> : null}
           </h2>
 
           <Step n={1} done={!!(cfg.apple_team_id && cfg.apple_pass_type_id)} title={t.walletStepIds}>
@@ -104,12 +104,12 @@ export default async function WalletSettings({ searchParams }: { searchParams: P
               <SubmitButton className="btn-secondary btn-sm">{t.walletUpload}</SubmitButton>
             </form>
           </Step>
-          {apple && <p className="text-sm text-green-700">✓ {t.walletIphonesCount.replace("{n}", String(reg.count ?? 0))}</p>}
+          {apple && <p className="text-sm text-success-ink">✓ {t.walletIphonesCount.replace("{n}", String(reg.count ?? 0))}</p>}
         </section>
 
         <section id="google" className="card scroll-mt-24 space-y-3">
           <h2 className="eyebrow">
-            Google Wallet {google ? <span className="text-green-700">· ✓ {t.walletReady}</span> : null}
+            Google Wallet {google ? <span className="text-success-ink">· ✓ {t.walletReady}</span> : null}
           </h2>
           <p className="muted text-xs">{t.walletGoogleHint}</p>
           <form action={saveGoogle} className="space-y-2">
@@ -124,7 +124,7 @@ export default async function WalletSettings({ searchParams }: { searchParams: P
             </label>
             <SubmitButton className="btn-secondary btn-sm">{t.walletGoogleSave}</SubmitButton>
           </form>
-          {google && <p className="text-sm text-green-700">✓ {t.walletGoogleCount.replace("{n}", String(goo.count ?? 0))}</p>}
+          {google && <p className="text-sm text-success-ink">✓ {t.walletGoogleCount.replace("{n}", String(goo.count ?? 0))}</p>}
         </section>
 
         {(apple || google) && (

@@ -6,7 +6,7 @@ import { localName } from "@/lib/i18n";
 import { Empty, PageHeader } from "@/components/ui";
 
 async function dismiss(form: FormData) {
-  "use server";
+ "use server";
   const { supabase } = await requireManager();
   const id = String(form.get("id"));
   const q = supabase.from("price_alerts").update({ dismissed_at: new Date().toISOString() }).is("dismissed_at", null);
@@ -68,7 +68,7 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
                   <Link href={`/items/${a.item_id}`} className="font-semibold underline-offset-2 hover:underline">
                     {a.items ? localName(a.items, locale) : "?"}
                   </Link>
-                  <span className={`badge num text-sm ${up ? "bg-red-100 text-red-800" : "bg-green-100 text-green-800"}`}>
+                  <span className={`badge num text-sm ${up ? "bg-danger-muted text-danger-ink" : "bg-success-muted text-success-ink"}`}>
                     {up ? "▲ +" : "▼ "}{a.change_pct}%
                   </span>
                 </div>

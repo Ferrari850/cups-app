@@ -50,7 +50,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
         {item.unit_cost_at && <div className="muted">{t.lastUpdated} {fmtDate(item.unit_cost_at, locale, { year: "numeric" })}</div>}
         {path && (
           <svg viewBox="0 0 300 60" className="mt-3 h-16 w-full" preserveAspectRatio="none" style={{ direction: "ltr" }}>
-            <polyline points={path} fill="none" stroke="#8a5a2e" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+            <polyline points={path} fill="none" className="stroke-chart-1" strokeWidth="2" vectorEffect="non-scaling-stroke" />
           </svg>
         )}
       </div>
@@ -58,7 +58,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
       {isPrep && <PrepSection item={item} sp={sp} />}
 
       {(!isPrep || history.length > 0) && <h2 className="eyebrow mb-2.5 px-1">{t.priceHistory}</h2>}
-      {(!isPrep || history.length > 0) && <ul className="card mb-4 divide-y divide-bean-100 p-0">
+      {(!isPrep || history.length > 0) && <ul className="card mb-4 divide-y divide-line-soft p-0">
         {history.map((h, i) => {
           const prev = history[i + 1];
           const pct = prev ? ((h.unit_cost - prev.unit_cost) / prev.unit_cost) * 100 : 0;
@@ -71,7 +71,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
               <div className="num text-end">
                 <div className="font-medium">{fmtAED(h.unit_cost * mult, locale)} / {per}</div>
                 {Math.abs(pct) >= 0.5 && (
-                  <div className={pct > 0 ? "text-red-700" : "text-green-700"}>{pct > 0 ? "▲ +" : "▼ "}{pct.toFixed(1)}%</div>
+                  <div className={pct > 0 ? "text-danger-ink" : "text-success-ink"}>{pct > 0 ? "▲ +" : "▼ "}{pct.toFixed(1)}%</div>
                 )}
                 {h.invoice_id && <Link href={`/invoices/${h.invoice_id}`} className="text-xs text-bean-500 underline">{h.invoice_unit_price} / {h.invoice_unit}</Link>}
               </div>

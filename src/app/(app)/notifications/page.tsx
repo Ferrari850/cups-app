@@ -6,7 +6,7 @@ import type { DictKey } from "@/lib/i18n";
 import { Empty, PageHeader } from "@/components/ui";
 
 async function markAllRead() {
-  "use server";
+ "use server";
   const { supabase, profile } = await getSession();
   await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("user_id", profile.id).is("read_at", null);
   revalidatePath("/", "layout");
@@ -39,7 +39,7 @@ export default async function NotificationsPage() {
         <ul className="rows @4xl:grid-cols-2 @7xl:grid-cols-3">
           {data.map((n) => (
             <li key={n.id}>
-              <Link href={n.link ?? "#"} className={`block h-full p-4 transition-colors hover:bg-bean-50 ${n.read_at ? "opacity-60" : ""}`}>
+              <Link href={n.link ?? "#"} className={`block h-full p-4 transition-colors hover:bg-hover ${n.read_at ? "opacity-60" : ""}`}>
                 <div className="flex items-start justify-between gap-2">
                   <span className="font-medium">{title(n.title)}</span>
                   <span className="muted num shrink-0 text-xs">

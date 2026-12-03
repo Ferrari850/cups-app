@@ -1,0 +1,82 @@
+/* Page-wide defaults built on the tokens. */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+/* Slide-ins come from the reading start: the left in English, the right in Arabic. */
+[dir="rtl"] {
+  --dir: -1;
+}
+/* Taps act at once: no double-tap zoom wait on buttons and links. */
+a,
+button,
+summary,
+label,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+/* People who ask their device for less motion get none: things just appear. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+body {
+  background: var(--color-page);
+  color: var(--color-bean-900);
+  overflow-x: clip;
+}
+/* Arabic text gets the Arabic cut of the same family first, so both languages look like one brand. */
+:lang(ar) body {
+  font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, Tahoma, sans-serif;
+}
+/* Keyboard users always see where they are; mouse and touch clicks don't leave a ring. */
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+/* Native form parts (date pickers, selects, checkboxes) follow the accent color. */
+:root {
+  accent-color: var(--color-accent);
+}
+/* iPhones zoom into any box typed in below 16px, so touch screens keep typing at 16px. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+/* Numbers and prices always read left-to-right, also in Arabic, with digits lined up. */
+.num {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+/* Folding sections open with a short fade. */
+details[open] > :not(summary) {
+  animation: var(--animate-drop-down);
+}
+details > summary {
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* Phones: the top bar has the back button, so the page's own back arrow is hidden there. */
+@media (max-width: 47.99rem) {
+  [data-topnav] .page-back {
+    display: none;
+  }
+}

@@ -22,7 +22,7 @@ export default async function MyReceipt({ params }: { params: Promise<{ token: s
   return (
     <main className="mx-auto max-w-md space-y-4 px-4 py-6">
       <Link href={`/my/${token}`} className="btn-secondary btn-sm">
-        <Icon name="chevron" className="h-4 w-4 rotate-180 rtl:rotate-0" /> {t.myStampCard}
+        <Icon size="sm" name="chevron" className="rotate-180 rtl:rotate-0" /> {t.myStampCard}
       </Link>
       <ReceiptView o={data as unknown as ReceiptOrder} st={got.settings} />
     </main>

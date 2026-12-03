@@ -66,11 +66,11 @@ export default function DevicePrinter({ t, hasWifi }: { t: Dict; hasWifi: boolea
           </label>
           <p className="muted text-xs">{t.feedBeforeCutHint}</p>
           <p className="muted text-xs">{t.kioskHint}</p>
-          <div className="rounded-lg border border-bean-200 p-3 text-sm">
+          <div className="rounded-lg border border-line p-3 text-sm">
             <p className="font-semibold">{t.cutHelper}</p>
             <p className="muted text-xs">{helper === undefined ? "…" : helper ? `${t.cutHelperOn} ${helper}` : t.cutHelperOff}</p>
             {!helper && helper !== undefined && (
-              <code className="mt-2 block select-all break-all rounded bg-black/5 p-2 text-xs">powershell -ExecutionPolicy Bypass -Command &quot;irm https://cups-app-omega.vercel.app/print-helper/install.ps1 | iex&quot;</code>
+              <code className="mt-2 block select-all break-all rounded bg-sunken p-2 text-xs">powershell -ExecutionPolicy Bypass -Command &quot;irm https://cups-app-omega.vercel.app/print-helper/install.ps1 | iex&quot;</code>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2">

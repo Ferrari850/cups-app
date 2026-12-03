@@ -4,7 +4,7 @@ import { getSession } from "@/lib/session";
 import { dubaiDate, fmtAED, fmtTime, addDays } from "@/lib/format";
 import { missingTable } from "@/lib/pos";
 import { DbUpdateNeeded } from "@/components/db-update";
-import { Empty, StatusBadge } from "@/components/ui";
+import { DataTable, Empty, StatusBadge } from "@/components/ui";
 
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
   const { supabase, t, locale } = await getSession();
@@ -40,7 +40,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         <dl className="flex items-baseline gap-5 text-end">
           <div>
             <dt className="text-xs text-bean-600">{t.orders}</dt>
-            <dd className="num text-lg font-semibold">{rows.length}{open > 0 && <span className="ms-1 text-sm font-normal text-amber-700">({open})</span>}</dd>
+            <dd className="num text-lg font-semibold">{rows.length}{open > 0 && <span className="ms-1 text-sm font-normal text-warning-ink">({open})</span>}</dd>
           </div>
           <div>
             <dt className="text-xs text-bean-600">{t.sales}</dt>
@@ -50,58 +50,37 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
       </div>
       {rows.length === 0 && <Empty>{t.noOrders}</Empty>}
       {rows.length > 0 && (
-        <>
-          {/* Wide screens: one table with every detail in its own column. */}
-          <div className="hidden overflow-hidden rounded-2xl border border-bean-200 bg-surface shadow-card @3xl:block">
-            <table className="tbl">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>{t.colTime}</th>
-                  <th>{t.channel}</th>
-                  <th>{t.customerName}</th>
-                  <th>{t.colStatus}</th>
-                  <th className="text-end">{t.total}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((o) => (
-                  <tr key={o.id} className="relative">
-                    <td className="num font-semibold"><Link href={`/orders/${o.id}`} className="row-link">#{o.ticket_no}</Link></td>
-                    <td className="num text-bean-700">{fmtTime(o.created_at, locale)}</td>
-                    <td>{chName(o)}{o.external_ref && <span className="num text-bean-600"> · {o.external_ref}</span>}</td>
-                    <td className="max-w-48 truncate text-bean-700">{[o.customer_name, o.car_plate].filter(Boolean).join(" · ") || <span className="text-bean-300">–</span>}</td>
-                    <td>{status(o)}</td>
-                    <td className={`num text-end font-medium ${o.status === "cancelled" ? "text-bean-500 line-through" : ""}`}>{fmtAED(o.total, locale)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {/* Phones and narrow tablets: compact rows. */}
-          <ul className="rows @3xl:hidden">
+        <DataTable>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>{t.colTime}</th>
+              <th>{t.channel}</th>
+              <th>{t.customerName}</th>
+              <th>{t.colStatus}</th>
+              <th className="text-end">{t.total}</th>
+            </tr>
+          </thead>
+          <tbody>
             {rows.map((o) => (
-              <li key={o.id}>
-                <Link href={`/orders/${o.id}`} className="flex h-full min-h-14 items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-bean-50 active:bg-bean-50">
-                  <span className="num w-12 shrink-0 text-lg font-semibold">#{o.ticket_no}</span>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium">
-                      {chName(o)}
-                      {o.car_plate && <span className="num"> · {o.car_plate}</span>}
-                      {o.external_ref && <span className="num"> · {o.external_ref}</span>}
-                      {o.customer_name && <> · {o.customer_name}</>}
-                    </div>
-                    <div className="num text-xs text-bean-600">{fmtTime(o.created_at, locale)}</div>
-                  </div>
-                  <div className="flex shrink-0 flex-col items-end gap-1">
-                    <span className={`num text-sm font-semibold ${o.status === "cancelled" ? "text-bean-500 line-through" : ""}`}>{fmtAED(o.total, locale)}</span>
-                    {status(o)}
-                  </div>
-                </Link>
-              </li>
+              <tr key={o.id} className="relative">
+                <td data-cell="media" className="num w-12 text-lg font-semibold @3xl:w-auto @3xl:text-sm"><Link href={`/orders/${o.id}`} className="row-link">#{o.ticket_no}</Link></td>
+                <td data-cell="sub" className="num text-xs text-bean-700 @3xl:text-sm">{fmtTime(o.created_at, locale)}</td>
+                <td data-cell="title" className="text-sm font-medium @3xl:font-normal">
+                  {chName(o)}
+                  {o.external_ref && <span className="num text-bean-600"> · {o.external_ref}</span>}
+                  <span className="@3xl:hidden">
+                    {o.car_plate && <span className="num"> · {o.car_plate}</span>}
+                    {o.customer_name && <> · {o.customer_name}</>}
+                  </span>
+                </td>
+                <td data-cell="wide" className="max-w-48 truncate text-bean-700">{[o.customer_name, o.car_plate].filter(Boolean).join(" · ") || <span className="text-bean-300">–</span>}</td>
+                <td data-cell="sub-end">{status(o)}</td>
+                <td data-cell="lead" className={`num text-end font-medium ${o.status === "cancelled" ? "text-bean-500 line-through" : ""}`}>{fmtAED(o.total, locale)}</td>
+              </tr>
             ))}
-          </ul>
-        </>
+          </tbody>
+        </DataTable>
       )}
     </div>
     </SwipeNav>

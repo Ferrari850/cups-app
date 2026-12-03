@@ -75,7 +75,7 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
             {l.items ? (
               l.items.is_prep ? <Link href={`/items/${l.items.id}`} className="underline">{localName(l.items, locale)}</Link> : <>{pack ? "" : ""}{localName(l.items, locale)}</>
             ) : "?"}
-            {!pack && oddQty(l) && <span className="ms-1 text-red-700" title={t.checkQuantities}>⚠</span>}
+            {!pack && oddQty(l) && <span className="ms-1 text-danger-ink" title={t.checkQuantities}>⚠</span>}
           </span>
           <span className="num font-semibold">{c != null ? fmtAED(c, locale, 3) : t.noPrice}</span>
         </div>
@@ -86,8 +86,8 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
           <span className="text-sm">{unitLabel(l.items?.base_unit)}</span>
           {!pack && <input name="waste_pct" defaultValue={l.waste_pct || ""} inputMode="decimal" placeholder={t.waste} className="input num min-h-9 w-20" />}
           <SubmitButton className="btn-secondary btn-sm">✓</SubmitButton>
-          <button formAction={deleteRecipeLine} className="ms-auto p-1 text-bean-300 hover:text-red-600" aria-label={t.delete}>
-            <Icon name="trash" className="h-4 w-4" />
+          <button formAction={deleteRecipeLine} className="ms-auto p-1 text-bean-300 hover:text-danger-ink" aria-label={t.delete}>
+            <Icon size="sm" name="trash" />
           </button>
         </form>
       </li>
@@ -108,15 +108,15 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
       <div className="card grid grid-cols-3 gap-1.5 p-2 sm:gap-2 sm:p-3">
         <div className="tile flex flex-col justify-between">
           <div className="eyebrow leading-tight">{t.costPerPortion}</div>
-          <div className="num mt-1 text-[clamp(0.8rem,3.6vw,1.25rem)] font-semibold tracking-tight whitespace-nowrap">{fmtAED(cost, locale)}</div>
+          <div className="num mt-1 text-fit font-semibold tracking-tight whitespace-nowrap">{fmtAED(cost, locale)}</div>
         </div>
         <div className="tile flex flex-col justify-between">
           <div className="eyebrow leading-tight">{t.margin}</div>
-          <div className="num mt-1 text-[clamp(0.8rem,3.6vw,1.25rem)] font-semibold tracking-tight whitespace-nowrap">{net != null && all.length ? fmtAED(net - cost, locale) : "–"}</div>
+          <div className="num mt-1 text-fit font-semibold tracking-tight whitespace-nowrap">{net != null && all.length ? fmtAED(net - cost, locale) : "–"}</div>
         </div>
         <div className="tile flex flex-col justify-between">
           <div className="eyebrow leading-tight">{t.foodCost}</div>
-          <div className={`num mt-1 text-[clamp(0.8rem,3.6vw,1.25rem)] font-semibold tracking-tight whitespace-nowrap ${pctColor(pct)}`}>{pct != null ? `${pct.toFixed(1)}%` : "–"}</div>
+          <div className={`num mt-1 text-fit font-semibold tracking-tight whitespace-nowrap ${pctColor(pct)}`}>{pct != null ? `${pct.toFixed(1)}%` : "–"}</div>
         </div>
         {canPack && (
           <dl className="col-span-3 grid grid-cols-3 gap-1 px-1 pt-1 text-center text-sm">
@@ -125,10 +125,10 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
             <div><dt className="muted text-xs">{t.totalCost}</dt><dd className="num font-bold">{fmtAED(cost, locale)}</dd></div>
           </dl>
         )}
-        {missing && <p className="col-span-3 text-sm text-amber-800">{t.missingPrices}</p>}
-        {missingPack && <p className="col-span-3 text-sm text-amber-800">{t.missingPackagingPrices}</p>}
-        {tooCostly && <p className="col-span-3 text-sm font-semibold text-red-700">{t.recipeTooCostly}</p>}
-        {lines.some(oddQty) && <p className="col-span-3 text-sm font-semibold text-red-700">{t.checkQuantities}</p>}
+        {missing && <p className="col-span-3 text-sm text-warning-ink">{t.missingPrices}</p>}
+        {missingPack && <p className="col-span-3 text-sm text-warning-ink">{t.missingPackagingPrices}</p>}
+        {tooCostly && <p className="col-span-3 text-sm font-semibold text-danger-ink">{t.recipeTooCostly}</p>}
+        {lines.some(oddQty) && <p className="col-span-3 text-sm font-semibold text-danger-ink">{t.checkQuantities}</p>}
         {suggested != null && (
           <p className="muted col-span-3 num">
             {t.suggestedPrice}: {fmtAED(suggested, locale)}
@@ -149,7 +149,7 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
         <input type="hidden" name="menu_item_id" value={id} />
         <label className="mb-1 block text-sm font-semibold">+ {t.addIngredient}</label>
         {(items ?? []).length === 0 && (
-          <p className="text-sm text-amber-800">
+          <p className="text-sm text-warning-ink">
             {t.noItemsYet}{" "}
             <Link href="/invoices/new" className="underline">{t.newInvoice}</Link>
           </p>
@@ -182,7 +182,7 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
             <input type="hidden" name="menu_item_id" value={id} />
             <input type="hidden" name="packaging" value="1" />
             <label className="mb-1 block text-sm font-semibold">+ {t.addPackaging}</label>
-            {packItems.length === 0 && <p className="text-sm text-amber-800">{t.noPackagingItems} <Link href="/items" className="underline">{t.items}</Link></p>}
+            {packItems.length === 0 && <p className="text-sm text-warning-ink">{t.noPackagingItems} <Link href="/items" className="underline">{t.items}</Link></p>}
             <select name="item_id" required className="input" defaultValue="">
               <option value="" disabled>—</option>
               {packItems.map((i) => (

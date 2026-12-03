@@ -1,0 +1,350 @@
+/*
+ * Cups design tokens: the one place every color, size, radius, shadow, duration and density
+ * value is defined. Components and pages use these through Tailwind classes (bg-surface,
+ * text-danger-ink, rounded-card, shadow-raised, text-title …) or var(--…); never raw values.
+ * A test (tests/unit/design-lint.test.ts) fails the build when a page uses a raw palette color,
+ * a hex code or a pixel font size instead of a token.
+ *
+ * Sections:
+ *  1. Breakpoints      6. Radius            11. Motion
+ *  2. Brand colors     7. Elevation         12. Component states
+ *  3. Neutrals/surface 8. Typography        13. Density (compact / standard / touch)
+ *  4. Semantic colors  9. Spacing           14. Layers (z-index)
+ *  5. Charts          10. Icon sizes        15. Dark theme
+ */
+
+/* Dark theme as a variant: on when the person picks Dark, or picks nothing and the device is dark.
+   Also gives `dark:` classes the same meaning as the app's own theme switch. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+  &:where(:root[data-theme="dark"], :root[data-theme="dark"] *) {
+    @slot;
+  }
+}
+/* Input-based variants: a mouse or trackpad ("fine") or a finger ("coarse"). */
+@custom-variant fine (@media (pointer: fine));
+@custom-variant coarse (@media (pointer: coarse));
+
+@theme static {
+  /* 1. Breakpoints (viewport). Page content uses container queries (@2xl … @5xl) on <main>. */
+  --breakpoint-sm: 40rem; /* 640: large phone, phone landscape */
+  --breakpoint-md: 48rem; /* 768: tablet portrait – side rail replaces tab bar */
+  --breakpoint-lg: 64rem; /* 1024: tablet landscape, laptop – full sidebar */
+  --breakpoint-xl: 80rem; /* 1280: desktop */
+  --breakpoint-2xl: 96rem; /* 1536: wide desktop */
+
+  /* 2. Brand: espresso on cream, from the Cups cup. Caramel in dark mode. */
+  --color-accent: #6e4524;
+  --color-accent-strong: #5a371b;
+  --color-accent-soft: #f4ece3;
+  --color-accent-ink: #6e4524;
+  --color-on-accent: #ffffff;
+
+  /* 3. Neutrals ("bean", warm grey) and surfaces. */
+  --color-page: #f6f5f3;
+  --color-surface: #ffffff;
+  --color-raised: #ffffff;
+  --color-sunken: #f3f2ef;
+  --color-bean-50: #f3f2ef;
+  --color-bean-100: #ebe9e5;
+  --color-bean-200: #dfdcd6;
+  --color-bean-300: #c3beb6;
+  --color-bean-400: #a7a198;
+  --color-bean-500: #8b857c;
+  --color-bean-600: #6c675f;
+  --color-bean-700: #45413b;
+  --color-bean-800: #2c2925;
+  --color-bean-900: #1a1816;
+  --color-line: #dfdcd6;
+  --color-line-soft: #ebe9e5;
+  --color-overlay: rgb(20 16 12 / 0.6);
+  --color-on-overlay: #ffffff;
+
+  /* 4. Semantic: each tone has a solid fill, soft and muted backgrounds, a line and an ink (text). */
+  --color-success: #1f7a4a;
+  --color-success-soft: #eef7f1;
+  --color-success-muted: #dcefe3;
+  --color-success-line: #b5dcc3;
+  --color-success-ink: #1a6b40;
+  --color-warning: #b4690e;
+  --color-warning-soft: #fdf6ea;
+  --color-warning-muted: #faecd0;
+  --color-warning-line: #efd29b;
+  --color-warning-ink: #8a4f08;
+  --color-danger: #c3362b;
+  --color-danger-soft: #fdf0ef;
+  --color-danger-muted: #fadedb;
+  --color-danger-line: #f2bdb7;
+  --color-danger-ink: #b02a20;
+  --color-info: #2f6bb3;
+  --color-info-soft: #eef4fb;
+  --color-info-muted: #dbe7f6;
+  --color-info-line: #b8cfee;
+  --color-info-ink: #24589a;
+  --color-on-status: #ffffff;
+
+  /* 5. Charts: a series order that stays apart in both themes and for common color blindness. */
+  --color-chart-1: #6e4524;
+  --color-chart-2: #c08a52;
+  --color-chart-3: #5f8a6e;
+  --color-chart-4: #4f6f9c;
+  --color-chart-5: #a8a198;
+  --color-chart-track: #ebe9e5;
+
+  /* 6. Radius. Small, calm corners. Use the role names in components. */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 0.875rem;
+  --radius-control: 0.5rem; /* buttons, inputs */
+  --radius-chip: 0.375rem; /* badges, small buttons */
+  --radius-card: 0.75rem; /* cards, tables, lists */
+  --radius-panel: 0.875rem; /* dialogs, sheets, menus */
+
+  /* 7. Elevation: cards sit on the page, raised things (menus, toolbars) a little higher,
+     floating things (dialogs, sheets) clearly above. */
+  --shadow-card: 0 1px 2px rgb(26 24 22 / 0.04), 0 1px 1px rgb(26 24 22 / 0.02);
+  --shadow-raised: 0 4px 12px -4px rgb(26 24 22 / 0.1), 0 1px 3px rgb(26 24 22 / 0.05);
+  --shadow-float: 0 20px 48px -16px rgb(26 24 22 / 0.24), 0 6px 16px -6px rgb(26 24 22 / 0.1);
+  --shadow-picked: 0 1px 2px rgb(0 0 0 / 0.08), 0 0 0 1px rgb(0 0 0 / 0.04);
+
+  /* 8. Typography. One family for both scripts; sizes above body text grow with the screen. */
+  --font-sans: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Roboto, Tahoma, sans-serif;
+  --font-weight-extrabold: 700;
+  --text-micro: 0.625rem; /* 10: counters on icons */
+  --text-micro--line-height: 1rem;
+  --text-2xs: 0.6875rem; /* 11: tab labels, tiny captions */
+  --text-2xs--line-height: 1rem;
+  --text-xs: 0.75rem;
+  --text-label: 0.8125rem; /* 13: form labels, panel titles */
+  --text-label--line-height: 1.25rem;
+  --text-sm: 0.875rem;
+  --text-md: 0.9375rem; /* 15: list rows on phones */
+  --text-md--line-height: 1.375rem;
+  --text-base: 1rem;
+  --text-lg: clamp(1.0625rem, 1rem + 0.25vw, 1.125rem);
+  --text-xl: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
+  --text-2xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --text-3xl: clamp(1.5rem, 1.25rem + 1vw, 1.875rem);
+  --text-4xl: clamp(1.75rem, 1.4rem + 1.4vw, 2.25rem);
+  --text-title: clamp(1.25rem, 1.05rem + 0.7vw, 1.625rem); /* page title (h1) */
+  --text-title--line-height: 1.2;
+  --text-stat: clamp(1.125rem, 1rem + 0.6vw, 1.375rem); /* figures in stat strips */
+  --text-stat--line-height: 2rem;
+  --text-figure: 1.75rem; /* the one big figure of a panel */
+  --text-figure--line-height: 2.25rem;
+  --text-fit: clamp(0.8rem, 3.6vw, 1.25rem); /* figures squeezed three across a phone */
+
+  /* 11. Motion: short and decelerating. Only opacity and transform animate. */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: var(--ease-out);
+  --animate-fade-in: fade-in 160ms var(--ease-out) backwards;
+  --animate-pop-in: pop-in 180ms var(--ease-out) backwards;
+  --animate-sheet-up: sheet-up 240ms var(--ease-out) backwards;
+  --animate-slide-in: slide-in 220ms var(--ease-out) backwards;
+  --animate-drop-down: drop-down 160ms var(--ease-out) backwards;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-check: check 360ms var(--ease-out) backwards;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  }
+  @keyframes sheet-up {
+    from { transform: translateY(100%); }
+  }
+  @keyframes slide-in {
+    from { transform: translateX(calc(-100% * var(--dir, 1))); }
+  }
+  @keyframes drop-down {
+    from { opacity: 0; transform: translateY(-4px); }
+  }
+  @keyframes shimmer {
+    from { background-position: 150% 0; }
+    to { background-position: -50% 0; }
+  }
+  @keyframes check {
+    0% { opacity: 0; transform: scale(0.6); }
+    60% { opacity: 1; transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+
+  /* 12. Component states, as colors so they work as bg-hover, bg-pressed, bg-selected. */
+  --color-hover: #f3f2ef;
+  --color-pressed: #ebe9e5;
+  --color-selected: #f4ece3;
+  --color-focus: #6e4524;
+}
+
+:root {
+  /* 9. Spacing on top of Tailwind's 4px scale: page gutters and gaps that grow with the screen. */
+  --space-gutter: 1rem;
+  --space-section: clamp(1rem, 0.75rem + 0.8vw, 1.5rem);
+  --space-card: clamp(0.875rem, 0.75rem + 0.4vw, 1.25rem);
+  --space-stack: clamp(1rem, 0.85rem + 0.5vw, 1.25rem);
+
+  /* 10. Icon sizes (Icon size="xs|sm|md|lg|xl"). */
+  --icon-xs: 0.875rem;
+  --icon-sm: 1rem;
+  --icon-md: 1.25rem;
+  --icon-lg: 1.5rem;
+  --icon-xl: 2rem;
+  --icon-stroke: 1.7;
+
+  /* 11. Durations for anything set by hand (transitions, JS timers mirror lib/design-tokens.ts). */
+  --duration-instant: 75ms;
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 300ms;
+
+  /* 12. State values that are not colors. */
+  --state-disabled-opacity: 0.45;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --press-scale: 0.97;
+
+  /* 13. Touch targets and density. Never below 44px for a finger (Apple HIG 44pt, Material 48dp). */
+  --tap-min: 2.75rem;
+  --tap-comfort: 3rem;
+
+  /* 14. Layers. */
+  --z-sticky: 20;
+  --z-nav: 30;
+  --z-sheet: 40;
+  --z-drawer: 50;
+  --z-overlay: 60;
+  --z-tip: 80;
+  --z-toast: 90;
+
+  /* Glass (floating layers only; see components.css). */
+  --glass-bar: rgb(246 245 243 / 0.78);
+  --glass-panel: rgb(255 255 255 / 0.86);
+  --glass-edge: rgb(26 24 22 / 0.08);
+  --glass-light: rgb(255 255 255 / 0.7);
+  --scrim: rgb(24 20 16 / 0.28);
+}
+
+/*
+ * 13. Density. Sets the size of every control, row and table cell at once.
+ *  - Auto (no setting): standard with a mouse, touch-sized with a finger.
+ *  - Compact: tighter, for a mouse on a big screen. A finger never gets less than 44px.
+ *  - Touch: big targets everywhere, e.g. a touchscreen POS that also has a mouse.
+ * The setting lives on <html data-density> (More > Display) or on any container.
+ */
+:root,
+[data-density="standard"] {
+  --control-h: var(--tap-min);
+  --control-h-sm: var(--tap-min);
+  --control-px: 1rem;
+  --control-text: var(--text-base);
+  --row-py: 0.75rem;
+  --cell-py: 0.75rem;
+}
+@media (pointer: fine) {
+  :root,
+  [data-density="standard"] {
+    --control-h: 2.25rem;
+    --control-h-sm: 2rem;
+    --control-px: 0.875rem;
+    --control-text: var(--text-sm);
+    --row-py: 0.75rem;
+    --cell-py: 0.625rem;
+  }
+  [data-density="compact"] {
+    --control-h: 2rem;
+    --control-h-sm: 1.75rem;
+    --control-px: 0.75rem;
+    --control-text: var(--text-sm);
+    --row-py: 0.5rem;
+    --cell-py: 0.375rem;
+  }
+}
+[data-density="touch"] {
+  --control-h: var(--tap-comfort);
+  --control-h-sm: var(--tap-min);
+  --control-px: 1.125rem;
+  --control-text: var(--text-base);
+  --row-py: 0.875rem;
+  --cell-py: 0.875rem;
+}
+
+/* 15. Dark theme: the same names, different values. */
+:root {
+  @variant dark {
+    color-scheme: dark;
+    --color-page: #121110;
+    --color-surface: #1a1917;
+    --color-raised: #36332f;
+    --color-sunken: #161514;
+    --color-bean-50: #22201e;
+    --color-bean-100: #2a2826;
+    --color-bean-200: #373431;
+    --color-bean-300: #524e48;
+    --color-bean-400: #706b64;
+    --color-bean-500: #8f8981;
+    --color-bean-600: #a49e95;
+    --color-bean-700: #d0cbc3;
+    --color-bean-800: #e6e2dc;
+    --color-bean-900: #f5f3ef;
+    --color-line: #373431;
+    --color-line-soft: #2a2826;
+    --color-overlay: rgb(0 0 0 / 0.66);
+    --color-accent: #d2a476;
+    --color-accent-strong: #e0b88f;
+    --color-accent-soft: #33281e;
+    --color-accent-ink: #e3bd94;
+    --color-on-accent: #1a1410;
+    --color-success: #2f9e64;
+    --color-success-soft: #13261c;
+    --color-success-muted: #173322;
+    --color-success-line: #1f4a30;
+    --color-success-ink: #6fd39a;
+    --color-warning: #c98a2e;
+    --color-warning-soft: #2a2116;
+    --color-warning-muted: #3a2c18;
+    --color-warning-line: #5a4322;
+    --color-warning-ink: #e6b26a;
+    --color-danger: #d4473d;
+    --color-danger-soft: #2c1618;
+    --color-danger-muted: #3b1b1e;
+    --color-danger-line: #5a272b;
+    --color-danger-ink: #f38b92;
+    --color-info: #4a86d0;
+    --color-info-soft: #14223a;
+    --color-info-muted: #172a45;
+    --color-info-line: #24406a;
+    --color-info-ink: #8db8f5;
+    --color-chart-1: #d2a476;
+    --color-chart-2: #8c6142;
+    --color-chart-3: #7fb393;
+    --color-chart-4: #7d9fd0;
+    --color-chart-5: #6f6a63;
+    --color-chart-track: #2a2826;
+    --color-hover: #22201e;
+    --color-pressed: #2a2826;
+    --color-selected: #33281e;
+    --color-focus: #d2a476;
+    --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.03);
+    --shadow-raised: 0 6px 16px -6px rgb(0 0 0 / 0.55), 0 1px 3px rgb(0 0 0 / 0.4);
+    --shadow-float: 0 24px 56px -16px rgb(0 0 0 / 0.75), 0 8px 20px -8px rgb(0 0 0 / 0.5);
+    --shadow-picked: 0 1px 2px rgb(0 0 0 / 0.4), 0 0 0 1px rgb(255 255 255 / 0.04);
+    --glass-bar: rgb(18 17 16 / 0.74);
+    --glass-panel: rgb(34 32 30 / 0.82);
+    --glass-edge: rgb(255 255 255 / 0.08);
+    --glass-light: rgb(255 255 255 / 0.06);
+    --scrim: rgb(0 0 0 / 0.5);
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}

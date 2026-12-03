@@ -43,19 +43,19 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             {[o.car_plate, o.car_color, o.parking_spot && `${t.spot} ${o.parking_spot}`, o.customer_name, o.customer_phone, o.external_ref].filter(Boolean).join(" · ")}
           </p>
         )}
-        <ul className="mt-3 divide-y divide-bean-100">
+        <ul className="mt-3 divide-y divide-line-soft">
           {[...o.order_lines].sort((a, b) => a.sort - b.sort).map((l) => (
             <li key={l.id} className="flex justify-between gap-2 py-2">
               <div>
                 <b className="num">{l.qty}×</b> {localName(l, locale)}
                 {l.modifiers.length > 0 && <div className="muted text-xs">{l.modifiers.map((m) => localName(m, locale)).join(" · ")}</div>}
-                {l.note && <div className="text-xs text-amber-800">* {l.note}</div>}
+                {l.note && <div className="text-xs text-warning-ink">* {l.note}</div>}
               </div>
               <span className="num font-semibold">{fmtAED(l.line_total, locale)}</span>
             </li>
           ))}
         </ul>
-        <div className="mt-2 flex justify-between border-t border-bean-100 pt-2 text-lg font-semibold">
+        <div className="mt-2 flex justify-between border-t border-line-soft pt-2 text-lg font-semibold">
           <span>{t.total}</span>
           <span className="num">{fmtAED(o.total, locale)}</span>
         </div>
@@ -71,7 +71,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             </li>
           ))}
         </ul>
-        {o.refund_reason && <p className="mt-2 text-sm text-red-700">{t.refund}: {o.refund_reason}</p>}
+        {o.refund_reason && <p className="mt-2 text-sm text-danger-ink">{t.refund}: {o.refund_reason}</p>}
       </div>
       <div className="mb-3 grid grid-cols-2 gap-2">
         <ReceiptPrintButton id={o.id} printerIp={s?.printer_ip} label={t.printReceipt} printingLabel={t.printing} className="btn-secondary" />

@@ -77,8 +77,8 @@ export default async function AddonsPage() {
               </div>
               <form action={deleteGroup}>
                 <input type="hidden" name="id" value={g.id} />
-                <SubmitButton className="p-1 text-bean-300 hover:text-red-600" confirmText={t.areYouSure}>
-                  <Icon name="trash" className="h-4 w-4" />
+                <SubmitButton className="p-1 text-bean-300 hover:text-danger-ink" confirmText={t.areYouSure}>
+                  <Icon size="sm" name="trash" />
                 </SubmitButton>
               </form>
             </div>
@@ -92,7 +92,7 @@ export default async function AddonsPage() {
                       <summary className="flex cursor-pointer items-center justify-between gap-2">
                         <span className="font-semibold">
                           {localName(o, locale)}
-                          {!o.item_id && !o.no_stock && <span className="ms-1 text-amber-700" title={t.addonNoStockWarn}>⚠</span>}
+                          {!o.item_id && !o.no_stock && <span className="ms-1 text-warning-ink" title={t.addonNoStockWarn}>⚠</span>}
                         </span>
                         <span className="num text-sm">
                           +{fmtAED(o.price_delta, locale)}
