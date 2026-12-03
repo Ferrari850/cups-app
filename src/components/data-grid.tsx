@@ -120,7 +120,7 @@ function CellView({ c, col }: { c?: GridCell; col: GridCol }) {
   if (c.img !== undefined) {
     return c.img ? (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={c.img} alt="" loading="lazy" className="h-10 w-10 rounded-md object-cover @3xl:h-8 @3xl:w-8" />
+      <img src={c.img} alt="" loading="lazy" decoding="async" className="h-10 w-10 rounded-md object-cover @3xl:h-8 @3xl:w-8" />
     ) : (
       <span className="block h-10 w-10 rounded-md bg-bean-100 @3xl:h-8 @3xl:w-8" />
     );

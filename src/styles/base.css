@@ -15,6 +15,16 @@ html[data-keyboard="open"] [data-keyboard-hide] {
 [dir="rtl"] {
   --dir: -1;
 }
+/* Screen edges that a notch, camera or rounded corner can cover, by reading side: the start is the
+   left in English and the right in Arabic, so the side menu in Arabic clears a notch on the right. */
+:root {
+  --safe-start: env(safe-area-inset-left, 0px);
+  --safe-end: env(safe-area-inset-right, 0px);
+}
+[dir="rtl"] {
+  --safe-start: env(safe-area-inset-right, 0px);
+  --safe-end: env(safe-area-inset-left, 0px);
+}
 /* Taps act at once: no double-tap zoom wait on buttons and links. */
 a,
 button,
@@ -54,13 +64,23 @@ body {
 :root {
   accent-color: var(--color-accent);
 }
-/* iPhones zoom into any box typed in below 16px, so touch screens keep typing at 16px. */
-@media (pointer: coarse) {
+/* iPhones and iPads zoom into any box typed in below 16px. Any device with a touch screen (also
+   an iPad with a trackpad, or a touch laptop) and every iOS browser keep typing at 16px. */
+@media (any-pointer: coarse) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
   select,
   textarea {
     font-size: 16px;
   }
+}
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+@media (pointer: coarse) {
   input[type="checkbox"],
   input[type="radio"] {
     width: 1.25rem;
@@ -85,5 +105,25 @@ details > summary {
 @media (max-width: 47.99rem) {
   [data-topnav] .page-back {
     display: none;
+  }
+}
+
+/* Native feel on touch screens: a long press on a button, tab or link in the bars does not pop up
+   the "copy / open in new tab" menu or select its text. Text in pages stays selectable. */
+button,
+[role="tab"],
+nav a,
+.seg,
+.btn-primary,
+.btn-secondary {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* Computers with always-visible scrollbars (Windows, Linux): the page doesn't jump sideways when a
+   longer page or a dialog shows or hides the scrollbar. */
+@media (pointer: fine) {
+  html {
+    scrollbar-gutter: stable;
   }
 }

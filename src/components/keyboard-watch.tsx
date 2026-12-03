@@ -23,8 +23,18 @@ export default function KeyboardWatch() {
       // Wait for the keyboard animation to finish, then bring the field (and its error) into view.
       timer = window.setTimeout(() => el.scrollIntoView({ block: "center", behavior: "smooth" }), 280);
     };
+    // The keyboard either overlays the page (iPhone: visible part shrinks) or resizes it (Android
+    // with interactive-widget=resizes-content: the whole window shrinks). Compare with the height
+    // seen while nobody was typing; a rotation or split-screen change resets that height.
+    let base = vv.height;
+    let width = vv.width;
     const update = () => {
-      const open = window.innerHeight - vv.height > 120 && typing(document.activeElement);
+      const isTyping = typing(document.activeElement);
+      if (!isTyping || Math.abs(vv.width - width) > 40) {
+        width = vv.width;
+        base = vv.height;
+      }
+      const open = isTyping && (window.innerHeight - vv.height > 120 || base - vv.height > 120);
       if (open) root.dataset.keyboard = "open";
       else delete root.dataset.keyboard;
       if (open) reveal();

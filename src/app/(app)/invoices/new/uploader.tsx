@@ -13,7 +13,8 @@ type Page = { file: Blob; mime: string; preview: string | null; name: string };
 async function compress(file: File): Promise<Blob> {
   if (!file.type.startsWith("image/") || file.type === "image/gif") return file;
   try {
-    const bitmap = await createImageBitmap(file);
+    // Upright as the camera saw it (older Safari ignores the photo's rotation flag otherwise).
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
     const max = 2200;
     const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
@@ -33,11 +34,13 @@ export default function Uploader({ t }: { t: Dict }) {
   const [error, setError] = useState("");
   const cameraRef = useRef<HTMLInputElement>(null);
   const filesRef = useRef<HTMLInputElement>(null);
+  const [over, setOver] = useState(false);
 
-  async function add(list: FileList | null) {
+  async function add(list: FileList | File[] | null) {
     if (!list) return;
     const added: Page[] = [];
     for (const f of Array.from(list)) {
+      if (!f.type.startsWith("image/") && f.type !== "application/pdf") continue;
       if (f.type === "application/pdf") {
         added.push({ file: f, mime: "application/pdf", preview: null, name: f.name });
       } else {
@@ -94,18 +97,37 @@ export default function Uploader({ t }: { t: Dict }) {
     );
 
   return (
-    <div className="space-y-4">
+    <div
+      className={`space-y-4 rounded-card ${over ? "outline-2 outline-offset-4 outline-accent outline-dashed" : ""}`}
+      // Computers: drop invoice photos or PDFs anywhere here, or paste a screenshot (Ctrl/Cmd+V).
+      onDragOver={(e) => {
+        if (!e.dataTransfer.types.includes("Files")) return;
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setOver(false);
+        void add(e.dataTransfer.files);
+      }}
+      onPaste={(e) => {
+        const files = Array.from(e.clipboardData.files);
+        if (files.length) void add(files);
+      }}
+    >
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
       <input ref={filesRef} type="file" accept="image/*,application/pdf" multiple className="hidden" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
 
       <div className="grid grid-cols-2 gap-2">
-        <button className="btn-primary flex-col py-6 text-base" onClick={() => cameraRef.current?.click()}>
+        <button type="button" className="btn-primary flex-col py-6 text-base" onClick={() => cameraRef.current?.click()}>
           <Icon size="lg" name="camera" /> {pages.length ? t.addPage : t.takePhoto}
         </button>
-        <button className="btn-secondary h-auto flex-col py-6 text-base" onClick={() => filesRef.current?.click()}>
+        <button type="button" className="btn-secondary h-auto flex-col py-6 text-base" onClick={() => filesRef.current?.click()}>
           <Icon size="lg" name="receipt" /> {t.choosePhotos}
         </button>
       </div>
+      <p className="hidden text-center text-xs text-bean-500 fine:block">{t.dropFilesHint}</p>
 
       {pages.length > 0 && (
         <>
@@ -123,16 +145,16 @@ export default function Uploader({ t }: { t: Dict }) {
                 )}
                 <span className="absolute start-1 top-1 rounded-full bg-overlay px-2 text-xs text-on-overlay">{i + 1}</span>
                 <div className="absolute inset-x-0 bottom-0 flex justify-between bg-overlay text-on-overlay">
-                  <button className="px-2 py-1" onClick={() => move(i, -1)} aria-label="earlier">‹</button>
+                  <button className="px-2 py-1" onClick={() => move(i, -1)} aria-label={t.moveEarlier}>‹</button>
                   <button className="px-2 py-1" onClick={() => setPages((ps) => ps.filter((_, j) => j !== i))} aria-label={t.delete}>✕</button>
-                  <button className="px-2 py-1" onClick={() => move(i, 1)} aria-label="later">›</button>
+                  <button className="px-2 py-1" onClick={() => move(i, 1)} aria-label={t.moveLater}>›</button>
                 </div>
               </li>
             ))}
           </ul>
           {error && <p className="field-error" role="alert">{error}</p>}
           <button className="btn-primary w-full py-4 text-base" onClick={submit}>
-            {t.readInvoice} →
+            {t.readInvoice} <Icon name="chevron" size="sm" className="rtl:rotate-180" />
           </button>
         </>
       )}

@@ -125,7 +125,7 @@ function SwapCard({ s, t, locale, children }: { s: Swap; t: Dict; locale: Locale
     <li className="space-y-2 p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="text-sm">
-          <b>{s.requester?.full_name}</b> → <b>{s.target?.full_name}</b>
+          <b>{s.requester?.full_name}</b> <span className="inline-block rtl:-scale-x-100" aria-hidden>→</span> <b>{s.target?.full_name}</b>
         </div>
         <StatusBadge status={s.status} label={t[`status_${s.status}`]} />
       </div>

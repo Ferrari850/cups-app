@@ -220,7 +220,7 @@ export default async function ManagerDashboard({
                     <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${x.level === "red" ? "bg-danger" : "bg-warning"}`} aria-hidden />
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm leading-snug font-medium">
-                        {!x.noCount && <span className="num ltr:mr-1 rtl:ml-1">{x.n}</span>}{x.text}
+                        {!x.noCount && <span className="num me-1">{x.n}</span>}{x.text}
                       </span>
                       {x.detail && <span className="block truncate text-xs text-bean-600">{x.detail}</span>}
                     </span>

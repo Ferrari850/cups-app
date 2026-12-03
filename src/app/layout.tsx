@@ -12,8 +12,10 @@ import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
 import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
 import "./globals.css";
 import { getLocale } from "@/lib/session";
+import { getDict } from "@/lib/i18n";
 import Toaster from "@/components/toaster";
 import KeyboardWatch from "@/components/keyboard-watch";
+import AppRuntime from "@/components/app-runtime";
 import Tooltips from "@/components/tooltips";
 import FxProbe from "@/components/fx-probe";
 import { themeColors } from "@/lib/design-tokens";
@@ -37,6 +39,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  // Android: the keyboard shrinks the page instead of covering it, so bottom buttons stay above it.
+  interactiveWidget: "resizes-content",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -55,11 +59,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: FX_SCRIPT }} />
+        {/* Menu photos, invoice pages and live POS updates come from the database server: open
+            that connection early instead of when the first request needs it. */}
+        {process.env.NEXT_PUBLIC_SUPABASE_URL && <link rel="preconnect" href={process.env.NEXT_PUBLIC_SUPABASE_URL} crossOrigin="" />}
       </head>
       <body className="min-h-dvh antialiased">
         {children}
         <Toaster />
         <KeyboardWatch />
+        <AppRuntime offlineSave={getDict(locale).offlineNotSaved} />
         <Tooltips />
         <FxProbe />
       </body>

@@ -7,6 +7,7 @@ import type { NavGroup, QuickAction } from "@/lib/nav";
 import { searchRecords, type SearchHit, type SearchKind } from "@/lib/search";
 import { applyTheme, isDarkNow } from "./theme";
 import { setLocale, signOut } from "@/lib/actions";
+import { useBackClose } from "@/lib/use-back-close";
 import { atLeast } from "@/lib/design-tokens";
 
 export const OPEN_EVENT = "cups:palette";
@@ -205,6 +206,8 @@ export default function CommandPalette({
     return () => window.clearTimeout(t);
   }, [q]);
 
+  // Back closes the search like a native app; a chosen page takes the search's place in history.
+  const layer = useBackClose(open, close);
   const remember = useCallback(() => {
     const term = q.trim();
     if (term.length < 2) return;
@@ -213,21 +216,27 @@ export default function CommandPalette({
   const go = useCallback(
     (href: string) => {
       remember();
+      const top = layer.consume();
       close();
-      router.push(href);
+      if (top) router.replace(href);
+      else router.push(href);
     },
-    [close, remember, router],
+    [close, layer, remember, router],
   );
   const runAction = useCallback(
     (a: QuickAction) => {
       remember();
+      const top = a.href || a.run === "signout" ? layer.consume() : false;
       close();
-      if (a.href) router.push(a.href);
+      if (a.href) {
+        if (top) router.replace(a.href);
+        else router.push(a.href);
+      }
       else if (a.run === "theme") applyTheme(isDarkNow() ? "light" : "dark");
       else if (a.run === "lang") void setLocale(locale === "ar" ? "en" : "ar");
       else if (a.run === "signout") void signOut();
     },
-    [close, locale, remember, router],
+    [close, layer, locale, remember, router],
   );
 
   const term = q.trim();
@@ -312,13 +321,13 @@ export default function CommandPalette({
   let i = -1;
   const empty = !!term && !loading && flat.length === 0;
   return (
-    <div className="scrim fixed inset-0 z-(--z-overlay) flex animate-fade-in items-start justify-center sm:px-4 sm:pt-[max(1rem,10vh)]" onClick={close} role="presentation">
+    <div className="scrim fixed inset-0 z-(--z-overlay) flex animate-fade-in items-start justify-center sm:px-4 sm:pt-[max(1rem,10dvh)]" onClick={close} role="presentation">
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-label={labels.goTo}
-        className="flex h-dvh w-full animate-fade-in flex-col overflow-hidden bg-page pt-[env(safe-area-inset-top)] sm:glass-panel sm:h-auto sm:max-h-[min(36rem,80vh)] sm:max-w-xl sm:animate-pop-in sm:rounded-2xl sm:pt-0"
+        className="flex h-dvh w-full animate-fade-in flex-col overflow-hidden bg-page pt-[env(safe-area-inset-top)] sm:glass-panel sm:h-auto sm:max-h-[min(36rem,80dvh)] sm:max-w-xl sm:animate-pop-in sm:rounded-2xl sm:pt-0"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex shrink-0 items-center gap-2 border-b border-line/80 px-3 py-2 sm:px-2">

@@ -19,8 +19,6 @@ export default function OfflineOrders({ t, locale, isManager }: { t: Labels; loc
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Lets the POS page open with no internet after a reload (public/sw.js).
-    navigator.serviceWorker?.register("/sw.js").catch(() => {});
     const read = () => setList(savedOrders());
     read();
     const off = onSavedOrders(read);
