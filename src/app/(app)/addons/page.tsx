@@ -13,17 +13,23 @@ type Opt = { id: string; group_id: string; name: string; name_ar: string | null;
 /** Add-ons (milk type, beans, extra acai…). Every add-on uses stock or is marked "no stock". */
 export default async function AddonsPage() {
   const { supabase, t, locale } = await requireManager();
-  const [groups, options, items, links, menu] = await Promise.all([
+  const [groups, options, items, links, menu, choiceLinks] = await Promise.all([
     supabase.from("modifier_groups").select("*").order("sort").order("name"),
     supabase.from("modifier_options").select("*").order("sort").order("name"),
     supabase.from("items").select("id, name, name_ar, base_unit, unit_cost").order("name"),
     supabase.from("menu_item_modifier_groups").select("group_id"),
     supabase.from("menu_items").select("category"),
+    // Recipe lines that use a group as the customer's choice (empty before that database update).
+    supabase.from("recipe_lines").select("choice_group_id").not("choice_group_id", "is", null),
   ]);
   if (missingTable(groups.error)) return <DbUpdateNeeded text={t.dbUpdateNeeded} />;
   const opts = (options.data ?? []) as Opt[];
   const itemById = new Map((items.data ?? []).map((i) => [i.id, i]));
   const usedBy = new Map<string, number>();
+  const choiceUse = new Map<string, number>();
+  for (const l of (choiceLinks.error ? [] : choiceLinks.data ?? []) as { choice_group_id: string }[]) {
+    choiceUse.set(l.choice_group_id, (choiceUse.get(l.choice_group_id) ?? 0) + 1);
+  }
   for (const l of links.data ?? []) usedBy.set(l.group_id, (usedBy.get(l.group_id) ?? 0) + 1);
   const cats = [...new Set((menu.data ?? []).map((m) => m.category).filter(Boolean))] as string[];
   const unit = (u?: string) => (u === "g" ? t.unit_g : u === "ml" ? t.unit_ml : t.unit_pcs);
@@ -53,7 +59,8 @@ export default async function AddonsPage() {
   return (
     <>
       <PageHeader title={t.addons} back="/more" />
-      <p className="muted mb-3">{t.addonsHint}</p>
+      <p className="muted mb-1">{t.addonsHint}</p>
+      <p className="muted mb-3 text-sm">{t.choiceAddonHint}</p>
       <details className="card mb-4">
         <summary className="cursor-pointer font-semibold">+ {t.newAddonGroup}</summary>
         <form action={saveGroup} className="mt-3 grid grid-cols-2 gap-2">
@@ -73,6 +80,7 @@ export default async function AddonsPage() {
                 <h2 className="h2">{localName(g, locale)}</h2>
                 <p className="muted text-xs">
                   {t.minPick} {g.min_select} · {t.maxPick} {g.max_select} · {t.usedOnItems}: {usedBy.get(g.id) ?? 0}
+                  {(choiceUse.get(g.id) ?? 0) > 0 && <> · {t.recipeChoiceOn}: {choiceUse.get(g.id)}</>}
                 </p>
               </div>
               <form action={deleteGroup}>
@@ -92,7 +100,7 @@ export default async function AddonsPage() {
                       <summary className="flex cursor-pointer items-center justify-between gap-2">
                         <span className="font-semibold">
                           {localName(o, locale)}
-                          {!o.item_id && !o.no_stock && <span className="ms-1 text-warning-ink" title={t.addonNoStockWarn}>⚠</span>}
+                          {!o.item_id && !o.no_stock && !choiceUse.has(o.group_id) && <span className="ms-1 text-warning-ink" title={t.addonNoStockWarn}>⚠</span>}
                         </span>
                         <span className="num text-sm">
                           +{fmtAED(o.price_delta, locale)}
