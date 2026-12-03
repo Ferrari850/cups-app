@@ -2,7 +2,9 @@ import Link from "next/link";
 import { requireManager } from "@/lib/session";
 import { missingTable } from "@/lib/pos";
 import { DbUpdateNeeded } from "@/components/db-update";
-import { DataTable, Empty, PageHeader } from "@/components/ui";
+import { Empty, PageHeader } from "@/components/ui";
+import DataGrid from "@/components/data-grid";
+import { gridLabels } from "@/lib/grid-labels";
 import { Icon } from "@/components/icons";
 import { dubaiDate, fmtDate } from "@/lib/format";
 import { birthdayLabel, formatPhone, normalizePhone } from "@/lib/customers";
@@ -64,19 +66,6 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
     .filter((c) => week.some((w) => w.m === c.birth_month && w.d === c.birth_day))
     .sort((a, b) => week.findIndex((w) => w.m === a.birth_month && w.d === a.birth_day) - week.findIndex((w) => w.m === b.birth_month && w.d === b.birth_day));
 
-  const stamps = (c: Row) => (
-    <span className="num font-semibold text-accent-ink">
-      {c.stamps % per}/{per}
-      {c.stamps >= per && <span className="ms-1 text-success-ink">+{Math.floor(c.stamps / per)} {t.freeDrink}</span>}
-    </span>
-  );
-  const name = (c: Row) => (
-    <>
-      {c.name ?? <span className="text-bean-500">{t.noName}</span>}
-      {c.birthday_gift_until && c.birthday_gift_until >= today && <span className="ms-1">🎂</span>}
-    </>
-  );
-
   return (
     <>
       <PageHeader
@@ -121,34 +110,29 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
               {q ? null : t.customersEmptyHint}
             </Empty>
           ) : (
-            <DataTable>
-              <thead>
-                <tr>
-                  <th>{t.name}</th>
-                  <th>{t.phone}</th>
-                  <th>{t.colStamps}</th>
-                  <th className="text-end">{t.colVisits}</th>
-                  <th>{t.colLastVisit}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((c) => (
-                  <tr key={c.id} className="relative">
-                    <td data-cell="title" className="font-medium"><Link href={`/customers/${c.id}`} className="row-link">{name(c)}</Link></td>
-                    <td data-cell="sub" className="num text-bean-700" dir="ltr">{formatPhone(c.phone)}</td>
-                    <td data-cell="lead" className="text-xs @3xl:text-sm">{stamps(c)}</td>
-                    <td data-cell="sub-end" className="num text-end text-xs @3xl:text-sm">
-                      <span className="@3xl:hidden">
-                        {t.stampVisits.replace("{n}", String(c.visits))}
-                        {c.last_visit_at && <> · {fmtDate(c.last_visit_at, locale, { day: "numeric", month: "short" })}</>}
-                      </span>
-                      <span className="hidden @3xl:inline">{c.visits}</span>
-                    </td>
-                    <td data-cell="wide" className="num text-bean-600">{c.last_visit_at ? fmtDate(c.last_visit_at, locale, { day: "numeric", month: "short" }) : "–"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </DataTable>
+            <DataGrid
+              id="customers"
+              labels={gridLabels(t)}
+              exportName="customers"
+              cols={[
+                { id: "name", label: t.name, role: "title", sort: true },
+                { id: "phone", label: t.phone, num: true, role: "sub" },
+                { id: "stamps", label: t.colStamps, num: true, role: "lead", sort: true },
+                { id: "visits", label: t.colVisits, align: "end", num: true, role: "sub-end", sort: true, narrowPrefix: t.colVisits },
+                { id: "last", label: t.colLastVisit, num: true, priority: 2, sort: true },
+              ]}
+              rows={rows.map((c) => ({
+                id: c.id,
+                href: `/customers/${c.id}`,
+                cells: {
+                  name: { v: c.name ?? t.noName, tone: c.name ? undefined : "neutral", flag: c.birthday_gift_until && c.birthday_gift_until >= today ? "🎂" : undefined },
+                  phone: { v: formatPhone(c.phone) },
+                  stamps: { v: c.stamps, text: `${c.stamps % per}/${per}${c.stamps >= per ? ` +${Math.floor(c.stamps / per)} ${t.freeDrink}` : ""}`, tone: c.stamps >= per ? "success" : "accent" },
+                  visits: { v: c.visits },
+                  last: { v: c.last_visit_at, text: c.last_visit_at ? fmtDate(c.last_visit_at, locale, { day: "numeric", month: "short" }) : "–" },
+                },
+              }))}
+            />
           )}
         </div>
       </div>

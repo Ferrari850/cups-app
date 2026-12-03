@@ -14,12 +14,15 @@ export default function Sheet({
   label,
   closeLabel = "Close",
   className = "",
+  full = false,
 }: {
   children: React.ReactNode;
   onClose: () => void;
   label?: string;
   closeLabel?: string;
   className?: string;
+  /** Long or complex forms: the whole screen on a phone, a wider dialog elsewhere. */
+  full?: boolean;
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
@@ -89,7 +92,7 @@ export default function Sheet({
         aria-modal="true"
         aria-label={label}
         tabIndex={-1}
-        className={`relative max-h-[92dvh] w-full max-w-lg animate-sheet-up overflow-y-auto overscroll-contain glass-panel rounded-t-2xl p-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] outline-none sm:animate-pop-in sm:rounded-2xl sm:pt-5 ${className}`}
+        className={`relative w-full animate-sheet-up ${full ? "h-dvh max-h-dvh rounded-none pt-[max(0.75rem,env(safe-area-inset-top))] sm:h-auto sm:max-h-[92dvh] sm:max-w-2xl" : "max-h-[92dvh] max-w-lg rounded-t-2xl pt-3"} overflow-y-auto overscroll-contain glass-panel px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] outline-none sm:animate-pop-in sm:rounded-2xl sm:pt-5 ${className}`}
         onClick={(e) => e.stopPropagation()}
         onPointerDown={onDown}
         onPointerMove={onMove}

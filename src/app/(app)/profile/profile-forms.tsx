@@ -13,11 +13,11 @@ export default function ProfileForms({ t, name, phone, isManager }: { t: Dict; n
       <form action={saveProfile} className="card space-y-3">
         <div>
           <label className="label">{t.name}</label>
-          <input name="full_name" defaultValue={name} required className="input" />
+          <input name="full_name" defaultValue={name} required autoComplete="name" enterKeyHint="next" className="input" />
         </div>
         <div>
           <label className="label">{t.phone}</label>
-          <input name="phone" defaultValue={phone} type="tel" className="input" dir="ltr" />
+          <input name="phone" defaultValue={phone} type="tel" autoComplete="tel" enterKeyHint="done" className="input" dir="ltr" />
         </div>
         {p?.error && <p className="field-error" role="alert">{p.error}</p>}
         <button className="btn-primary" disabled={savingProfile}>{p?.ok ? "✓ " : ""}{t.save}</button>

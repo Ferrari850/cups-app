@@ -4,7 +4,9 @@ import { getSession } from "@/lib/session";
 import { dubaiDate, fmtAED, fmtTime, addDays } from "@/lib/format";
 import { missingTable } from "@/lib/pos";
 import { DbUpdateNeeded } from "@/components/db-update";
-import { DataTable, Empty, StatusBadge } from "@/components/ui";
+import { Empty, statusTone } from "@/components/ui";
+import DataGrid from "@/components/data-grid";
+import { gridLabels } from "@/lib/grid-labels";
 
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
   const { supabase, t, locale } = await getSession();
@@ -23,9 +25,6 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const sales = rows.filter((r) => r.status !== "cancelled").reduce((s, r) => s + Number(r.total), 0);
 
   const chName = (o: Row) => (o.channels ? (locale === "ar" && o.channels.name_ar ? o.channels.name_ar : o.channels.name) : "");
-  const status = (o: Row) => (
-    <StatusBadge status={o.status === "cancelled" ? "rejected" : o.status === "done" ? "approved" : "review"} label={t[`os_${o.status}` as "os_done"]} />
-  );
   const open = rows.filter((r) => r.status !== "done" && r.status !== "cancelled").length;
 
   return (
@@ -50,37 +49,34 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
       </div>
       {rows.length === 0 && <Empty>{t.noOrders}</Empty>}
       {rows.length > 0 && (
-        <DataTable>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>{t.colTime}</th>
-              <th>{t.channel}</th>
-              <th>{t.customerName}</th>
-              <th>{t.colStatus}</th>
-              <th className="text-end">{t.total}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((o) => (
-              <tr key={o.id} className="relative">
-                <td data-cell="media" className="num w-12 text-lg font-semibold @3xl:w-auto @3xl:text-sm"><Link href={`/orders/${o.id}`} className="row-link">#{o.ticket_no}</Link></td>
-                <td data-cell="sub" className="num text-xs text-bean-700 @3xl:text-sm">{fmtTime(o.created_at, locale)}</td>
-                <td data-cell="title" className="text-sm font-medium @3xl:font-normal">
-                  {chName(o)}
-                  {o.external_ref && <span className="num text-bean-600"> · {o.external_ref}</span>}
-                  <span className="@3xl:hidden">
-                    {o.car_plate && <span className="num"> · {o.car_plate}</span>}
-                    {o.customer_name && <> · {o.customer_name}</>}
-                  </span>
-                </td>
-                <td data-cell="wide" className="max-w-48 truncate text-bean-700">{[o.customer_name, o.car_plate].filter(Boolean).join(" · ") || <span className="text-bean-300">–</span>}</td>
-                <td data-cell="sub-end">{status(o)}</td>
-                <td data-cell="lead" className={`num text-end font-medium ${o.status === "cancelled" ? "text-bean-500 line-through" : ""}`}>{fmtAED(o.total, locale)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </DataTable>
+        <DataGrid
+          id="orders"
+          labels={gridLabels(t)}
+          exportName={`orders-${day}`}
+          cols={[
+            { id: "no", label: "#", num: true, role: "media", sort: true },
+            { id: "time", label: t.colTime, num: true, role: "sub", sort: true },
+            { id: "channel", label: t.channel, role: "title", sort: true },
+            { id: "customer", label: t.customerName, priority: 2, sort: true },
+            { id: "status", label: t.colStatus, role: "sub-end", sort: true },
+            { id: "total", label: t.total, align: "end", num: true, role: "lead", sort: true },
+          ]}
+          rows={rows.map((o) => {
+            const who = [o.customer_name, o.car_plate].filter(Boolean).join(" · ");
+            return {
+              id: o.id,
+              href: `/orders/${o.id}`,
+              cells: {
+                no: { v: o.ticket_no, text: `#${o.ticket_no}` },
+                time: { v: o.created_at, text: fmtTime(o.created_at, locale) },
+                channel: { v: [chName(o), o.external_ref].filter(Boolean).join(" · ") },
+                customer: { v: who },
+                status: { v: o.status, text: t[`os_${o.status}` as "os_done"] ?? o.status, badge: true, tone: statusTone[o.status === "cancelled" ? "rejected" : o.status === "done" ? "approved" : "review"] ?? "neutral" },
+                total: { v: Number(o.total), text: fmtAED(o.total, locale), strike: o.status === "cancelled" },
+              },
+            };
+          })}
+        />
       )}
     </div>
     </SwipeNav>

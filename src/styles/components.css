@@ -157,6 +157,12 @@
   @apply mt-1 text-sm text-danger-ink;
 }
 
+/* The submit row of a form. On a phone it stays stuck to the bottom of the screen (or of the sheet),
+   above the keyboard and the tab bar, so the main button is always in reach and never covered. */
+@utility form-actions {
+  @apply sticky bottom-0 z-1 -mx-5 mt-4 flex gap-2 border-t border-line-soft bg-surface px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pb-0;
+}
+
 /* ---------- Status ---------- */
 @utility badge {
   @apply inline-flex items-center gap-1 rounded-chip px-1.5 py-0.5 text-xs font-medium whitespace-nowrap;
@@ -373,6 +379,32 @@
   }
   .tbl-adaptive tr:not(:has(td[data-cell="media"])) > td[data-label]:not([data-cell]) {
     grid-column: 1 / -1;
+  }
+  /* Tick boxes appear only in select mode, at the start of each record. */
+  .tbl-adaptive:not(.tbl-selecting) td[data-cell="check"] {
+    display: none;
+  }
+  .tbl-adaptive > tbody > tr {
+    position: relative;
+  }
+  .tbl-adaptive > tbody > tr > td[data-cell="check"] {
+    position: absolute;
+    inset-inline-start: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+  }
+  .tbl-adaptive.tbl-selecting > tbody > tr:not([data-group]):not([data-detail]) {
+    padding-inline-start: 3rem;
+  }
+  /* A record opened in place: every field, full width. */
+  .tbl-adaptive > tbody > tr[data-detail],
+  .tbl-adaptive > tbody > tr[data-detail] > td {
+    display: block;
+    padding: 0;
+  }
+  .tbl-adaptive > tbody > tr[data-detail] > td {
+    padding: 0.5rem 1rem;
   }
   .tbl-adaptive > tbody > tr[data-group] {
     display: block;

@@ -649,7 +649,7 @@ export default function Till({
 
       {/* Floating total on phones */}
       {lines.length > 0 && !orderInView && (
-        <a href="#order" className="fixed inset-x-[max(0.75rem,env(safe-area-inset-left))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-(--z-nav) flex min-h-12 items-center justify-between rounded-xl bg-accent px-4 py-3 font-semibold text-on-accent shadow-float md:hidden"
+        <a href="#order" data-keyboard-hide className="fixed inset-x-[max(0.75rem,env(safe-area-inset-left))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-(--z-nav) flex min-h-12 items-center justify-between rounded-xl bg-accent px-4 py-3 font-semibold text-on-accent shadow-float md:hidden"
           onClick={(e) => {
             e.preventDefault();
             document.querySelector("aside")?.scrollIntoView({ behavior: "smooth" });
