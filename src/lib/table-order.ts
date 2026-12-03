@@ -29,7 +29,7 @@ export type TableMenu = {
 /** One line of the customer's order. */
 export type CartLine = { key: string; item: string; options: string[]; qty: number; note: string };
 /** What the browser sends: a cart line without its local key. */
-export type SentLine = { menu_item_id: string; qty: number; options: string[]; note?: string };
+export type SentLine = { menu_item_id: string; qty: number; options: string[]; note?: string; unit_price?: number };
 
 export const MAX_LINES = 30;
 export const MAX_QTY = 20;
@@ -95,9 +95,11 @@ export function checkCart(lines: SentLine[], menu: TableMenu): CartCheck {
       const n = options.filter((o) => opts.get(o)?.group === g.id).length;
       if (n < g.min_select || n > g.max_select) return { ok: false, error: "options", name: item.name };
     }
-    total += unitPrice(item, options, opts) * qty;
+    const price = unitPrice(item, options, opts);
+    total += price * qty;
     const note = typeof l.note === "string" ? l.note.trim().slice(0, 120) : "";
-    clean.push({ menu_item_id: item.id, qty, options: options.sort(), ...(note ? { note } : {}) });
+    // unit_price: what the customer saw and, when paying online, paid (the sale keeps it).
+    clean.push({ menu_item_id: item.id, qty, options: options.sort(), ...(note ? { note } : {}), unit_price: price });
   }
   return { ok: true, total: r2(total), lines: clean };
 }
@@ -125,7 +127,14 @@ export function pairings(cart: Pick<CartLine, "item">[], menu: TableMenu, max = 
 
 /** The customer's view of their table order. */
 export type TableOrderView = {
-  status: "pending" | "accepted" | "declined" | "expired";
+  /** unpaid: chose to pay online and hasn't (yet). */
+  status: "unpaid" | "pending" | "accepted" | "declined" | "expired";
+  /** Paying online: Ziina's page to pay (again), and whether the last try failed or was cancelled. */
+  payUrl?: string | null;
+  payFailed?: boolean;
+  /** Paid online but the order couldn't be sent by itself: staff will sort it out. */
+  paidProblem?: boolean;
+  paidOnline?: boolean;
   table: string;
   total: number;
   ticket?: number;

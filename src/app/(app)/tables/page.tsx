@@ -6,23 +6,26 @@ import { DbUpdateNeeded } from "@/components/db-update";
 import { Badge, Empty, Notice, PageHeader } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import SubmitButton from "@/components/submit-button";
-import { addTables, deleteTable, newTableLink, setTableActive, setTableOrdering } from "./actions";
+import { ziinaReady, ziinaTest } from "@/lib/ziina";
+import { addTables, connectZiinaUpdates, deleteTable, newTableLink, setOnlinePayment, setTableActive, setTableOrdering } from "./actions";
 
 type Row = { id: string; label: string; token: string; active: boolean; sort: number };
 
 /** Tables in the cafe, each with a QR code customers scan to order (migration 0016). */
-export default async function TablesPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function TablesPage({ searchParams }: { searchParams: Promise<{ error?: string; ziina?: string }> }) {
   const { supabase, t } = await requireManager();
   const sp = await searchParams;
   const since = new Date(Date.now() - TABLE_ORDER_TTL_MS).toISOString();
   const [tables, settings, pending] = await Promise.all([
     supabase.from("dining_tables").select("id, label, token, active, sort").order("sort").order("label"),
-    supabase.from("cafe_settings").select("table_ordering").maybeSingle(),
+    supabase.from("cafe_settings").select("*").maybeSingle(),
     supabase.from("table_orders").select("table_id").eq("status", "pending").gte("created_at", since),
   ]);
   if (missingTable(tables.error) || missingTable(settings.error)) return <DbUpdateNeeded text={t.dbUpdateNeeded} />;
   const rows = (tables.data ?? []) as Row[];
   const on = settings.data?.table_ordering !== false;
+  const payOn = settings.data?.online_payment !== false;
+  const keySet = ziinaReady();
   const waiting = new Map<string, number>();
   for (const p of pending.data ?? []) if (p.table_id) waiting.set(p.table_id, (waiting.get(p.table_id) ?? 0) + 1);
 
@@ -49,6 +52,33 @@ export default async function TablesPage({ searchParams }: { searchParams: Promi
         </div>
         <SubmitButton className={on ? "btn-secondary btn-sm" : "btn-primary btn-sm"}>{on ? t.tqTurnOff : t.tqTurnOn}</SubmitButton>
       </form>
+
+      <section aria-labelledby="ziina-h" className="card mb-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="ziina-h" className="h2 flex items-center gap-2"><Icon name="cash" className="text-accent-ink" /> {t.zTitle}</h2>
+          {keySet ? (
+            ziinaTest() ? <Badge tone="warning" dot>{t.zTestMode}</Badge> : <Badge tone={payOn ? "success" : "neutral"} dot>{payOn ? t.zLive : t.zOff}</Badge>
+          ) : (
+            <Badge tone="neutral" dot>{t.zNotSet}</Badge>
+          )}
+        </div>
+        <p className="muted text-sm">{t.zHint}</p>
+        {sp.ziina === "connected" && <Notice tone="success">{t.zConnected}</Notice>}
+        {sp.ziina === "failed" && <Notice tone="danger">{t.zConnectFailed}</Notice>}
+        {!keySet ? (
+          <Notice tone="info" title={t.zSetupTitle}>{t.zSetup}</Notice>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            <form action={setOnlinePayment}>
+              <input type="hidden" name="on" value={payOn ? "0" : "1"} />
+              <SubmitButton className={payOn ? "btn-secondary btn-sm" : "btn-primary btn-sm"}>{payOn ? t.zTurnOff : t.zTurnOn}</SubmitButton>
+            </form>
+            <form action={connectZiinaUpdates}>
+              <SubmitButton className="btn-secondary btn-sm">{t.zConnect}</SubmitButton>
+            </form>
+          </div>
+        )}
+      </section>
 
       {sp.error === "duplicate" && <Notice tone="warning" className="mb-4">{t.tqDuplicate}</Notice>}
 
