@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { requireManager } from "@/lib/session";
 import { fmtAED, fmtDate } from "@/lib/format";
-import { DataTable, Empty, PageHeader, StatusBadge } from "@/components/ui";
+import { Empty, PageHeader, statusTone } from "@/components/ui";
+import DataGrid from "@/components/data-grid";
+import { gridLabels } from "@/lib/grid-labels";
 import { Icon } from "@/components/icons";
 
 export default async function InvoicesPage() {
@@ -14,7 +16,6 @@ export default async function InvoicesPage() {
   const rows = data ?? [];
   const toReview = rows.filter((i) => i.status === "review" || i.status === "failed").length;
   const date = (i: (typeof rows)[number]) => fmtDate(i.invoice_date ?? i.created_at, locale, { year: "numeric" });
-  const badge = (i: (typeof rows)[number]) => <StatusBadge status={i.status} label={t[`status_${i.status as "review"}`]} />;
   return (
     <>
       <PageHeader
@@ -31,31 +32,29 @@ export default async function InvoicesPage() {
         <Icon size="lg" name="camera" /> {t.newInvoice}
       </Link>
       {rows.length ? (
-        <DataTable>
-            <thead>
-              <tr>
-                <th>{t.supplier}</th>
-                <th>{t.date}</th>
-                <th>{t.invoiceNo}</th>
-                <th>{t.colStatus}</th>
-                <th className="text-end">{t.total}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((i) => (
-                <tr key={i.id} className="relative">
-                  <td data-cell="title" className="font-medium"><Link href={`/invoices/${i.id}`} className="row-link">{i.supplier_name ?? "…"}</Link></td>
-                  <td data-cell="sub" className="num text-bean-700">
-                    {date(i)}
-                    {i.invoice_number && <span className="@3xl:hidden"> · #{i.invoice_number}</span>}
-                  </td>
-                  <td data-cell="wide" className="num text-bean-700">{i.invoice_number ?? "–"}</td>
-                  <td data-cell="sub-end">{badge(i)}</td>
-                  <td data-cell="lead" className="num text-end font-medium">{fmtAED(i.total, locale)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </DataTable>
+        <DataGrid
+          id="invoices"
+          labels={gridLabels(t)}
+          exportName="invoices"
+          cols={[
+            { id: "supplier", label: t.supplier, role: "title", sort: true },
+            { id: "date", label: t.date, num: true, role: "sub", sort: true },
+            { id: "no", label: t.invoiceNo, num: true, priority: 2, sort: true },
+            { id: "status", label: t.colStatus, role: "sub-end", sort: true },
+            { id: "total", label: t.total, align: "end", num: true, role: "lead", sort: true },
+          ]}
+          rows={rows.map((i) => ({
+            id: i.id,
+            href: `/invoices/${i.id}`,
+            cells: {
+              supplier: { v: i.supplier_name ?? "…" },
+              date: { v: i.invoice_date ?? i.created_at, text: date(i) },
+              no: { v: i.invoice_number ?? "", text: i.invoice_number ?? "–" },
+              status: { v: i.status, text: t[`status_${i.status as "review"}`] ?? i.status, badge: true, tone: statusTone[i.status] ?? "neutral" },
+              total: { v: i.total != null ? Number(i.total) : null, text: fmtAED(i.total, locale) },
+            },
+          }))}
+        />
       ) : (
         <Empty icon="receipt" title={t.emptyInvoicesTitle}>{t.emptyInvoices}</Empty>
       )}

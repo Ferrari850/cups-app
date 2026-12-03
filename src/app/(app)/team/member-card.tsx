@@ -31,7 +31,7 @@ export default function MemberCard({ p, t, isOwner, isMe }: { p: Profile; t: Dic
             <input type="hidden" name="id" value={p.id} />
             <div className="grid grid-cols-2 gap-2">
               <input name="position" defaultValue={p.position ?? ""} placeholder={t.position} className="input" />
-              <input name="phone" defaultValue={p.phone ?? ""} placeholder={t.phone} className="input" dir="ltr" />
+              <input name="phone" type="tel" autoComplete="off" defaultValue={p.phone ?? ""} placeholder={t.phone} className="input" dir="ltr" />
             </div>
             {isOwner && (
               <select name="role" defaultValue={p.role} className="input">

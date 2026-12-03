@@ -1,8 +1,10 @@
-import Link from "next/link";
 import { requireManager } from "@/lib/session";
 import { fmtAED, fmtDate } from "@/lib/format";
 import { localName } from "@/lib/i18n";
-import { Badge, DataTable, Empty, PageHeader } from "@/components/ui";
+import { Empty, Field, PageHeader } from "@/components/ui";
+import DataGrid from "@/components/data-grid";
+import FormSheet from "@/components/form-sheet";
+import { gridLabels } from "@/lib/grid-labels";
 import { createItem } from "./actions";
 
 export default async function ItemsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -22,59 +24,63 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHeader title={t.items} back="/more" subtitle={<><span className="num">{items.length}</span> · <span className="num">{items.filter((i) => i.unit_cost == null).length}</span> {t.noPrice}</>} />
-      {/* Toolbar: search and "new" side by side when there's room, stacked on a phone. */}
-      <div className="mb-4 grid items-start gap-2 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-      <form>
-        <input name="q" defaultValue={q} placeholder={t.search} className="input" type="search" />
-      </form>
-      <details className="card">
-        <summary className="cursor-pointer font-medium">+ {t.newIngredient}</summary>
-        <form action={createItem} className="mt-3 space-y-2">
-          <input name="name" required placeholder={t.name} className="input" />
-          <input name="name_ar" placeholder={t.nameAr} className="input" dir="rtl" />
-          <div className="grid grid-cols-2 gap-2">
-            <input name="category" placeholder={t.category} className="input" />
-            <select name="base_unit" className="input" defaultValue="g">
-              <option value="g">{t.unit_g}</option>
-              <option value="ml">{t.unit_ml}</option>
-              <option value="pcs">{t.unit_pcs}</option>
-            </select>
-          </div>
-          <label className="flex items-start gap-2 py-1 text-sm">
-            <input type="checkbox" name="is_prep" className="mt-1" /> {t.isHomemade}
-          </label>
-          <button className="btn-primary w-full">{t.add}</button>
-        </form>
-      </details>
+      <div className="mb-4">
+        <FormSheet label={<>+ {t.newIngredient}</>} title={t.newIngredient} closeLabel={t.close}>
+          <form action={createItem} className="space-y-3">
+            <Field id="it-name" label={t.name}>
+              <input id="it-name" name="name" required autoComplete="off" enterKeyHint="next" className="input" />
+            </Field>
+            <Field id="it-name-ar" label={t.nameAr} optional={t.optional}>
+              <input id="it-name-ar" name="name_ar" lang="ar" dir="rtl" autoComplete="off" enterKeyHint="next" className="input" />
+            </Field>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field id="it-cat" label={t.category} optional={t.optional}>
+                <input id="it-cat" name="category" list="it-cats" autoComplete="off" className="input" />
+              </Field>
+              <Field id="it-unit" label={t.unit}>
+                <select id="it-unit" name="base_unit" className="input" defaultValue="g">
+                  <option value="g">{t.unit_g}</option>
+                  <option value="ml">{t.unit_ml}</option>
+                  <option value="pcs">{t.unit_pcs}</option>
+                </select>
+              </Field>
+            </div>
+            <datalist id="it-cats">
+              {[...new Set(items.map((i) => i.category).filter(Boolean))].map((c) => <option key={c} value={c} />)}
+            </datalist>
+            <label className="flex items-start gap-2 py-1 text-sm coarse:min-h-11">
+              <input type="checkbox" name="is_prep" className="mt-1" /> {t.isHomemade}
+            </label>
+            <div className="form-actions">
+              <button className="btn-primary w-full">{t.add}</button>
+            </div>
+          </form>
+        </FormSheet>
       </div>
       {items.length ? (
-        <DataTable>
-          <thead>
-            <tr>
-              <th>{t.name}</th>
-              <th>{t.category}</th>
-              <th className="text-end">{t.colUnitCost}</th>
-              <th>{t.lastUpdated}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((i) => (
-              <tr key={i.id} className="relative">
-                <td data-cell="title" className="font-medium">
-                  <Link href={`/items/${i.id}`} className="row-link">{localName(i, locale)}</Link>
-                  {i.is_prep && <Badge tone="accent" className="ms-2">{t.homemade}</Badge>}
-                  {i.is_packaging && <Badge className="ms-2">{t.packaging}</Badge>}
-                </td>
-                <td data-cell="sub" className="text-bean-700">
-                  {i.category ?? "–"}
-                  {i.unit_cost_at && <span className="@3xl:hidden"> · {fmtDate(i.unit_cost_at, locale)}</span>}
-                </td>
-                <td data-cell="lead" className={`num text-end ${i.unit_cost == null ? "text-warning-ink" : ""}`}>{unitCost(i)}</td>
-                <td data-cell="wide" className="num text-bean-600">{i.unit_cost_at ? fmtDate(i.unit_cost_at, locale) : "–"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </DataTable>
+        <DataGrid
+          id="items"
+          labels={gridLabels(t)}
+          exportName="ingredients"
+          cols={[
+            { id: "name", label: t.name, role: "title", sort: true },
+            { id: "kind", label: t.colType, priority: 2, sort: true },
+            { id: "category", label: t.category, role: "sub", sort: true },
+            { id: "cost", label: t.colUnitCost, align: "end", num: true, role: "lead", sort: true },
+            { id: "updated", label: t.lastUpdated, num: true, role: "sub-end", sort: true },
+          ]}
+          rows={items.map((i) => ({
+            id: i.id,
+            href: `/items/${i.id}`,
+            cells: {
+              name: { v: localName(i, locale) },
+              kind: i.is_prep ? { v: 0, text: t.homemade, badge: true, tone: "accent" } : i.is_packaging ? { v: 2, text: t.packaging, badge: true } : { v: 1, text: "" },
+              category: { v: i.category ?? "" },
+              cost: { v: i.unit_cost != null ? Number(i.unit_cost) : null, text: unitCost(i), tone: i.unit_cost == null ? "warning" : undefined },
+              updated: { v: i.unit_cost_at ?? null, text: i.unit_cost_at ? fmtDate(i.unit_cost_at, locale) : "" },
+            },
+          }))}
+        />
       ) : (
         q ? <Empty>{t.none}</Empty> : <Empty icon="leaf" title={t.emptyItemsTitle} action={{ href: "/invoices/new", label: t.emptyItemsAdd, icon: "plus" }}>{t.emptyItems}</Empty>
       )}

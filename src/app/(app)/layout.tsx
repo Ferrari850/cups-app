@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import BottomNav, { type NavItem } from "@/components/bottom-nav";
 import { AppSidebar, Breadcrumbs, PaletteButton, PhoneTopNav } from "@/components/nav-menu";
 import CommandPalette from "@/components/command-palette";
+import OfflineBanner from "@/components/offline-banner";
 import PageWidth from "@/components/page-width";
 import { Icon } from "@/components/icons";
 import { ThemeButton } from "@/components/theme";
@@ -59,6 +60,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </div>
           </PageWidth>
         </header>
+        <OfflineBanner label={t.offlineBanner} back={t.backOnline} />
         <main className="@container" data-topnav>
           <PageWidth className="px-safe pt-4 pb-6 md:pt-6">{children}</PageWidth>
         </main>

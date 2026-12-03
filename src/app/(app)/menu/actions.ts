@@ -129,3 +129,35 @@ export async function setChannelPrices(form: FormData) {
   revalidatePath("/prices");
   revalidatePath("/pos");
 }
+
+/** Ids from the record table: plain ids only, at most a few hundred. */
+function cleanIds(ids: unknown): string[] {
+  return Array.isArray(ids) ? ids.filter((x): x is string => typeof x === "string" && /^[0-9a-f-]{36}$/i.test(x)).slice(0, 500) : [];
+}
+
+/** Price edited in place in the menu table. Same rule as the item page: a number, 0 or more. */
+export async function setMenuPrice(id: string, _col: string, value: string) {
+  const { supabase, t } = await requireManager();
+  const v = value.trim().replace(",", ".").replace(/^AED\s*/i, "");
+  const price = v === "" ? null : Number(v);
+  if (price != null && (!Number.isFinite(price) || price < 0)) return { ok: false, error: t.priceInvalid };
+  const { error } = await supabase.from("menu_items").update({ selling_price: price }).eq("id", cleanIds([id])[0] ?? "");
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/menu");
+  revalidatePath(`/menu/${id}`);
+  return { ok: true };
+}
+
+/** Bulk changes from the menu table: sold out / back on sale, hide / show on the POS, bar / kitchen. */
+export async function bulkMenu(op: "sold_out" | "on_sale" | "hide" | "show" | "bar" | "kitchen", ids: string[]) {
+  const { supabase } = await requireManager();
+  const list = cleanIds(ids);
+  if (!list.length) return { ok: true };
+  const patch =
+    op === "sold_out" ? { sold_out: true } : op === "on_sale" ? { sold_out: false } : op === "hide" ? { active: false } : op === "show" ? { active: true } : { station: op };
+  const { error } = await supabase.from("menu_items").update(patch).in("id", list);
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/menu");
+  revalidatePath("/pos");
+  return { ok: true };
+}

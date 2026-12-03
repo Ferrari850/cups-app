@@ -109,7 +109,7 @@ export function RowLink({ href, children }: { href: string; children: React.Reac
 
 export type Tone = "neutral" | "accent" | "success" | "warning" | "danger" | "info";
 
-const statusTone: Record<string, Tone> = {
+export const statusTone: Record<string, Tone> = {
   pending_colleague: "warning",
   pending_manager: "warning",
   approved: "success",
@@ -248,41 +248,5 @@ export function Meter({ value, max = 100, series = 0, label }: { value: number; 
   );
 }
 
-/**
- * Vertical bars for a series over time (sales by hour, by day). One label every `every` bars, the
- * value as a tooltip and for screen readers, and `hot` marks the bar for now (today, this hour).
- * Time runs left to right in both languages.
- */
-export function BarChart({
-  data,
-  label,
-  every = 1,
-  height = "h-36",
-  series = 0,
-}: {
-  data: { key: string; value: number; label: string; title?: string; hot?: boolean }[];
-  label: string;
-  every?: number;
-  height?: string;
-  series?: 0 | 1 | 2 | 3 | 4;
-}) {
-  const max = Math.max(1, ...data.map((d) => d.value));
-  return (
-    <figure aria-label={label} className={`flex items-stretch gap-[3px] ${height}`} dir="ltr">
-      {data.map((d, i) => (
-        <div key={d.key} className="flex min-w-0 flex-1 flex-col" title={`${d.label}: ${d.title ?? d.value}`}>
-          <div className="flex flex-1 items-end">
-            <div
-              className={`w-full rounded-t-sm ${d.value ? `${chartFill[series]} ${d.hot ? "" : "opacity-80"}` : "bg-chart-track"}`}
-              style={{ height: `${d.value ? Math.max(4, (d.value / max) * 100) : 2}%` }}
-            />
-          </div>
-          <span className="sr-only">{`${d.label}: ${d.title ?? d.value}`}</span>
-          <div className="num mt-1 h-3.5 truncate text-center text-micro leading-none text-bean-500" aria-hidden>
-            {i % every === 0 ? d.label : ""}
-          </div>
-        </div>
-      ))}
-    </figure>
-  );
-}
+/** Column chart; interactive by mouse, touch and keyboard (client component). */
+export { BarChart } from "./charts";

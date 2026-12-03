@@ -13,6 +13,7 @@ import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
 import "./globals.css";
 import { getLocale } from "@/lib/session";
 import Toaster from "@/components/toaster";
+import KeyboardWatch from "@/components/keyboard-watch";
 import Tooltips from "@/components/tooltips";
 import FxProbe from "@/components/fx-probe";
 import { themeColors } from "@/lib/design-tokens";
@@ -58,6 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-dvh antialiased">
         {children}
         <Toaster />
+        <KeyboardWatch />
         <Tooltips />
         <FxProbe />
       </body>

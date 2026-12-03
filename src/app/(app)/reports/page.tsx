@@ -96,7 +96,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             every={3}
             data={Array.from({ length: 24 }, (_, h) => {
               const x = rep.by_hour.find((r) => r.hour === h);
-              return { key: String(h), label: String(h), value: Number(x?.sales ?? 0), title: x ? `${fmtAED(x.sales, locale)} · ${x.orders}` : "" };
+              return { key: String(h), label: `${h}:00`, value: Number(x?.sales ?? 0), title: x ? `${fmtAED(x.sales, locale)} · ${x.orders}` : "" };
             })}
           />
         </Panel>

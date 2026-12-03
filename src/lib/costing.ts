@@ -7,6 +7,12 @@ export function costPct(cost: number, sellingInclVat: number | null) {
   return (cost / (sellingInclVat / (1 + VAT))) * 100;
 }
 
+/** The same thresholds as pctColor, as a tone for badges and tables. */
+export function pctTone(p: number | null): "success" | "warning" | "danger" | undefined {
+  if (p == null) return undefined;
+  return p <= 25 ? "success" : p <= 35 ? "warning" : "danger";
+}
+
 export function pctColor(p: number | null) {
   if (p == null) return "text-bean-500";
   if (p <= 25) return "text-success-ink";

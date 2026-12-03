@@ -3,6 +3,13 @@ html {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Focus and in-page jumps stop clear of the sticky header and the phone tab bar. */
+  scroll-padding-top: calc(4rem + env(safe-area-inset-top));
+  scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+}
+/* While the on-screen keyboard is up, bars fixed to the bottom step aside (see keyboard-watch). */
+html[data-keyboard="open"] [data-keyboard-hide] {
+  display: none !important;
 }
 /* Slide-ins come from the reading start: the left in English, the right in Arabic. */
 [dir="rtl"] {
