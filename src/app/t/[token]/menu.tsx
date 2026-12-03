@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import type { Dict } from "@/lib/i18n";
 import { fmtAED, type Locale } from "@/lib/format";
 import { Icon } from "@/components/icons";
@@ -18,7 +18,7 @@ import {
   type TableMenuItem,
   type TableOrderView,
 } from "@/lib/table-order";
-import { payAtCounterInstead, sendTableOrder, tableOrderStatus, type SendResult } from "../actions";
+import { payAtCounterInstead, retryPayment, sendTableOrder, tableOrderStatus, type SendResult } from "../actions";
 
 const nm = (r: { name: string; name_ar: string | null }, l: Locale) => (l === "ar" && r.name_ar ? r.name_ar : r.name);
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -221,7 +221,8 @@ export default function TableMenuApp({
       setShowTrack(true);
       window.scrollTo({ top: 0 });
       // To Ziina's page (Apple Pay, Google Pay, card). It sends the customer back here.
-      if (res.payUrl) window.location.assign(res.payUrl);
+      // Ziina's payment box shows on the tracking screen when it's switched on; else Ziina's page.
+      if (res.payUrl && !res.embedUrl) window.location.assign(res.payUrl);
     });
   }
 
@@ -230,6 +231,7 @@ export default function TableMenuApp({
       <Track
         t={t}
         locale={locale}
+        token={token}
         id={tracking}
         table={table}
         onMore={() => setShowTrack(false)}
@@ -574,7 +576,7 @@ function ItemSheet({
 }
 
 /** After sending: pay at the counter, then follow the order to "Ready", and see the stamps. */
-function Track({ t, locale, id, table, onMore, onNew }: { t: Dict; locale: Locale; id: string; table: string; onMore: () => void; onNew: () => void }) {
+function Track({ t, locale, token, id, table, onMore, onNew }: { t: Dict; locale: Locale; token: string; id: string; table: string; onMore: () => void; onNew: () => void }) {
   const [v, setV] = useState<TableOrderView | null>(null);
   const [failed, setFailed] = useState(false);
   const [switching, startSwitch] = useTransition();
@@ -606,6 +608,24 @@ function Track({ t, locale, id, table, onMore, onNew }: { t: Dict; locale: Local
       clearTimeout(timer);
     };
   }, [id, nudge]);
+
+  // Ziina's box said the payment went through: the server checks it with Ziina before anything is made.
+  const [checking, setChecking] = useState(false);
+  const onBox = useCallback((status: string) => {
+    if (status === "COMPLETED") {
+      haptic("success");
+      setChecking(true);
+    }
+    setNudge((n) => n + 1);
+  }, []);
+
+  function tryAgain() {
+    startSwitch(async () => {
+      const r = await retryPayment(token, id).catch(() => null);
+      if (r && !r.embedUrl) return window.location.assign(r.payUrl);
+      setNudge((n) => n + 1);
+    });
+  }
 
   function counterInstead() {
     startSwitch(async () => {
@@ -643,9 +663,19 @@ function Track({ t, locale, id, table, onMore, onNew }: { t: Dict; locale: Local
           <>
             {v?.status === "unpaid" ? (
               <div className="space-y-2">
-                <p className={v.payFailed ? "notice-warning" : "notice-info"}>{v.payFailed ? t.tmPayFailed : t.tmPayWaiting}</p>
+                {checking && !v.payFailed ? (
+                  <p className="notice-info">{t.tmPayChecking}</p>
+                ) : v.embedUrl && !v.payFailed ? (
+                  <PayBox t={t} src={v.embedUrl} onStatus={onBox} />
+                ) : (
+                  <p className={v.payFailed ? "notice-warning" : "notice-info"}>{v.payFailed ? t.tmPayFailed : t.tmPayWaiting}</p>
+                )}
                 <div className="grid grid-cols-1 gap-2 @sm:grid-cols-2">
-                  {v.payUrl && <a href={v.payUrl} className="btn-primary">{t.tmPayAgain}</a>}
+                  {v.payFailed ? (
+                    <button type="button" className="btn-primary" disabled={switching} onClick={tryAgain}>{t.tmPayAgain}</button>
+                  ) : (
+                    !v.embedUrl && v.payUrl && <a href={v.payUrl} className="btn-primary">{t.tmPayAgain}</a>
+                  )}
                   <button type="button" className="btn-secondary" disabled={switching} onClick={counterInstead}>{t.tmPayCounterInstead}</button>
                 </div>
               </div>
@@ -700,6 +730,39 @@ function Track({ t, locale, id, table, onMore, onNew }: { t: Dict; locale: Local
         <button type="button" className="btn-secondary" onClick={onMore}>{t.tmOrderMore}</button>
         {final && <button type="button" className="btn-primary" onClick={onNew}>{t.tmNewOrder}</button>}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Ziina's payment box inside the page (embedded checkout): card, Apple Pay and Google Pay without
+ * leaving the menu. It reports the result by message; only Ziina's own messages are listened to.
+ */
+function PayBox({ t, src, onStatus }: { t: Dict; src: string; onStatus: (status: string) => void }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    const on = (e: MessageEvent) => {
+      if (e.origin !== "https://pay.ziina.com" || e.source !== frame.current?.contentWindow) return;
+      const d = e.data as { type?: string; status?: string; data?: { status?: string } } | null;
+      if (d?.type !== "ZIINA_PAYMENT_STATUS_CHANGE") return;
+      const status = String(d.data?.status ?? d.status ?? "").toUpperCase();
+      if (status) onStatus(status);
+    };
+    window.addEventListener("message", on);
+    return () => window.removeEventListener("message", on);
+  }, [onStatus]);
+  return (
+    <div className="relative overflow-hidden rounded-card border border-line">
+      {!loaded && <div className="skeleton absolute inset-0" aria-hidden />}
+      <iframe
+        ref={frame}
+        src={src}
+        title={t.tmPayBox}
+        allow="payment"
+        onLoad={() => setLoaded(true)}
+        className="relative block h-[51.25rem] w-full border-0"
+      />
     </div>
   );
 }

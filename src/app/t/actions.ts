@@ -4,13 +4,13 @@ import { normalizePhone } from "@/lib/customers";
 import { createServiceClient } from "@/lib/supabase/server";
 import { siteUrl, customerLink } from "@/lib/messaging";
 import { checkCart, TABLE_ORDER_TTL_MS, type SentLine, type TableOrderView } from "@/lib/table-order";
-import { createIntent, ZIINA_MIN_AED } from "@/lib/ziina";
+import { createIntent, embedSrc, ziinaEmbed, ZIINA_MIN_AED } from "@/lib/ziina";
 import { getTable, loadMenu, onlinePayment, validId } from "./data";
 import { confirmPayment, type UnpaidRow } from "./payment";
 
 export type SendInput = { lines: SentLine[]; phone?: string; note?: string; locale?: "en" | "ar"; pay?: "counter" | "online" };
 export type SendResult =
-  | { ok: true; id: string; total: number; payUrl?: string }
+  | { ok: true; id: string; total: number; payUrl?: string; embedUrl?: string }
   | { ok: false; error: "closed" | "empty" | "too_big" | "quantity" | "unavailable" | "options" | "phone" | "busy" | "failed" | "pay_unavailable" | "pay_failed"; name?: string };
 
 /** Open table orders allowed per table at once, so a QR code can't flood the POS. */
@@ -67,24 +67,59 @@ export async function sendTableOrder(token: string, input: SendInput): Promise<S
   if (error || !data) return { ok: false, error: "failed" };
   if (!online) return { ok: true, id: data.id, total: check.total };
 
-  // Ziina's payment page. The customer comes back to this table's page, which checks the payment.
-  const back = `${await siteUrl()}/t/${token}?o=${data.id}`;
   try {
-    const cafe = got.settings?.name ?? "CUPS";
-    const intent = await createIntent({
-      aed: check.total,
-      message: `${cafe} · Table ${table.label}`,
-      successUrl: back,
-      cancelUrl: `${back}&c=1`,
-      failureUrl: `${back}&c=1`,
-    });
-    if (!intent.redirect_url) throw new Error("no redirect_url");
-    await db.from("table_orders").update({ payment_ref: intent.id, payment_url: intent.redirect_url }).eq("id", data.id);
-    return { ok: true, id: data.id, total: check.total, payUrl: intent.redirect_url };
+    const pay = await newPayment(db, { id: data.id, total: check.total, table_label: table.label }, token, got.settings?.name, input.locale);
+    return { ok: true, id: data.id, total: check.total, ...pay };
   } catch (e) {
     console.error("ziina payment intent", e);
     await db.from("table_orders").update({ status: "declined", problem: "payment page failed" }).eq("id", data.id);
     return { ok: false, error: "pay_failed" };
+  }
+}
+
+type Db = ReturnType<typeof createServiceClient>;
+
+/**
+ * A Ziina payment for a table order: their page (the customer comes back to this table's page,
+ * which checks the payment) and, when switched on, their payment box shown inside our page.
+ */
+async function newPayment(db: Db, o: { id: string; total: number; table_label: string }, token: string, cafe?: string | null, locale?: string) {
+  const back = `${await siteUrl()}/t/${token}?o=${o.id}`;
+  const intent = await createIntent({
+    aed: o.total,
+    message: `${cafe || "CUPS"} · Table ${o.table_label}`,
+    successUrl: back,
+    cancelUrl: `${back}&c=1`,
+    failureUrl: `${back}&c=1`,
+  });
+  if (!intent.redirect_url) throw new Error("no redirect_url");
+  const embed = ziinaEmbed() && intent.embedded_url ? embedSrc(intent.embedded_url, locale === "ar" ? "ar" : "en") : null;
+  const { error } = await db
+    .from("table_orders")
+    .update({ payment_ref: intent.id, payment_url: intent.redirect_url, payment_embed_url: embed })
+    .eq("id", o.id);
+  if (error) throw new Error(error.message);
+  return { payUrl: intent.redirect_url, ...(embed ? { embedUrl: embed } : {}) };
+}
+
+/**
+ * The last payment failed or was cancelled: a fresh one for the same order. Only when Ziina says
+ * the old one is over, so an order is never paid twice.
+ */
+export async function retryPayment(token: string, id: string): Promise<{ payUrl: string; embedUrl?: string } | null> {
+  if (!validId(id)) return null;
+  const got = await getTable(token);
+  if (!got || !onlinePayment(got.settings)) return null;
+  const { db, table } = got;
+  const { data: row } = await db.from("table_orders").select("id, table_id, table_label, payment_ref, total, status, locale, created_at").eq("id", id).maybeSingle();
+  if (!row || row.table_id !== table.id || row.status !== "unpaid") return null;
+  if (Date.now() - new Date(row.created_at).getTime() > TABLE_ORDER_TTL_MS) return null;
+  if ((await confirmPayment(db, row as UnpaidRow)) !== "failed") return null;
+  try {
+    return await newPayment(db, { id: row.id, total: Number(row.total), table_label: row.table_label }, token, got.settings?.name, row.locale);
+  } catch (e) {
+    console.error("ziina payment retry", e);
+    return null;
   }
 }
 
@@ -112,7 +147,7 @@ export async function tableOrderStatus(id: string): Promise<TableOrderView | nul
   const db = createServiceClient();
   const { data: o } = await db
     .from("table_orders")
-    .select("id, status, table_label, total, created_at, order_id, pay_method, payment_ref, payment_url, paid_at, problem")
+    .select("id, status, table_label, total, created_at, order_id, pay_method, payment_ref, payment_url, payment_embed_url, paid_at, problem")
     .eq("id", id)
     .maybeSingle();
   if (!o) return null;
@@ -121,7 +156,7 @@ export async function tableOrderStatus(id: string): Promise<TableOrderView | nul
     // Back from Ziina (or still paying): ask Ziina, and place the order if it is paid.
     const check = await confirmPayment(db, o as UnpaidRow);
     if (check === "paid" || check === "problem") return tableOrderStatus(id);
-    return { status: "unpaid", table: o.table_label, total: Number(o.total), payUrl: o.payment_url, payFailed: check === "failed" };
+    return { status: "unpaid", table: o.table_label, total: Number(o.total), payUrl: o.payment_url, embedUrl: o.payment_embed_url, payFailed: check === "failed" };
   }
   const view: TableOrderView = { status: o.status, table: o.table_label, total: Number(o.total), paidOnline: !!o.paid_at };
   if (o.status === "pending" && o.paid_at && o.problem) view.paidProblem = true;
