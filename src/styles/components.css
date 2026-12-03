@@ -7,8 +7,14 @@
  */
 
 /* ---------- Surfaces ---------- */
+/* Cards are frosted glass on the pastel background: a white gradient with a lit rim and a soft
+   blue shadow (light theme). No backdrop blur on cards: what lies under a card is the smooth
+   background, which blur would not change, and blur on every card costs battery while scrolling.
+   Blur is kept for layers that float over content (header, tab bar, menus, sheets). */
 @utility card {
-  @apply rounded-card border border-line bg-surface shadow-card;
+  @apply rounded-card border shadow-card;
+  border-color: var(--card-edge);
+  background: var(--glass-card);
   padding: var(--space-card);
 }
 /* A softer block inside a card. */
@@ -17,11 +23,13 @@
 }
 /* Records in one box split by hairlines. */
 @utility list {
-  @apply divide-y divide-line-soft overflow-hidden rounded-card border border-line bg-surface shadow-card;
+  @apply divide-y divide-line-soft overflow-hidden rounded-card border bg-surface shadow-card;
+  border-color: var(--card-edge);
 }
 /* Records as rows in one box, flowing into columns on wide screens. */
 @utility rows {
-  @apply grid overflow-hidden rounded-card border border-line bg-surface shadow-card;
+  @apply grid overflow-hidden rounded-card border bg-surface shadow-card;
+  border-color: var(--card-edge);
   & > * {
     min-width: 0;
     box-shadow: 0 1px 0 var(--color-line-soft), 1px 0 0 var(--color-line-soft);
@@ -77,17 +85,38 @@
     pointer-events: none;
   }
 }
+/* Primary: a solid slate-blue pill with a lit top edge, always the clearest thing on screen. */
 @utility btn-primary {
-  @apply btn bg-accent text-on-accent hover:bg-accent-strong active:bg-accent-strong;
+  @apply btn text-on-accent hover:bg-accent-strong active:bg-accent-strong;
+  background: var(--glass-primary);
+  box-shadow: var(--btn-primary-shadow);
+  &:hover:not(:disabled) {
+    background: var(--color-accent-strong);
+  }
 }
+/* Secondary: a glass button (translucent white, lit rim, soft shadow; lifts a pixel under a mouse). */
 @utility btn-secondary {
-  @apply btn border border-line bg-surface text-bean-800 hover:bg-hover active:bg-pressed;
+  @apply btn border font-medium text-bean-700 hover:text-bean-900 active:bg-pressed;
+  border-color: var(--glass-btn-edge);
+  background: var(--glass-btn);
+  box-shadow: var(--btn-shadow);
+  transition-property: background, box-shadow, color, opacity, transform;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      background: var(--glass-btn-hover);
+      box-shadow: var(--btn-shadow-hover);
+      transform: translateY(var(--btn-lift));
+    }
+  }
 }
 @utility btn-ghost {
   @apply btn text-bean-700 hover:bg-hover hover:text-bean-900 active:bg-pressed;
 }
+/* Destructive: the glass button with red text and a red rim; btn-danger-solid for the final step. */
 @utility btn-danger {
-  @apply btn border border-danger-line bg-surface text-danger-ink hover:bg-danger-soft active:bg-danger-soft;
+  @apply btn border border-danger-line text-danger-ink hover:bg-danger-soft active:bg-danger-soft;
+  background: var(--glass-btn);
+  box-shadow: var(--btn-shadow);
 }
 @utility btn-danger-solid {
   @apply btn bg-danger text-on-status hover:opacity-90;
@@ -116,7 +145,9 @@
 }
 /* Segmented switch with one option picked, e.g. Upcoming | Past. */
 @utility seg {
-  @apply flex gap-0.5 rounded-control bg-bean-100 p-0.5 text-sm font-medium;
+  @apply flex gap-0.5 rounded-control p-0.5 text-sm font-medium;
+  background: var(--seg-track);
+  box-shadow: inset 0 0 0 1px var(--glass-line);
 }
 @utility seg-item {
   @apply flex items-center justify-center rounded-md px-3 text-center text-bean-600 hover:text-bean-900 active:bg-bean-200/60;
@@ -125,22 +156,27 @@
   transition-duration: var(--duration-fast);
 }
 @utility seg-on {
-  @apply bg-raised text-bean-900 shadow-picked hover:text-bean-900;
+  @apply text-bean-900 shadow-picked hover:text-bean-900;
+  background: var(--seg-on);
 }
 /* Filter chips: a row of on/off filters above a list. */
 @utility chip {
-  @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-sm font-medium whitespace-nowrap text-bean-700 hover:bg-hover active:bg-pressed;
+  @apply inline-flex items-center gap-1.5 rounded-full border px-3 text-sm font-medium whitespace-nowrap text-bean-700 hover:bg-hover active:bg-pressed;
+  border-color: var(--glass-btn-edge);
+  background: var(--glass-btn);
+  box-shadow: var(--btn-shadow);
   min-height: var(--control-h-sm);
   transition-property: background-color, border-color, color;
   transition-duration: var(--duration-fast);
 }
 @utility chip-on {
-  @apply border-accent bg-selected text-accent-ink hover:bg-selected;
+  @apply border-accent/40 text-accent-ink;
+  background: var(--color-selected);
 }
 
 /* ---------- Forms ---------- */
 @utility input {
-  @apply block w-full rounded-control border border-line bg-surface px-3 text-bean-900 outline-none placeholder:text-bean-500 hover:border-bean-300 focus:border-accent focus:ring-3 focus:ring-accent-soft disabled:cursor-not-allowed disabled:bg-sunken disabled:text-bean-500 aria-invalid:border-danger aria-invalid:focus:ring-danger-soft;
+  @apply block w-full rounded-field border border-line bg-surface px-3 text-bean-900 outline-none placeholder:text-bean-500 hover:border-bean-300 focus:border-accent focus:ring-3 focus:ring-accent-soft disabled:cursor-not-allowed disabled:bg-sunken disabled:text-bean-500 aria-invalid:border-danger aria-invalid:focus:ring-danger-soft;
   min-height: var(--control-h);
   font-size: var(--control-text);
   transition: border-color var(--duration-fast), box-shadow var(--duration-fast);
@@ -161,7 +197,7 @@
 /* The submit row of a form. On a phone it stays stuck to the bottom of the screen (or of the sheet),
    above the keyboard and the tab bar, so the main button is always in reach and never covered. */
 @utility form-actions {
-  @apply sticky bottom-0 z-1 -mx-5 mt-4 flex gap-2 border-t border-line-soft bg-surface px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pb-0;
+  @apply sticky bottom-0 z-1 -mx-5 mt-4 flex gap-2 border-t border-line-soft bg-(--actions-bg) px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pb-0;
 }
 
 /* ---------- Status ---------- */
@@ -255,7 +291,7 @@
 /* ---------- Menus and dialogs ---------- */
 /* A dropdown or context menu: use as `menu glass-panel glass-raised`, rows as menu-item. */
 @utility menu {
-  @apply animate-drop-down rounded-panel p-1;
+  @apply animate-drop-down rounded-menu p-1;
 }
 @utility menu-item {
   @apply flex w-full items-center gap-2.5 rounded-lg px-3 text-start text-sm text-bean-800 hover:bg-hover active:bg-pressed;
@@ -420,43 +456,72 @@
 }
 
 @layer components {
-  /* Glass, only for things floating above content. Starts solid; turns see-through only where
-     the browser can blur, the device is up to it (data-fx) and transparency is welcome. */
-  .glass-bar {
-    background-color: var(--color-page);
+  /* Glass on floating layers. Starts solid; turns see-through and blurred only where the browser
+     can blur, the device is up to it (data-fx) and transparency is welcome. Strength per layer:
+     bars 50-60 % white with 20 px blur, sidebar 40-60 % / 24 px, phone tab bar 62-80 % / 24 px,
+     menus and dialogs 90 % / 24 px. */
+  .glass-bar,
+  .glass-side,
+  .glass-tab {
+    background: var(--color-page);
+  }
+  .glass-side {
+    box-shadow: inset 0 0 0 1px var(--card-edge), var(--shadow-card);
+  }
+  .glass-tab {
+    box-shadow: inset 0 0 0 1px var(--card-edge), var(--shadow-raised);
   }
   .glass-panel {
-    background-color: var(--color-surface);
-    box-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 1px 0 var(--glass-light), var(--shadow-float);
+    background: var(--panel-solid);
+    box-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 1px 0 var(--glass-light), 0 0 0 1px var(--glass-line), var(--shadow-float);
   }
   .glass-panel.glass-raised {
-    box-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 1px 0 var(--glass-light), var(--shadow-raised);
+    box-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 1px 0 var(--glass-light), 0 0 0 1px var(--glass-line), var(--shadow-raised);
   }
   .scrim {
     background-color: var(--scrim);
   }
   @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
     :root:not([data-fx="lite"]) .glass-bar {
-      background-color: var(--glass-bar);
-      -webkit-backdrop-filter: blur(20px) saturate(170%);
-      backdrop-filter: blur(20px) saturate(170%);
+      background: var(--glass-bar);
+      -webkit-backdrop-filter: var(--blur-bar);
+      backdrop-filter: var(--blur-bar);
+    }
+    :root:not([data-fx="lite"]) .glass-side {
+      background: var(--glass-side);
+      -webkit-backdrop-filter: var(--blur-side);
+      backdrop-filter: var(--blur-side);
+    }
+    :root:not([data-fx="lite"]) .glass-tab {
+      background: var(--glass-tab);
+      -webkit-backdrop-filter: var(--blur-panel);
+      backdrop-filter: var(--blur-panel);
     }
     :root:not([data-fx="lite"]) .glass-panel {
-      background-color: var(--glass-panel);
-      -webkit-backdrop-filter: blur(24px) saturate(170%);
-      backdrop-filter: blur(24px) saturate(170%);
+      background: var(--glass-panel);
+      -webkit-backdrop-filter: var(--blur-panel);
+      backdrop-filter: var(--blur-panel);
     }
   }
   @media (prefers-reduced-transparency: reduce) {
-    :root .glass-bar {
-      background-color: var(--color-page) !important;
+    :root .glass-bar,
+    :root .glass-side,
+    :root .glass-tab {
+      background: var(--color-page) !important;
       -webkit-backdrop-filter: none !important;
       backdrop-filter: none !important;
     }
     :root .glass-panel {
-      background-color: var(--color-surface) !important;
+      background: var(--panel-solid) !important;
       -webkit-backdrop-filter: none !important;
       backdrop-filter: none !important;
+    }
+  }
+  /* Glass doesn't move: no lift or press motion for people who asked for less. */
+  @media (prefers-reduced-motion: reduce) {
+    .btn-secondary,
+    .btn-primary {
+      transform: none !important;
     }
   }
 

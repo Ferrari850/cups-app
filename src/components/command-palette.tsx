@@ -327,7 +327,7 @@ export default function CommandPalette({
         role="dialog"
         aria-modal="true"
         aria-label={labels.goTo}
-        className="flex h-dvh w-full animate-fade-in flex-col overflow-hidden bg-page pt-[env(safe-area-inset-top)] sm:glass-panel sm:h-auto sm:max-h-[min(36rem,80dvh)] sm:max-w-xl sm:animate-pop-in sm:rounded-2xl sm:pt-0"
+        className="flex h-dvh w-full animate-fade-in flex-col overflow-hidden bg-page pt-[env(safe-area-inset-top)] sm:glass-panel sm:h-auto sm:max-h-[min(36rem,80dvh)] sm:max-w-xl sm:animate-pop-in sm:rounded-panel sm:pt-0"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex shrink-0 items-center gap-2 border-b border-line/80 px-3 py-2 sm:px-2">
@@ -383,7 +383,7 @@ export default function CommandPalette({
                     data-i={n}
                     onMouseMove={() => sel !== n && setSel(n)}
                     onClick={r.run}
-                    className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 transition-colors fine:min-h-10 fine:py-1.5 ${on ? "bg-bean-100 text-bean-900" : "text-bean-800 active:bg-pressed"}`}
+                    className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 transition-colors fine:min-h-10 fine:py-1.5 ${on ? "bg-selected text-bean-900" : "text-bean-800 active:bg-pressed"}`}
                   >
                     <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md fine:h-7 fine:w-7 ${on ? "bg-surface text-accent-ink" : "bg-bean-100/70 text-bean-600"}`}>
                       <Icon size="sm" name={r.icon} />

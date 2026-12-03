@@ -39,7 +39,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         initialCompact={compact}
       />
       <div className="min-w-0 flex-1 pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-10">
-        <header className="sticky top-0 z-(--z-sticky) glass-bar border-b border-line/80 pt-[env(safe-area-inset-top)]">
+        <header className="sticky top-0 z-(--z-sticky) glass-bar border-b border-(--card-edge) pt-[env(safe-area-inset-top)]">
           <PageWidth className="flex h-14 items-center justify-between gap-3 px-safe">
             <PhoneTopNav groups={groups} tabs={items.map((i) => i.href)} logo={t.appName} labels={{ back: t.navBack, more: t.more, home: t.home }} />
             <Breadcrumbs groups={groups} home={t.home} label={t.navBreadcrumb} />

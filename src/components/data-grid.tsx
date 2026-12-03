@@ -496,7 +496,7 @@ export default function DataGrid({
           <thead>
             <tr>
               {bulk && (
-                <th className="sticky z-(--z-sticky) w-10 bg-surface" style={{ top: stickyTop }}>
+                <th className="sticky z-(--z-sticky) w-10 bg-(--panel-solid)" style={{ top: stickyTop }}>
                   <input type="checkbox" checked={allOn} ref={(el) => { if (el) el.indeterminate = sel.size > 0 && !allOn; }} onChange={toggleAll} aria-label={labels.selectAll} className="h-4 w-4 align-middle" />
                 </th>
               )}
@@ -505,13 +505,13 @@ export default function DataGrid({
                 return (
                   // A column without a heading (the photo) is a plain cell, not an empty heading.
                   !c.label ? (
-                    <td key={c.id} aria-hidden className={`sticky z-(--z-sticky) w-14 bg-surface ${PRIORITY[c.priority ?? 1]}`} style={{ top: stickyTop }} />
+                    <td key={c.id} aria-hidden className={`sticky z-(--z-sticky) w-14 bg-(--panel-solid) ${PRIORITY[c.priority ?? 1]}`} style={{ top: stickyTop }} />
                   ) : (
                   <th
                     key={c.id}
                     scope="col"
                     aria-sort={dir === 1 ? "ascending" : dir === -1 ? "descending" : c.sort ? "none" : undefined}
-                    className={`sticky z-(--z-sticky) bg-surface ${c.align === "end" ? "text-end" : ""} ${c.role === "media" ? "w-14" : ""} ${PRIORITY[c.priority ?? 1]}`}
+                    className={`sticky z-(--z-sticky) bg-(--panel-solid) ${c.align === "end" ? "text-end" : ""} ${c.role === "media" ? "w-14" : ""} ${PRIORITY[c.priority ?? 1]}`}
                     style={{ top: stickyTop }}
                   >
                     {c.sort ? (
@@ -530,7 +530,7 @@ export default function DataGrid({
                   )
                 );
               })}
-              {hasMore && <th className={`sticky z-(--z-sticky) w-10 bg-surface ${hidden.length ? "" : "@6xl:hidden"}`} style={{ top: stickyTop }}><span className="sr-only">{labels.details}</span></th>}
+              {hasMore && <th className={`sticky z-(--z-sticky) w-10 bg-(--panel-solid) ${hidden.length ? "" : "@6xl:hidden"}`} style={{ top: stickyTop }}><span className="sr-only">{labels.details}</span></th>}
             </tr>
           </thead>
           <tbody>
@@ -557,7 +557,7 @@ export default function DataGrid({
       {/* Bulk actions: a bar that floats above the content (and the phone tab bar) while rows are ticked. */}
       {sel.size > 0 && (
         <div className="fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-(--z-nav) flex justify-center px-3 md:bottom-6" data-keyboard-hide>
-          <div className="glass-panel flex max-w-full animate-pop-in items-center gap-1.5 rounded-panel p-1.5 ps-4" role="toolbar" aria-label={labels.actions}>
+          <div className="glass-panel flex max-w-full animate-pop-in items-center gap-1.5 rounded-menu p-1.5 ps-4" role="toolbar" aria-label={labels.actions}>
             <span className="num me-1 text-sm font-semibold whitespace-nowrap">{labels.selected.replace("{n}", String(sel.size))}</span>
             <div className="hidden items-center gap-1.5 sm:flex">
               {actions.map((a) => (

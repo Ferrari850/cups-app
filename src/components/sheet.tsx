@@ -113,7 +113,7 @@ export default function Sheet({
         aria-modal="true"
         aria-label={label}
         tabIndex={-1}
-        className={`relative w-full animate-sheet-up ${full ? "h-dvh max-h-dvh rounded-none pt-[max(0.75rem,env(safe-area-inset-top))] sm:h-auto sm:max-h-[92dvh] sm:max-w-2xl" : "max-h-[92dvh] max-w-lg rounded-t-2xl pt-3"} overflow-y-auto overscroll-contain glass-panel px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] outline-none sm:animate-pop-in sm:rounded-2xl sm:pt-5 ${className}`}
+        className={`relative w-full animate-sheet-up ${full ? "h-dvh max-h-dvh rounded-none pt-[max(0.75rem,env(safe-area-inset-top))] sm:h-auto sm:max-h-[92dvh] sm:max-w-2xl" : "max-h-[92dvh] max-w-lg rounded-t-sheet pt-3"} overflow-y-auto overscroll-contain glass-panel px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] outline-none sm:animate-pop-in sm:rounded-panel sm:pt-5 ${className}`}
         onClick={(e) => e.stopPropagation()}
         onPointerDown={onDown}
         onPointerMove={onMove}
