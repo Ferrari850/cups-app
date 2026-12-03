@@ -9,7 +9,7 @@ const CUP_H = 270;
 
 /**
  * Pictures on the Wallet card, drawn on the server: the cafe icon, and the stamp strip (a row of
- * cups, filled for each stamp). Brand colours from public/icon.svg.
+ * cups, filled for each stamp).
  */
 export const BRAND = { bg: brand.espresso, fg: brand.cream, soft: brand.foam };
 /** The Wallet card: stainless steel, dark text. */
@@ -51,7 +51,7 @@ export async function stripPng(filled: number, total: number, scale = 2, w = 375
   return sharp(STEEL).resize(W, H, { fit: "cover" }).composite(layers).png().toBuffer();
 }
 
-// Same as public/icon.svg (kept here so it is part of the server bundle).
+// The cup mark drawn on the wallet stamp card (kept here so it is part of the server bundle).
 const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" rx="112" fill="#6e4524"/>
   <path d="M136 200h208v92c0 57-46 104-104 104s-104-47-104-104z" fill="#faf6f1"/>
