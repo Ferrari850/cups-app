@@ -6,7 +6,7 @@ import { breakpoints, durations } from "@/lib/design-tokens";
 /*
  * The living reference for the Cups design system: every token and shared component, drawn from
  * the real CSS, in the current theme and density. If something here looks wrong, it is wrong
- * everywhere, and it is fixed in one place (src/styles). Rules: docs/design-system.md.
+ * everywhere, and it is fixed in one place (src/styles). Rules: DESIGN_SYSTEM.md.
  */
 
 const swatches: { group: string; names: string[] }[] = [
