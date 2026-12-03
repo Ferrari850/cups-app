@@ -36,8 +36,8 @@ export default function ReceiptView({ o, st }: { o: ReceiptOrder; st: Settings |
           <span>{o.channels?.name}</span>
           {o.channels?.name_ar && <span dir="rtl">{o.channels.name_ar}</span>}
         </div>
-        {(o.car_plate || o.parking_spot) && (
-          <div className="num">{[o.car_plate, o.car_color, o.parking_spot && `Spot ${o.parking_spot}`].filter(Boolean).join(" · ")}</div>
+        {(o.car_plate || o.parking_spot || o.table_no) && (
+          <div className="num">{[o.table_no && `Table ${o.table_no}`, o.car_plate, o.car_color, o.parking_spot && `Spot ${o.parking_spot}`].filter(Boolean).join(" · ")}</div>
         )}
         {o.external_ref && <div className="num">Ref {o.external_ref}</div>}
         {(o.customer_name || o.customer_phone) && (

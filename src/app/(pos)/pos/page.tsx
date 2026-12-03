@@ -1,6 +1,7 @@
 import { getSession } from "@/lib/session";
 import { missingTable, type Channel, type ModGroup, type PosItem, type Settings } from "@/lib/pos";
 import { DbUpdateNeeded } from "@/components/db-update";
+import { dineInChannel } from "@/lib/table-order";
 import Till from "./till";
 
 export const dynamic = "force-dynamic";
@@ -62,6 +63,7 @@ export default async function PosPage() {
       groups={modGroups}
       settings={(settings.data ?? null) as Settings | null}
       drawerOpen={!!reg.data}
+      tableChannelId={dineInChannel((ch.data ?? []) as Channel[])?.id ?? null}
     />
     </>
   );

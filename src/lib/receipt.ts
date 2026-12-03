@@ -16,6 +16,7 @@ export type ReceiptOrder = {
   car_plate: string | null;
   car_color: string | null;
   parking_spot: string | null;
+  table_no?: string | null; // after migration 0016: ordered from a table by QR
   customer_name: string | null;
   customer_phone: string | null;
   in_draw?: boolean; // after migration 0004
@@ -54,7 +55,7 @@ export function toTicket(o: ReceiptOrder, s: Settings | null): Ticket {
     minute: "2-digit",
     hour12: false,
   }).format(d);
-  const car = [o.car_plate, o.car_color, o.parking_spot && `Spot ${o.parking_spot}`].filter(Boolean).join(" ");
+  const car = [o.table_no && `Table ${o.table_no}`, o.car_plate, o.car_color, o.parking_spot && `Spot ${o.parking_spot}`].filter(Boolean).join(" ");
   return {
     cafe: s?.name ?? "CUPS",
     title: s?.trn ? "TAX INVOICE" : "RECEIPT",

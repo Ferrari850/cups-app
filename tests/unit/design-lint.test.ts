@@ -24,6 +24,8 @@ const files: string[] = [];
 const allow: Record<string, RegExp> = {
   "components/receipt-view.tsx": /\b(border|text|bg)-(black|white)\b/,
   "components/card-qr.tsx": /\b(bg-white|text-black)\b/,
+  // Printed table cards: the QR code needs black on white for every phone camera.
+  "app/(print)/tables/print/page.tsx": /\b(bg-white|text-black|border-black)\b/,
   "components/wallet-buttons.tsx": /\b(bg-black|text-white)\b/,
   "lib/design-tokens.ts": /#[0-9a-f]{6}\b/i,
   // Server-drawn Wallet artwork (a copy of public/icon.svg) and the steel card colors.
