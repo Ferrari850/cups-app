@@ -71,10 +71,13 @@ export async function updateRecipeLine(form: FormData) {
   const menuId = String(form.get("menu_item_id"));
   const quantity = n(form.get("quantity"));
   if (!quantity || quantity <= 0) return;
+  // The customer choice box only shows once the recipe choices database update has run.
+  const choice = form.has("choice_group_id") ? { choice_group_id: String(form.get("choice_group_id") ?? "") || null } : {};
   await supabase
     .from("recipe_lines")
-    .update({ quantity, waste_pct: n(form.get("waste_pct")) ?? 0 })
+    .update({ quantity, waste_pct: n(form.get("waste_pct")) ?? 0, ...choice })
     .eq("id", String(form.get("id")));
+  if (form.has("choice_group_id")) revalidatePath("/addons");
   revalidatePath(`/menu/${menuId}`);
   revalidatePath("/menu");
 }

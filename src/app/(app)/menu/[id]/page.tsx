@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { requireManager } from "@/lib/session";
 import { fmtAED, fmtNum } from "@/lib/format";
 import { localName } from "@/lib/i18n";
-import { PageHeader } from "@/components/ui";
+import { Badge, DataTable, PageHeader } from "@/components/ui";
 import SubmitButton from "@/components/submit-button";
 import { Icon } from "@/components/icons";
 import { VAT, costPct, pctColor } from "@/lib/costing";
@@ -11,18 +11,21 @@ import { addRecipeLine, deleteMenuItem, deleteRecipeLine, setChannelPrices, setI
 import { channelPrice, suggestedPrice, type Channel } from "@/lib/pos";
 import MenuPhoto from "./photo";
 
+type Opt = { id: string; group_id: string; name: string; name_ar: string | null; price_delta: number; item_id: string | null; active: boolean };
+
 type Line = {
   id: string;
   quantity: number;
   waste_pct: number;
   packaging?: boolean;
+  choice_group_id?: string | null;
   items: { id: string; name: string; name_ar: string | null; base_unit: string; unit_cost: number | null; is_prep?: boolean; is_packaging?: boolean } | null;
 };
 
 export default async function RecipePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { supabase, t, locale } = await requireManager();
-  const [{ data: m }, { data: lineData }, { data: items }, { data: channels }, { data: fixed }, { data: groups }, { data: links }, { data: settings }] = await Promise.all([
+  const [{ data: m }, { data: lineData }, { data: items }, { data: channels }, { data: fixed }, { data: groups }, { data: links }, { data: settings }, { data: optData }] = await Promise.all([
     supabase.from("menu_items").select("*").eq("id", id).single(),
     supabase
       .from("recipe_lines")
@@ -36,6 +39,7 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
     supabase.from("modifier_groups").select("id, name, name_ar").order("sort").order("name"),
     supabase.from("menu_item_modifier_groups").select("group_id").eq("menu_item_id", id),
     supabase.from("cafe_settings").select("target_cost_pct").maybeSingle(),
+    supabase.from("modifier_options").select("id, group_id, name, name_ar, price_delta, item_id, active").order("sort").order("name"),
   ]);
   if (!m) notFound();
   const all = (lineData ?? []) as unknown as Line[];
@@ -61,6 +65,35 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
   const linked = new Set((links ?? []).map((l) => l.group_id));
   const suggested = all.length && !missing && !missingPack ? suggestedPrice(cost, Number(settings?.target_cost_pct ?? 30)) : null;
   const tooCostly = pct != null && pct > 60;
+  // Customer choices: a recipe line tied to an add-on group (Beans, Milk...). The pick replaces the
+  // line's ingredient in the same amount; the database does the same on every sale.
+  const hasChoices = all.length > 0 && "choice_group_id" in all[0];
+  const itemById = new Map((items ?? []).map((i) => [i.id as string, i]));
+  const groupById = new Map((groups ?? []).map((g) => [g.id, g]));
+  const choiceGroups = (groups ?? []).filter((g) => linked.has(g.id));
+  const choiceLines = hasChoices ? all.filter((l) => l.choice_group_id && groupById.has(l.choice_group_id)) : [];
+  const perPortion = (l: Line) => (l.packaging ? 1 : portions);
+  const choiceRows = (l: Line) => {
+    const base = cost - (lineCost(l) ?? 0) / perPortion(l);
+    const factor = (Number(l.quantity) * (1 + Number(l.waste_pct) / 100)) / perPortion(l);
+    const opts = ((optData ?? []) as Opt[]).filter((o) => o.group_id === l.choice_group_id && o.active);
+    const row = (key: string, label: string, o: Opt | null) => {
+      const it = o?.item_id ? itemById.get(o.item_id) : null;
+      const ing = it ?? l.items;
+      const unitCost = ing?.unit_cost;
+      const c = unitCost != null ? base + factor * Number(unitCost) : null;
+      const price = m.selling_price != null ? Number(m.selling_price) + Number(o?.price_delta ?? 0) : null;
+      const p = c != null && price ? costPct(c, price) : null;
+      return {
+        key, label, c, p,
+        ing: ing ? localName(ing, locale) : "?",
+        fromRecipe: !it,
+        margin: c != null && price ? price / (1 + VAT) - c : null,
+        mismatch: !!it && !!l.items && it.base_unit !== l.items.base_unit,
+      };
+    };
+    return [row("none", t.nothingPicked, null), ...opts.map((o) => row(o.id, localName(o, locale), o))];
+  };
   const oddQty = (l: Line) => (l.items?.base_unit === "pcs" ? Number(l.quantity) > 10 : Number(l.quantity) > 1500);
   const unitLabel = (u?: string) => (u === "g" ? t.unit_g : u === "ml" ? t.unit_ml : t.unit_pcs);
   const optionLabel = (i: { name: string; name_ar: string | null; base_unit: string; unit_cost: number | null; is_prep?: boolean }) =>
@@ -79,12 +112,25 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
           </span>
           <span className="num font-semibold">{c != null ? fmtAED(c, locale, 3) : t.noPrice}</span>
         </div>
-        <form action={updateRecipeLine} className="flex items-center gap-2">
+        <form action={updateRecipeLine} className="flex flex-wrap items-center gap-2">
           <input type="hidden" name="id" value={l.id} />
           <input type="hidden" name="menu_item_id" value={id} />
           <input name="quantity" defaultValue={l.quantity} inputMode="decimal" className="input num min-h-9 w-24" />
           <span className="text-sm">{unitLabel(l.items?.base_unit)}</span>
           {!pack && <input name="waste_pct" defaultValue={l.waste_pct || ""} inputMode="decimal" placeholder={t.waste} className="input num min-h-9 w-20" />}
+          {hasChoices && (choiceGroups.length > 0 || l.choice_group_id) && (
+            <label className="flex w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+              <span className="muted shrink-0">{t.customerChoice}</span>
+              <select name="choice_group_id" defaultValue={l.choice_group_id ?? ""} className="input min-h-9 min-w-0 flex-1 basis-40">
+                <option value="">{t.noChoice}</option>
+                {(groups ?? [])
+                  .filter((g) => linked.has(g.id) || g.id === l.choice_group_id)
+                  .map((g) => (
+                    <option key={g.id} value={g.id}>{localName(g, locale)}</option>
+                  ))}
+              </select>
+            </label>
+          )}
           <SubmitButton className="btn-secondary btn-sm">✓</SubmitButton>
           <button formAction={deleteRecipeLine} className="ms-auto p-1 text-bean-300 hover:text-danger-ink" aria-label={t.delete}>
             <Icon size="sm" name="trash" />
@@ -170,6 +216,44 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
       <ul className="rows mb-3 empty:hidden">
         {lines.map((l) => renderLine(l, false))}
       </ul>
+
+      {choiceLines.map((l) => {
+        const g = groupById.get(l.choice_group_id!)!;
+        return (
+          <section key={`choice-${l.id}`} className="mb-4" aria-labelledby={`choice-${l.id}`}>
+            <h2 id={`choice-${l.id}`} className="eyebrow mb-2.5 px-1">
+              {t.costByChoice}: {localName(g, locale)}
+            </h2>
+            <DataTable>
+              <thead>
+                <tr>
+                  <th>{t.choice}</th>
+                  <th>{t.ingredientCol}</th>
+                  <th className="text-end">{t.costPerPortion}</th>
+                  <th className="text-end">{t.margin}</th>
+                  <th className="text-end">{t.foodCost}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {choiceRows(l).map((r) => (
+                  <tr key={r.key}>
+                    <td data-cell="title" className="font-medium">{r.label}</td>
+                    <td data-cell="sub" className="text-bean-700">
+                      {r.ing}
+                      {r.fromRecipe && <span className="muted"> ({t.fromRecipe})</span>}
+                      {r.mismatch && <Badge tone="warning" className="ms-1">{t.unitMismatch}</Badge>}
+                    </td>
+                    <td data-cell="sub-end" className="num text-end">{r.c != null ? fmtAED(r.c, locale) : t.noPrice}</td>
+                    <td data-label={t.margin} className="num text-end">{r.margin != null ? fmtAED(r.margin, locale) : "–"}</td>
+                    <td data-cell="lead" className={`num text-end font-semibold ${pctColor(r.p)}`}>{r.p != null ? `${r.p.toFixed(1)}%` : "–"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </DataTable>
+            <p className="muted mt-1.5 px-1 text-xs">{t.choiceHint}</p>
+          </section>
+        );
+      })}
 
       {canPack && (
         <>
