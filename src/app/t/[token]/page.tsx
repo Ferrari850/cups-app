@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { getLocale } from "@/lib/session";
 import { getDict } from "@/lib/i18n";
 import LangToggle from "@/components/lang-toggle";
-import { cachedMenu, getTable } from "../data";
+import { ziinaTest } from "@/lib/ziina";
+import { cachedMenu, getTable, onlinePayment } from "../data";
 import TableMenuApp from "./menu";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +42,8 @@ export default async function TablePage({ params }: { params: Promise<{ token: s
           menu={menu}
           loyalty={settings?.loyalty_enabled !== false}
           perReward={Number(settings?.stamps_per_reward ?? 9)}
+          online={onlinePayment(settings)}
+          testPay={ziinaTest()}
         />
       )}
     </main>

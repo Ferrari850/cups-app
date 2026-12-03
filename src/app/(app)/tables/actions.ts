@@ -4,6 +4,8 @@ import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireManager } from "@/lib/session";
+import { siteUrl } from "@/lib/messaging";
+import { registerWebhook, ziinaReady } from "@/lib/ziina";
 
 const done = () => revalidatePath("/tables");
 
@@ -61,4 +63,23 @@ export async function deleteTable(form: FormData) {
   const { error } = await supabase.from("dining_tables").delete().eq("id", String(form.get("id")));
   if (error) throw new Error(error.message);
   done();
+}
+
+/** Customers can pay on their phone (Ziina) or not; paying at the counter always stays. */
+export async function setOnlinePayment(form: FormData) {
+  const { supabase } = await requireManager();
+  const { error } = await supabase.from("cafe_settings").update({ online_payment: form.get("on") === "1" }).eq("id", true);
+  if (error) throw new Error(error.message);
+  done();
+}
+
+/** Tells Ziina to report payments to this app straight away (otherwise checked every few minutes). */
+export async function connectZiinaUpdates() {
+  await requireManager();
+  if (!ziinaReady()) redirect("/tables?ziina=nokey");
+  const secret = process.env.ZIINA_WEBHOOK_SECRET?.trim() || undefined;
+  const ok = await registerWebhook(`${await siteUrl()}/api/ziina/webhook`, secret)
+    .then((r) => r.success !== false)
+    .catch((e) => (console.error("ziina webhook", e), false));
+  redirect(ok ? "/tables?ziina=connected" : "/tables?ziina=failed");
 }

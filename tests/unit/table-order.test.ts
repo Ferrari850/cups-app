@@ -31,8 +31,8 @@ describe("table order cart check", () => {
       ok: true,
       total: 2 * (15 + 3 + 2) + 22,
       lines: [
-        { menu_item_id: "amer", qty: 2, options: ["ethiopia", "shot"] },
-        { menu_item_id: "cake", qty: 1, options: [], note: "warm please" },
+        { menu_item_id: "amer", qty: 2, options: ["ethiopia", "shot"], unit_price: 20 },
+        { menu_item_id: "cake", qty: 1, options: [], note: "warm please", unit_price: 22 },
       ],
     });
   });

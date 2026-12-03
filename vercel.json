@@ -11,6 +11,10 @@
     {
       "path": "/api/cron/wallet",
       "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/cron/ziina",
+      "schedule": "*/2 * * * *"
     }
   ]
 }

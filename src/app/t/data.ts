@@ -2,6 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { createServiceClient } from "@/lib/supabase/server";
 import type { Channel, Settings } from "@/lib/pos";
+import { ziinaReady } from "@/lib/ziina";
 import { dineInChannel, priceOn, type TableMenu, type TableMenuGroup, type TableMenuItem } from "@/lib/table-order";
 
 export type DiningTable = { id: string; label: string; token: string; active: boolean };
@@ -19,9 +20,12 @@ export async function getTable(token: string) {
     db.from("cafe_settings").select("*").maybeSingle(),
   ]);
   if (error || !table) return null;
-  const s = settings as (Settings & { table_ordering?: boolean }) | null;
+  const s = settings as (Settings & { table_ordering?: boolean; online_payment?: boolean }) | null;
   return { db, table: table as DiningTable, settings: s, open: !!table.active && s?.table_ordering !== false };
 }
+
+/** Customers can pay on their phone: Ziina is set up (Vercel ZIINA_API_KEY) and the owner hasn't turned it off. */
+export const onlinePayment = (s: { online_payment?: boolean } | null | undefined) => ziinaReady() && s?.online_payment !== false;
 
 /** The menu a table sees: items on sale with a dine-in price, their add-ons, and best sellers. */
 export async function loadMenu(): Promise<TableMenu | null> {

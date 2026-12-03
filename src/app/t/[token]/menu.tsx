@@ -18,7 +18,7 @@ import {
   type TableMenuItem,
   type TableOrderView,
 } from "@/lib/table-order";
-import { sendTableOrder, tableOrderStatus, type SendResult } from "../actions";
+import { payAtCounterInstead, sendTableOrder, tableOrderStatus, type SendResult } from "../actions";
 
 const nm = (r: { name: string; name_ar: string | null }, l: Locale) => (l === "ar" && r.name_ar ? r.name_ar : r.name);
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -42,6 +42,9 @@ const store = {
   },
 };
 
+/** Ziina's smallest payment (AED); below it the order is paid at the counter. */
+const MIN_ONLINE = 2;
+
 type Picking = { item: TableMenuItem; options: string[]; qty: number; note: string; editKey?: string };
 
 export default function TableMenuApp({
@@ -52,6 +55,8 @@ export default function TableMenuApp({
   menu,
   loyalty,
   perReward,
+  online = false,
+  testPay = false,
 }: {
   t: Dict;
   locale: Locale;
@@ -60,6 +65,10 @@ export default function TableMenuApp({
   menu: TableMenu;
   loyalty: boolean;
   perReward: number;
+  /** Customers can pay on their phone (Ziina). */
+  online?: boolean;
+  /** Ziina test mode: say so, nothing is charged. */
+  testPay?: boolean;
 }) {
   const byId = useMemo(() => new Map(menu.items.map((i) => [i.id, i])), [menu.items]);
   const optById = useMemo(() => optionIndex(menu.groups), [menu.groups]);
@@ -73,6 +82,7 @@ export default function TableMenuApp({
   const [tracking, setTracking] = useState<string | null>(null);
   const [showTrack, setShowTrack] = useState(false);
   const [last, setLast] = useState<CartLine[] | null>(null);
+  const [pay, setPay] = useState<"online" | "counter">("online");
   const restored = useRef(false);
   const cartKey = `cups-table-cart:${token}`;
   const trackKey = `cups-table-track:${token}`;
@@ -85,6 +95,14 @@ export default function TableMenuApp({
     if (tr && Date.now() - tr.at < 6 * 3600_000) {
       setTracking(tr.id);
       if (!saved?.length) setShowTrack(true);
+    }
+    // Back from Ziina's payment page: follow that order (the server checks the payment).
+    const back = new URLSearchParams(window.location.search).get("o");
+    if (back && /^[0-9a-f-]{36}$/i.test(back)) {
+      store.set(trackKey, { id: back, at: Date.now() });
+      setTracking(back);
+      setShowTrack(true);
+      window.history.replaceState(window.history.state, "", window.location.pathname);
     }
     setPhone(store.get<string>("cups-table-phone") ?? "");
     setLast(store.get<CartLine[]>("cups-table-last"));
@@ -157,6 +175,9 @@ export default function TableMenuApp({
         return t.tmErrPhone;
       case "busy":
         return t.tmErrBusy;
+      case "pay_unavailable":
+      case "pay_failed":
+        return t.tmErrPay;
       case "quantity":
       case "too_big":
         return t.tmErrQty;
@@ -167,6 +188,8 @@ export default function TableMenuApp({
     }
   }
 
+  const payOnline = online && pay === "online" && total >= MIN_ONLINE;
+
   function send() {
     setErr(null);
     if (!navigator.onLine) return setErr(t.tmOffline);
@@ -176,6 +199,7 @@ export default function TableMenuApp({
         phone: loyalty ? phone : undefined,
         note,
         locale,
+        pay: payOnline ? "online" : "counter",
       }).catch(() => null);
       if (!res) {
         haptic("error");
@@ -196,6 +220,8 @@ export default function TableMenuApp({
       setTracking(res.id);
       setShowTrack(true);
       window.scrollTo({ top: 0 });
+      // To Ziina's page (Apple Pay, Google Pay, card). It sends the customer back here.
+      if (res.payUrl) window.location.assign(res.payUrl);
     });
   }
 
@@ -380,11 +406,31 @@ export default function TableMenuApp({
             </div>
             <div className="num text-2xl font-semibold">{fmtAED(total, locale)}</div>
           </div>
+          {online && (
+            <fieldset className="mb-3 space-y-2">
+              <legend className="label">{t.tmPayHow}</legend>
+              {(
+                [
+                  ["online", t.tmPayOnline, total < MIN_ONLINE ? t.tmPayOnlineMin.replace("{n}", fmtAED(MIN_ONLINE, locale)) : t.tmPayOnlineHint],
+                  ["counter", t.tmPayCounter, t.tmPayCounterHint],
+                ] as const
+              ).map(([v, label, hint]) => (
+                <label key={v} className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-card border p-3 ${pay === v ? "border-accent bg-accent-soft" : "border-line"}`}>
+                  <input type="radio" name="pay" value={v} checked={pay === v} onChange={() => setPay(v)} disabled={v === "online" && total < MIN_ONLINE} className="mt-1 shrink-0" />
+                  <span className="min-w-0">
+                    <span className="block font-semibold">{label}</span>
+                    <span className="block text-xs text-bean-600">{hint}</span>
+                  </span>
+                </label>
+              ))}
+              {testPay && <p className="notice-warning text-xs">{t.tmPayTest}</p>}
+            </fieldset>
+          )}
           {err && <p role="alert" className="notice-danger mb-3">{err}</p>}
-          <p className="muted text-center text-xs">{t.tmPayNow}</p>
+          {!payOnline && <p className="muted text-center text-xs">{t.tmPayNow}</p>}
           <div className="form-actions">
             <button type="button" className="btn-primary btn-lg w-full justify-between" disabled={!cart.length || sending} onClick={send}>
-              <span>{sending ? t.tmSending : t.tmSend}</span>
+              <span>{sending ? t.tmSending : payOnline ? t.tmSendPay : t.tmSend}</span>
               <span className="num">{fmtAED(total, locale)}</span>
             </button>
           </div>
@@ -531,6 +577,8 @@ function ItemSheet({
 function Track({ t, locale, id, table, onMore, onNew }: { t: Dict; locale: Locale; id: string; table: string; onMore: () => void; onNew: () => void }) {
   const [v, setV] = useState<TableOrderView | null>(null);
   const [failed, setFailed] = useState(false);
+  const [switching, startSwitch] = useTransition();
+  const [nudge, setNudge] = useState(0);
   const final = !!v && (v.status === "declined" || v.status === "expired" || v.stage === "done" || v.stage === "cancelled");
 
   useEffect(() => {
@@ -557,11 +605,18 @@ function Track({ t, locale, id, table, onMore, onNew }: { t: Dict; locale: Local
       alive = false;
       clearTimeout(timer);
     };
-  }, [id]);
+  }, [id, nudge]);
 
-  const steps = [t.tmStepSent, t.tmStepPaid, t.tmStepMaking, t.tmStepReady];
+  function counterInstead() {
+    startSwitch(async () => {
+      await payAtCounterInstead(id).catch(() => false);
+      setNudge((n) => n + 1);
+    });
+  }
+
+  const steps = [t.tmStepSent, v?.status === "unpaid" ? t.tmStepPayOnline : v?.paidOnline ? t.tmStepPaidOnline : t.tmStepPaid, t.tmStepMaking, t.tmStepReady];
   // How far the order is: 1 = waiting for payment, 2 = being made, 3 = ready, 4 = handed over.
-  const at = !v || v.status === "pending" ? 1 : v.stage === "ready" ? 3 : v.stage === "done" ? 4 : 2;
+  const at = !v || v.status === "unpaid" || (v.status === "pending" && !v.paidOnline) ? 1 : v.stage === "ready" ? 3 : v.stage === "done" ? 4 : 2;
 
   return (
     <div className="space-y-4" aria-live="polite">
@@ -586,7 +641,19 @@ function Track({ t, locale, id, table, onMore, onNew }: { t: Dict; locale: Local
           <p className="notice-warning">{t.tmRefunded}</p>
         ) : (
           <>
-            {at === 1 && <p className="notice-info font-semibold">{t.tmPayNow}</p>}
+            {v?.status === "unpaid" ? (
+              <div className="space-y-2">
+                <p className={v.payFailed ? "notice-warning" : "notice-info"}>{v.payFailed ? t.tmPayFailed : t.tmPayWaiting}</p>
+                <div className="grid grid-cols-1 gap-2 @sm:grid-cols-2">
+                  {v.payUrl && <a href={v.payUrl} className="btn-primary">{t.tmPayAgain}</a>}
+                  <button type="button" className="btn-secondary" disabled={switching} onClick={counterInstead}>{t.tmPayCounterInstead}</button>
+                </div>
+              </div>
+            ) : v?.paidProblem ? (
+              <p className="notice-warning">{t.tmPaidProblem}</p>
+            ) : (
+              at === 1 && <p className="notice-info font-semibold">{t.tmPayNow}</p>
+            )}
             {at === 3 && <p className="notice-success text-center text-lg font-semibold">{t.tmReady}</p>}
             {at === 4 && <p className="notice-success text-center font-semibold">{t.tmHandedOver}</p>}
             <ol className="space-y-2">

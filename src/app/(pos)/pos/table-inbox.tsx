@@ -18,6 +18,10 @@ export type PendingTableOrder = {
   phone: string | null;
   note: string | null;
   created_at: string;
+  /** Paid online (Ziina) but the order couldn't go through by itself: why. */
+  paid_at?: string | null;
+  paid_amount?: number | null;
+  problem?: string | null;
 };
 
 type Named = { name: string; name_ar: string | null };
@@ -74,7 +78,7 @@ export default function TableInbox({
     const since = new Date(Date.now() - TABLE_ORDER_TTL_MS).toISOString();
     const { data, error } = await supabase
       .from("table_orders")
-      .select("id, table_label, lines, total, phone, note, created_at")
+      .select("id, table_label, lines, total, phone, note, created_at, paid_at, paid_amount, problem")
       .eq("status", "pending")
       .gte("created_at", since)
       .order("created_at");
@@ -175,6 +179,12 @@ export default function TableInbox({
                       })}
                     </ul>
                     {o.note && <p className="mb-2 text-sm font-semibold text-warning-ink">* {o.note}</p>}
+                    {o.paid_at && (
+                      <p className="notice-warning mb-2 text-sm">
+                        <b>{t.toPaidOnline.replace("{amount}", fmtAED(Number(o.paid_amount ?? o.total), locale))}</b> {t.toPaidProblem}
+                        {o.problem && <span className="block text-xs">{o.problem}</span>}
+                      </p>
+                    )}
                     <div className="flex gap-2">
                       <button
                         type="button"

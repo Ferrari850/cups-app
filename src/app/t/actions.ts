@@ -4,12 +4,14 @@ import { normalizePhone } from "@/lib/customers";
 import { createServiceClient } from "@/lib/supabase/server";
 import { siteUrl, customerLink } from "@/lib/messaging";
 import { checkCart, TABLE_ORDER_TTL_MS, type SentLine, type TableOrderView } from "@/lib/table-order";
-import { getTable, loadMenu, validId } from "./data";
+import { createIntent, ZIINA_MIN_AED } from "@/lib/ziina";
+import { getTable, loadMenu, onlinePayment, validId } from "./data";
+import { confirmPayment, type UnpaidRow } from "./payment";
 
-export type SendInput = { lines: SentLine[]; phone?: string; note?: string; locale?: "en" | "ar" };
+export type SendInput = { lines: SentLine[]; phone?: string; note?: string; locale?: "en" | "ar"; pay?: "counter" | "online" };
 export type SendResult =
-  | { ok: true; id: string; total: number }
-  | { ok: false; error: "closed" | "empty" | "too_big" | "quantity" | "unavailable" | "options" | "phone" | "busy" | "failed"; name?: string };
+  | { ok: true; id: string; total: number; payUrl?: string }
+  | { ok: false; error: "closed" | "empty" | "too_big" | "quantity" | "unavailable" | "options" | "phone" | "busy" | "failed" | "pay_unavailable" | "pay_failed"; name?: string };
 
 /** Open table orders allowed per table at once, so a QR code can't flood the POS. */
 const PER_TABLE = 4;
@@ -35,12 +37,15 @@ export async function sendTableOrder(token: string, input: SendInput): Promise<S
     if (!phone) return { ok: false, error: "phone" };
   }
 
+  const online = input.pay === "online";
+  if (online && (!onlinePayment(got.settings) || check.total < ZIINA_MIN_AED)) return { ok: false, error: "pay_unavailable" };
+
   const since = new Date(Date.now() - TABLE_ORDER_TTL_MS).toISOString();
   const { count } = await db
     .from("table_orders")
     .select("id", { count: "exact", head: true })
     .eq("table_id", table.id)
-    .eq("status", "pending")
+    .in("status", ["pending", "unpaid"])
     .gte("created_at", since);
   if ((count ?? 0) >= PER_TABLE) return { ok: false, error: "busy" };
 
@@ -54,11 +59,51 @@ export async function sendTableOrder(token: string, input: SendInput): Promise<S
       phone,
       note: input.note?.trim().slice(0, 200) || null,
       locale: input.locale === "ar" ? "ar" : "en",
+      // Paying online: hidden from the POS until Ziina confirms the payment.
+      ...(online ? { status: "unpaid", pay_method: "online" } : {}),
     })
     .select("id")
     .single();
   if (error || !data) return { ok: false, error: "failed" };
-  return { ok: true, id: data.id, total: check.total };
+  if (!online) return { ok: true, id: data.id, total: check.total };
+
+  // Ziina's payment page. The customer comes back to this table's page, which checks the payment.
+  const back = `${await siteUrl()}/t/${token}?o=${data.id}`;
+  try {
+    const cafe = got.settings?.name ?? "CUPS";
+    const intent = await createIntent({
+      aed: check.total,
+      message: `${cafe} · Table ${table.label}`,
+      successUrl: back,
+      cancelUrl: `${back}&c=1`,
+      failureUrl: `${back}&c=1`,
+    });
+    if (!intent.redirect_url) throw new Error("no redirect_url");
+    await db.from("table_orders").update({ payment_ref: intent.id, payment_url: intent.redirect_url }).eq("id", data.id);
+    return { ok: true, id: data.id, total: check.total, payUrl: intent.redirect_url };
+  } catch (e) {
+    console.error("ziina payment intent", e);
+    await db.from("table_orders").update({ status: "declined", problem: "payment page failed" }).eq("id", data.id);
+    return { ok: false, error: "pay_failed" };
+  }
+}
+
+/** Paying online didn't work out: send the same order to the counter instead (unless it got paid meanwhile). */
+export async function payAtCounterInstead(id: string): Promise<boolean> {
+  if (!validId(id)) return false;
+  const db = createServiceClient();
+  const { data: row } = await db.from("table_orders").select("id, payment_ref, total, status").eq("id", id).maybeSingle();
+  if (!row || row.status !== "unpaid") return false;
+  // Paid after all? Then it's already on its way to the bar and kitchen.
+  const check = await confirmPayment(db, row as UnpaidRow);
+  if (check === "paid" || check === "problem") return false;
+  // Ziina's page stays known: if it still gets paid later, the order is placed as paid (payment.ts).
+  const { error } = await db
+    .from("table_orders")
+    .update({ status: "pending", pay_method: "counter", created_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("status", "unpaid");
+  return !error;
 }
 
 /** Where the customer's table order is: waiting for payment, being made, ready, and their stamps. */
@@ -67,12 +112,20 @@ export async function tableOrderStatus(id: string): Promise<TableOrderView | nul
   const db = createServiceClient();
   const { data: o } = await db
     .from("table_orders")
-    .select("status, table_label, total, created_at, order_id")
+    .select("id, status, table_label, total, created_at, order_id, pay_method, payment_ref, payment_url, paid_at, problem")
     .eq("id", id)
     .maybeSingle();
   if (!o) return null;
-  const view: TableOrderView = { status: o.status, table: o.table_label, total: Number(o.total) };
-  if (o.status === "pending" && Date.now() - new Date(o.created_at).getTime() > TABLE_ORDER_TTL_MS) view.status = "expired";
+  const old = Date.now() - new Date(o.created_at).getTime() > TABLE_ORDER_TTL_MS;
+  if (o.status === "unpaid" && !old) {
+    // Back from Ziina (or still paying): ask Ziina, and place the order if it is paid.
+    const check = await confirmPayment(db, o as UnpaidRow);
+    if (check === "paid" || check === "problem") return tableOrderStatus(id);
+    return { status: "unpaid", table: o.table_label, total: Number(o.total), payUrl: o.payment_url, payFailed: check === "failed" };
+  }
+  const view: TableOrderView = { status: o.status, table: o.table_label, total: Number(o.total), paidOnline: !!o.paid_at };
+  if (o.status === "pending" && o.paid_at && o.problem) view.paidProblem = true;
+  else if ((o.status === "pending" || o.status === "unpaid") && old) view.status = "expired";
   if (o.status !== "accepted" || !o.order_id) return view;
 
   const { data: order } = await db.from("orders").select("ticket_no, status, total, customer_id").eq("id", o.order_id).maybeSingle();
