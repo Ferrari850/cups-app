@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { safeNext } from "./safe-next";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "./supabase/server";
@@ -20,7 +21,7 @@ export async function signIn(_prev: { error?: string } | undefined, form: FormDa
     const { data } = await supabase.from("profiles").select("locale").eq("id", user.id).single();
     if (data?.locale) (await cookies()).set("locale", data.locale, { path: "/", maxAge: 60 * 60 * 24 * 365 });
   }
-  redirect("/");
+  redirect(safeNext(form.get("next")));
 }
 
 export async function signOut() {

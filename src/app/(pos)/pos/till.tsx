@@ -458,7 +458,7 @@ export default function Till({
               >
                 {it.image_url && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={it.image_url} alt="" loading="lazy" className={`mb-1.5 aspect-square w-full object-cover ${off ? "opacity-40 grayscale" : ""}`} />
+                  <img src={it.image_url} alt="" loading="lazy" decoding="async" className={`mb-1.5 aspect-square w-full object-cover ${off ? "opacity-40 grayscale" : ""}`} />
                 )}
                 <span className={`line-clamp-2 text-sm font-medium leading-tight ${it.image_url ? "px-2" : ""}`}>{nm(it, locale)}</span>
                 <span className={`mt-1 flex items-end justify-between gap-1 ${it.image_url ? "px-2" : ""}`}>
@@ -649,7 +649,7 @@ export default function Till({
 
       {/* Floating total on phones */}
       {lines.length > 0 && !orderInView && (
-        <a href="#order" data-keyboard-hide className="fixed inset-x-[max(0.75rem,env(safe-area-inset-left))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-(--z-nav) flex min-h-12 items-center justify-between rounded-xl bg-accent px-4 py-3 font-semibold text-on-accent shadow-float md:hidden"
+        <a href="#order" data-keyboard-hide className="fixed start-[max(0.75rem,var(--safe-start))] end-[max(0.75rem,var(--safe-end))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-(--z-nav) flex min-h-12 items-center justify-between rounded-xl bg-accent px-4 py-3 font-semibold text-on-accent shadow-float md:hidden"
           onClick={(e) => {
             e.preventDefault();
             document.querySelector("aside")?.scrollIntoView({ behavior: "smooth" });

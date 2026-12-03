@@ -1,12 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/manifest.webmanifest", "/icon", "/apple-icon", "/print-helper/", "/sw.js", "/my/", "/api/cron/", "/api/wallet/"];
+const PUBLIC_PATHS = ["/login", "/offline.html", "/manifest.webmanifest", "/icon", "/apple-icon", "/print-helper/", "/sw.js", "/my/", "/api/cron/", "/api/wallet/"];
 // Exact public paths (a prefix would also open e.g. /menu for "/me").
 const PUBLIC_EXACT = ["/my"];
 // Paths that never need a login check, so the middleware skips the auth call for them entirely.
 // Customers' stamp card pages (/my), their Wallet cards (/api/wallet) and the scheduled jobs have no staff login either.
-const STATIC_PATHS = ["/manifest.webmanifest", "/icon", "/apple-icon", "/print-helper/", "/sw.js", "/my/", "/api/cron/", "/api/wallet/"];
+const STATIC_PATHS = ["/offline.html", "/manifest.webmanifest", "/icon", "/apple-icon", "/print-helper/", "/sw.js", "/my/", "/api/cron/", "/api/wallet/"];
 
 export async function middleware(request: NextRequest) {
   if (STATIC_PATHS.some((p) => request.nextUrl.pathname.startsWith(p)) || PUBLIC_EXACT.includes(request.nextUrl.pathname)) return NextResponse.next();
@@ -37,7 +37,10 @@ export async function middleware(request: NextRequest) {
   if (!user && !PUBLIC_PATHS.some((p) => path.startsWith(p)) && !PUBLIC_EXACT.includes(path)) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.search = "";
+    // Remember the page that was asked for (a shared link, a notification, an app shortcut), so
+    // signing in continues there instead of at Home.
+    const wanted = path + request.nextUrl.search;
+    url.search = request.method === "GET" && path !== "/" && !path.startsWith("/api/") ? `?next=${encodeURIComponent(wanted)}` : "";
     return NextResponse.redirect(url);
   }
   return response;

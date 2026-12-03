@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { atLeast } from "@/lib/design-tokens";
+import { useBackClose } from "@/lib/use-back-close";
 
 /**
  * A panel over the page. On a phone it slides up from the bottom, with a grab handle: drag it
@@ -27,6 +28,8 @@ export default function Sheet({
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
+  // Back (gesture, button or browser) closes the panel instead of leaving the page.
+  useBackClose(true, () => close.current());
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;

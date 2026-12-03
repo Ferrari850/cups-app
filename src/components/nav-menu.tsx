@@ -190,16 +190,16 @@ export function AppSidebar({
     );
   };
   const initial = profile.name.trim().charAt(0).toUpperCase();
-  const width = compact ? "lg:w-[calc(4.25rem+env(safe-area-inset-left))]" : "lg:w-[calc(15rem+env(safe-area-inset-left))]";
+  const width = compact ? "lg:w-[calc(4.25rem+var(--safe-start))]" : "lg:w-[calc(15rem+var(--safe-start))]";
 
   return (
     <>
       {open && <div className="scrim z-(--z-sheet) animate-fade-in lg:hidden" onClick={() => setOpen(false)} aria-hidden />}
       {/* The outer box keeps the rail's room in the layout while the full menu floats over the page. */}
-      <div className={`hidden w-[calc(4.25rem+env(safe-area-inset-left))] shrink-0 transition-[width] duration-(--duration-base) md:block ${width}`}>
+      <div className={`hidden w-[calc(4.25rem+var(--safe-start))] shrink-0 transition-[width] duration-(--duration-base) md:block ${width}`}>
       <aside
         aria-label={labels.main}
-        className={`flex h-dvh flex-col pt-[env(safe-area-inset-top)] ps-[env(safe-area-inset-left)] ${
+        className={`flex h-dvh flex-col pt-[env(safe-area-inset-top)] ps-(--safe-start) ${
           open ? "glass-panel fixed inset-y-0 start-0 z-(--z-drawer) w-72 animate-slide-in" : "sticky top-0 w-full border-e border-line bg-surface"
         }`}
         {...(open ? swipeClose : {})}

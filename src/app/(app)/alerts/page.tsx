@@ -73,7 +73,7 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
                   </span>
                 </div>
                 <div className="num mt-1 text-sm">
-                  {t.was} {fmtAED(a.old_cost * mult, locale)} → {t.now} <b>{fmtAED(a.new_cost * mult, locale)}</b> / {per}
+                  {t.was} {fmtAED(a.old_cost * mult, locale)} <span className="inline-block rtl:-scale-x-100" aria-hidden>→</span> {t.now} <b>{fmtAED(a.new_cost * mult, locale)}</b> / {per}
                 </div>
                 <div className="muted mt-1 flex items-center justify-between">
                   <span>{a.suppliers?.name} · {fmtDate(a.created_at, locale)}</span>

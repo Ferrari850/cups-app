@@ -15,7 +15,7 @@ export default async function PosLayout({ children }: { children: React.ReactNod
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-(--z-sticky) glass-bar border-b border-line/80 pt-[env(safe-area-inset-top)] print:hidden">
-        <div className="flex min-h-14 items-center justify-between gap-2 ps-[max(0.75rem,env(safe-area-inset-left))] pe-[max(0.75rem,env(safe-area-inset-right))] py-2">
+        <div className="flex min-h-14 items-center justify-between gap-2 ps-[max(0.75rem,var(--safe-start))] pe-[max(0.75rem,var(--safe-end))] py-2">
           <div className="flex min-w-0 items-center gap-2">
             <Link href="/" className="icon-btn shrink-0" aria-label={t.home} data-tip={t.home}>
               <Icon name="home" />
@@ -31,7 +31,7 @@ export default async function PosLayout({ children }: { children: React.ReactNod
           </div>
         </div>
       </header>
-      <main className="@container flex-1 ps-[max(0.75rem,env(safe-area-inset-left))] pe-[max(0.75rem,env(safe-area-inset-right))] pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{children}</main>
+      <main className="@container flex-1 ps-[max(0.75rem,var(--safe-start))] pe-[max(0.75rem,var(--safe-end))] pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{children}</main>
     </div>
   );
 }

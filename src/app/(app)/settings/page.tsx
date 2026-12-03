@@ -114,7 +114,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             </label>
             <p className="muted text-xs">{t.stampSettingsHint}</p>
             <a href="/settings/wallet" className="btn-secondary btn-sm">
-              {t.walletCard} →
+              {t.walletCard} <span className="inline-block rtl:-scale-x-100" aria-hidden>→</span>
             </a>
           </section>
         )}

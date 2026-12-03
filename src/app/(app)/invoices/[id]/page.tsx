@@ -58,7 +58,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                   ) : (
                     <a key={i} href={s.signedUrl ?? "#"} target="_blank" className="shrink-0">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={s.signedUrl ?? ""} alt={`page ${i + 1}`} className="h-40 rounded-lg border border-line @4xl:h-auto @4xl:w-full" />
+                      <img src={s.signedUrl ?? ""} alt={`page ${i + 1}`} loading="lazy" decoding="async" className="h-40 rounded-lg border border-line @4xl:h-auto @4xl:w-full" />
                     </a>
                   ),
                 )}

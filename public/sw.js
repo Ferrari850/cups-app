@@ -8,13 +8,27 @@
  *    is kept for when it doesn't.
  *  - The app's script and style files (/_next/static, named by content so they never change):
  *    kept after first use.
+ *  - Any other page: straight from the internet. Only if the internet can't be reached at all, a
+ *    small "No internet" page (offline.html) is shown instead of the browser's error page. It
+ *    doesn't pretend the page works offline.
  *  - Everything else (data, logins, saving) goes straight to the internet, untouched.
+ * Updates: the browser checks this file on every visit (it is never cached), and a new version
+ * takes over at once and clears old caches.
  */
 const STATIC = "cups-static-v1";
-const PAGES = "cups-pages-v1";
+const PAGES = "cups-pages-v2";
+const OFFLINE_URL = "/offline.html";
 const OFFLINE_PAGES = ["/pos"];
 
-self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("install", (e) => {
+  e.waitUntil(
+    (async () => {
+      const cache = await caches.open(PAGES);
+      await cache.add(new Request(OFFLINE_URL, { cache: "reload" })).catch(() => {});
+      await self.skipWaiting();
+    })(),
+  );
+});
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     (async () => {
@@ -37,7 +51,9 @@ self.addEventListener("fetch", (e) => {
   }
   if (req.mode === "navigate" && OFFLINE_PAGES.includes(url.pathname)) {
     e.respondWith(pageNetworkFirst(req, url.pathname));
+    return;
   }
+  if (req.mode === "navigate") e.respondWith(networkOrOfflinePage(req));
 });
 
 async function fromCacheFirst(req) {
@@ -66,7 +82,18 @@ async function pageNetworkFirst(req, key) {
   } catch {
     const hit = await cache.match(key);
     if (hit) return hit;
-    return net; // nothing saved yet: keep waiting for the internet
+    // Nothing saved yet: keep waiting for the internet; if it never answers, the No internet page.
+    return net.catch(async (err) => (await caches.match(OFFLINE_URL)) || Promise.reject(err));
+  }
+}
+
+async function networkOrOfflinePage(req) {
+  try {
+    return await fetch(req);
+  } catch (err) {
+    const hit = await caches.match(OFFLINE_URL);
+    if (hit) return hit;
+    throw err;
   }
 }
 

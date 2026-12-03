@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf6f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+<title>Cups · No internet</title>
+<style>
+  :root { color-scheme: light dark; --bg: #faf6f1; --ink: #2b2118; --muted: #6b5d50; --accent: #6e4524; --on: #fff; --line: #dfdcd6; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #121110; --ink: #f2ede7; --muted: #b3a89c; --accent: #d2a476; --on: #1a1410; --line: #373431; } }
+  html, body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink); font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+  main { box-sizing: border-box; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; gap: 2rem; max-width: 28rem; margin: 0 auto;
+    padding: max(1.5rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left)); }
+  section + section { border-top: 1px solid var(--line); padding-top: 2rem; }
+  h1 { font-size: 1.25rem; margin: 0 0 .5rem; }
+  p { margin: 0 0 1rem; line-height: 1.5; color: var(--muted); }
+  .row { display: flex; gap: .5rem; flex-wrap: wrap; }
+  a, button { font: inherit; font-weight: 600; min-height: 44px; padding: 0 1rem; border-radius: .625rem; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; }
+  button { background: var(--accent); color: var(--on); border: 0; }
+  a { color: var(--ink); border: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h1>No internet connection</h1>
+    <p>This page needs the internet, so it can't open right now. Nothing has been lost. On a device where the POS was already open, it keeps selling offline and sends the orders when the connection is back.</p>
+    <div class="row"><button type="button" onclick="location.reload()">Try again</button><a href="/pos">Open POS</a></div>
+  </section>
+  <section dir="rtl" lang="ar">
+    <h1>لا يوجد اتصال بالإنترنت</h1>
+    <p>هذه الصفحة تحتاج إلى الإنترنت، لذلك لا يمكن فتحها الآن. لم يضِع شيء. على الجهاز الذي فُتحت عليه نقطة البيع من قبل، يستمر البيع دون اتصال وتُرسل الطلبات عند عودة الاتصال.</p>
+    <div class="row"><button type="button" onclick="location.reload()">حاول مرة أخرى</button><a href="/pos">فتح نقطة البيع</a></div>
+  </section>
+</main>
+<script>addEventListener("online", function () { location.reload(); });</script>
+</body>
+</html>
