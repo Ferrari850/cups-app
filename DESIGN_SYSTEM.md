@@ -11,7 +11,7 @@ the real CSS, so it shows the current state in the current theme and density.
 top, ice and powder blue below, a lavender hint at the bottom corner), slate text and a slate-blue
 accent (#526B8B). Dark theme = espresso and caramel on warm near-black (unchanged). Calm and dense like
 Linear, clear like Stripe, fast from the keyboard like Raycast, light like a macOS app, with Apple's touch
-targets and Material 3's tones. The cup logo stays as it is. No decorative emoji or icon tiles.
+targets and Material 3's tones. The logo is the white Arabic "كبز" wordmark on blue (`public/icon.svg`, used as is). No decorative emoji or icon tiles.
 
 ## 1. Before you build anything
 
