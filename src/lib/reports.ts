@@ -9,7 +9,23 @@ export type Report = {
   by_day: { day: string; orders: number; sales: number; cost: number }[];
   by_staff: { staff_id: string | null; name: string; orders: number; sales: number }[];
   by_method: { method: string; amount: number }[];
+  /** Free drinks given: the stamp card's, and each app's own reward (Beanz). From migration 0021. */
+  free_drinks?: { kind: "stamp" | "app"; code: string; name: string; name_ar: string | null; qty: number; cost: number }[];
 };
+
+/** Free drinks per kind: the stamp card as one row (all channels), each app's reward as its own row. */
+export function freeDrinkRows(rows: NonNullable<Report["free_drinks"]>) {
+  const out: { key: string; kind: "stamp" | "app"; name: string; name_ar: string | null; qty: number; cost: number }[] = [];
+  for (const r of rows) {
+    const key = r.kind === "stamp" ? "stamp" : `app:${r.code}`;
+    const cur = out.find((x) => x.key === key);
+    if (cur) {
+      cur.qty += Number(r.qty);
+      cur.cost += Number(r.cost);
+    } else out.push({ key, kind: r.kind, name: r.name, name_ar: r.name_ar, qty: Number(r.qty), cost: Number(r.cost) });
+  }
+  return out;
+}
 
 export function reportRange(sp: { range?: string; from?: string; to?: string }) {
   const today = dubaiDate();

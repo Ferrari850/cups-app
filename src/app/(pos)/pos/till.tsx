@@ -25,7 +25,9 @@ import Sheet from "@/components/sheet";
 import { haptic, toast } from "@/lib/feedback";
 
 // reward: a free drink from the stamp card (one cup; the drink is free, add-ons are still charged).
-type Line = { key: string; itemId: string; options: string[]; qty: number; note: string; reward?: boolean };
+// appFree: a free drink from the delivery app's own loyalty (Beanz: buy 6, get 1). Same rules; the
+// app pays nothing for it, but it still goes to the bar and comes out of stock.
+type Line = { key: string; itemId: string; options: string[]; qty: number; note: string; reward?: boolean; appFree?: boolean };
 type PayMode = "cash" | "card" | "split" | "app";
 
 const nm = (r: { name: string; name_ar: string | null }, l: Locale) => (l === "ar" && r.name_ar ? r.name_ar : r.name);
@@ -147,19 +149,23 @@ export default function Till({
       .filter((g) => it.groups.includes(g.id))
       .map((g) => ({ ...g, options: g.options.filter((o) => optionOn(o, ch)) }))
       .filter((g) => g.options.length > 0);
-  const unitPrice = (l: Pick<Line, "itemId" | "options" | "reward">) => {
+  const unitPrice = (l: Pick<Line, "itemId" | "options" | "reward" | "appFree">) => {
     const it = byId.get(l.itemId);
     if (!it) return 0;
-    return r2((l.reward ? 0 : itemPrice(it, ch) ?? 0) + l.options.reduce((s, o) => s + optPrice(o), 0));
+    const free = l.reward || (l.appFree && ch.app_rewards);
+    return r2((free ? 0 : itemPrice(it, ch) ?? 0) + l.options.reduce((s, o) => s + optPrice(o), 0));
   };
   const total = r2(lines.reduce((s, l) => s + unitPrice(l) * l.qty, 0));
   const count = lines.reduce((s, l) => s + l.qty, 0);
   // Stamp card: stamps this order earns, and free drinks still left to use on it.
-  const stampLines = lines.map((l) => ({ category: byId.get(l.itemId)?.category, qty: l.qty, reward: l.reward }));
+  const stampLines = lines.map((l) => ({ category: byId.get(l.itemId)?.category, qty: l.qty, reward: l.reward || l.appFree }));
   const willEarn = member && loyaltyOn && settings ? stampsFor(stampLines, settings, dubaiDate()) : 0;
   const rewardsUsed = lines.filter((l) => l.reward).length;
   const freeLeft = member?.card?.found ? freeDrinks(member.card) - rewardsUsed : 0;
-  const canBeFree = (l: Line) => !l.reward && freeLeft > 0 && online && earnsStamps(byId.get(l.itemId)?.category, settings?.stamp_categories);
+  const canBeFree = (l: Line) => !l.reward && !l.appFree && freeLeft > 0 && online && earnsStamps(byId.get(l.itemId)?.category, settings?.stamp_categories);
+  // The app's own free drink (e.g. "Beanz reward"): any drink on a channel that offers it, online or offline.
+  const appReward = t.appReward.replace("{name}", nm(ch, locale));
+  const canBeAppFree = (l: Line) => !!ch.app_rewards && !l.reward && !l.appFree && earnsStamps(byId.get(l.itemId)?.category, settings?.stamp_categories);
 
   const shown = items.filter(
     (i) =>
@@ -169,21 +175,27 @@ export default function Till({
 
   function addLine(itemId: string, options: string[], qty = 1) {
     setLines((ls) => {
-      const same = ls.find((l) => l.itemId === itemId && l.options.join() === [...options].sort().join() && !l.note && !l.reward);
+      const same = ls.find((l) => l.itemId === itemId && l.options.join() === [...options].sort().join() && !l.note && !l.reward && !l.appFree);
       if (same) return ls.map((l) => (l === same ? { ...l, qty: Math.min(99, l.qty + qty) } : l));
       return [...ls, { key: crypto.randomUUID(), itemId, options: [...options].sort(), qty, note: "" }];
     });
   }
 
-  /** One cup of this line becomes the customer's free drink. */
-  function makeFree(key: string) {
+  /** One cup of this line becomes the customer's free drink (stamp card, or the app's own reward). */
+  function makeFree(key: string, kind: "reward" | "appFree" = "reward") {
+    haptic("tap");
     setLines((ls) =>
       ls.flatMap((l) => {
         if (l.key !== key) return [l];
-        if (l.qty === 1) return [{ ...l, reward: true }];
-        return [{ ...l, qty: l.qty - 1 }, { ...l, key: crypto.randomUUID(), qty: 1, reward: true }];
+        if (l.qty === 1) return [{ ...l, [kind]: true }];
+        return [{ ...l, qty: l.qty - 1 }, { ...l, key: crypto.randomUUID(), qty: 1, [kind]: true }];
       }),
     );
+  }
+  /** Another channel: an app's free drinks only exist on that app, so they go back to normal price. */
+  function chooseChannel(id: string) {
+    setChannelId(id);
+    if (!channels.find((c) => c.id === id)?.app_rewards) setLines((ls) => ls.map((l) => (l.appFree ? { ...l, appFree: false } : l)));
   }
   /** The customer changed (or left the stamp card): free drinks go back to normal price. */
   function changeMember(m: Member | null) {
@@ -209,7 +221,7 @@ export default function Till({
       return it && !it.sold_out && l.options.every((x) => optById.has(x));
     });
     if (ok.length < o.lines.length) toast(t.toSkipped, "info");
-    if (tableChannelId && channels.some((c) => c.id === tableChannelId)) setChannelId(tableChannelId);
+    if (tableChannelId && channels.some((c) => c.id === tableChannelId)) chooseChannel(tableChannelId);
     setLines(ok.map((l) => ({ key: crypto.randomUUID(), itemId: l.menu_item_id, options: [...l.options].sort(), qty: l.qty, note: l.note ?? "" })));
     setCar({ car_plate: "", car_color: "", parking_spot: "" });
     setCust({ customer_name: "", customer_phone: "", external_ref: "", notes: o.note ?? "" });
@@ -332,7 +344,7 @@ export default function Till({
       const takenAt = new Date().toISOString();
       const payload: OrderPayload = {
         channel_id: ch.id,
-        lines: lines.map((l) => ({ menu_item_id: l.itemId, qty: l.qty, options: l.options, note: l.note || undefined, unit_price: unitPrice(l), reward: l.reward || undefined })),
+        lines: lines.map((l) => ({ menu_item_id: l.itemId, qty: l.qty, options: l.options, note: l.note || undefined, unit_price: unitPrice(l), reward: l.reward || undefined, app_reward: (l.appFree && ch.app_rewards) || undefined })),
         payments,
         ...(needsCar ? car : {}),
         ...cust,
@@ -421,7 +433,7 @@ export default function Till({
           unit_price: unitPrice(l),
           line_total: r2(unitPrice(l) * l.qty),
           unit_cost: 0,
-          note: [l.reward ? t.freeDrink : "", l.note.trim()].filter(Boolean).join(" · ") || null,
+          note: [l.reward ? t.freeDrink : l.appFree ? appReward : "", l.note.trim()].filter(Boolean).join(" · ") || null,
           sort: i + 1,
           modifiers: l.options.map((id) => {
             const o = optById.get(id);
@@ -471,7 +483,7 @@ export default function Till({
             <button
               key={c.id}
               type="button"
-              onClick={() => setChannelId(c.id)}
+              onClick={() => chooseChannel(c.id)}
               className={`btn shrink-0 border ${c.id === ch.id ? "border-accent bg-accent text-on-accent" : "border-line bg-surface text-bean-700 hover:bg-hover"}`}
             >
               {nm(c, locale)}
@@ -610,6 +622,7 @@ export default function Till({
                         <div className="font-medium leading-tight">
                           {nm(it, locale)}
                           {l.reward && <span className="badge ms-1.5 bg-success-muted text-success-ink">{t.freeDrink}</span>}
+                          {l.appFree && <span className="badge ms-1.5 bg-success-muted text-success-ink">{appReward}</span>}
                         </div>
                         {l.options.length > 0 && (
                           <div className="text-xs text-bean-600">
@@ -639,7 +652,7 @@ export default function Till({
                       <button
                         type="button"
                         className="btn-secondary btn-sm w-11 fine:w-9"
-                        disabled={l.reward}
+                        disabled={l.reward || l.appFree}
                         onClick={() => setLines((ls) => ls.map((x) => (x.key === l.key ? { ...x, qty: Math.min(99, x.qty + 1) } : x)))}
                       >
                         +
@@ -649,11 +662,16 @@ export default function Till({
                           <Icon size="sm" name="gift" /> {t.makeFree}
                         </button>
                       )}
-                      {l.reward && (
+                      {canBeAppFree(l) && (
+                        <button type="button" className="btn-sm rounded-xl bg-success-muted px-2 font-semibold text-success-ink" onClick={() => makeFree(l.key, "appFree")}>
+                          <Icon size="sm" name="gift" /> {appReward}
+                        </button>
+                      )}
+                      {(l.reward || l.appFree) && (
                         <button
                           type="button"
                           className="btn-sm rounded-xl px-2 text-sm font-semibold text-bean-600"
-                          onClick={() => setLines((ls) => ls.map((x) => (x.key === l.key ? { ...x, reward: false } : x)))}
+                          onClick={() => setLines((ls) => ls.map((x) => (x.key === l.key ? { ...x, reward: false, appFree: false } : x)))}
                         >
                           {t.undoFree}
                         </button>
@@ -982,6 +1000,7 @@ function explain(msg: string, t: Dict) {
   if (msg.includes("no_price")) return `${t.noPriceSet}: ${msg.split(":").slice(1).join(":").trim()}`;
   if (msg.includes("payment_mismatch")) return t.paymentMismatch;
   if (msg.includes("item_not_available")) return t.itemNotAvailable;
+  if (msg.includes("app_free_")) return t.appRewardRefused;
   if (msg.includes("no_reward") || msg.includes("reward_")) return t.noFreeDrink;
   return `${t.error}: ${msg}`;
 }

@@ -11,6 +11,8 @@ export default async function ChannelsPage() {
   const { supabase, t } = await requireManager();
   const { data, error } = await supabase.from("channels").select("*").order("sort");
   if (missingTable(error)) return <DbUpdateNeeded text={t.dbUpdateNeeded} />;
+  // App free drinks (Beanz reward): shown once the database has the setting.
+  const hasRewards = !!data?.length && "app_rewards" in data[0];
 
   const Fields = ({ c }: { c?: Channel }) => (
     <>
@@ -28,6 +30,16 @@ export default async function ChannelsPage() {
         <label className="flex items-center gap-1.5"><input type="checkbox" name="is_app" defaultChecked={c?.is_app} /> {t.isApp}</label>
         <label className="flex items-center gap-1.5"><input type="checkbox" name="active" defaultChecked={c?.active ?? true} /> {t.active}</label>
       </div>
+      {hasRewards && (
+        <label className="flex items-start gap-1.5 text-sm">
+          <input type="hidden" name="has_app_rewards" value="1" />
+          <input type="checkbox" name="app_rewards" defaultChecked={!!c?.app_rewards} className="mt-1" />
+          <span>
+            {t.appRewardsField}
+            <span className="block text-xs text-bean-600">{t.appRewardsHint}</span>
+          </span>
+        </label>
+      )}
     </>
   );
 

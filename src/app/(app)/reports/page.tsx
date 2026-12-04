@@ -3,7 +3,7 @@ import { requireManager } from "@/lib/session";
 import { fmtAED, fmtNum } from "@/lib/format";
 import { localName } from "@/lib/i18n";
 import { missingTable } from "@/lib/pos";
-import { profit, reportRange, type Report } from "@/lib/reports";
+import { freeDrinkRows, profit, reportRange, type Report } from "@/lib/reports";
 import { DbUpdateNeeded } from "@/components/db-update";
 import { BarChart, PageHeader, Panel, Stat, StatStrip } from "@/components/ui";
 import Collapsible from "@/components/collapsible";
@@ -88,6 +88,29 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             ))}
           </ul>
         </Panel>
+
+        {rep.free_drinks && (
+          <Panel title={t.freeDrinksGiven}>
+            {rep.free_drinks.length === 0 ? (
+              <p className="muted text-sm">{t.freeDrinksNone}</p>
+            ) : (
+              <table className="w-full text-sm">
+                <thead className="text-xs text-bean-600">
+                  <tr><th className="text-start">{t.item}</th><th className="text-end">{t.qty}</th><th className="text-end">{t.freeDrinkCost}</th></tr>
+                </thead>
+                <tbody>
+                  {freeDrinkRows(rep.free_drinks).map((f) => (
+                    <tr key={f.key} className="border-t border-line-soft">
+                      <td className="py-1.5">{f.kind === "stamp" ? t.stampCardFree : t.appReward.replace("{name}", localName(f, locale))}</td>
+                      <td className="num text-end">{fmtNum(f.qty, locale)}</td>
+                      <td className="num text-end">{fmtAED(f.cost, locale)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </Panel>
+        )}
 
         <Panel title={t.byHour} className="@3xl:col-span-2 @7xl:col-span-1">
           <BarChart
