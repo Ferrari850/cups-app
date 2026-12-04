@@ -20,7 +20,7 @@ export default async function PosLayout({ children }: { children: React.ReactNod
             <Link href="/" className="icon-btn shrink-0" aria-label={t.home} data-tip={t.home}>
               <Icon name="home" />
             </Link>
-            <PosTabs labels={{ pos: t.till, bar: t.barDisplay, kitchen: t.kitchenDisplay, orders: t.orders, drawer: t.drawer }} />
+            <PosTabs labels={{ pos: t.till, bar: t.barDisplay, kitchen: t.kitchenDisplay, orders: t.orders, drawer: t.drawer, closing: t.closing }} />
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <OfflineOrders t={offlineLabels(t)} locale={locale} isManager={isManager} />

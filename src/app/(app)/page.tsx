@@ -35,10 +35,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const actions: { href: string; icon: IconName; title: string; sub?: string; n?: number }[] = [
     { href: "/pos", icon: "cart", title: t.till, sub: t.newOrder },
     { href: "/bar", icon: "cup", title: t.barDisplay, sub: t.orders },
+    { href: "/closing", icon: "chart", title: t.closing, sub: t.today },
     { href: "/schedule?view=mine", icon: "calendar", title: t.schedule, sub: t.myShifts },
     { href: "/events", icon: "star", title: t.events, sub: t.upcoming },
     { href: "/swaps", icon: "swap", title: t.swaps, sub: t.requestSwap },
-    { href: "/notifications", icon: "bell", title: t.notifications, sub: t.more },
   ];
 
   return (

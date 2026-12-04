@@ -24,6 +24,7 @@ const GROUPS: { id: string; key: Key; folded?: boolean; entries: Entry[] }[] = [
       { href: "/bar", key: "barDisplay", icon: "cup", staff: true },
       { href: "/kitchen", key: "kitchenDisplay", icon: "flame", staff: true },
       { href: "/drawer", key: "drawer", icon: "cash", staff: true, extra: "cash" },
+      { href: "/closing", key: "closing", icon: "chart", staff: true, extra: "closing income sales today total talabat cash card" },
     ],
   },
   {
