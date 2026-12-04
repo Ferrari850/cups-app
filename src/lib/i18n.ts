@@ -1099,6 +1099,17 @@ const en = {
   toLoaded: "Table {n} is in the POS. Take the payment to send it to the bar and kitchen.",
   toSkipped: "Some items are no longer on sale and were left out.",
   stationTable: "Table",
+  closing: "Daily income",
+  closingIntro: "Income from every channel for the night closing. Refunded orders are left out.",
+  closingTotal: "Total income",
+  closingChannels: "By channel",
+  closingPayments: "By payment",
+  closingTableQr: "Table QR",
+  closingEmpty: "No sales on this day yet.",
+  closingCheck: "Check the cash with the drawer, card with the card machine slip, and each app with its own tablet.",
+  closingRefresh: "Refresh",
+  closingStaffDays: "You can see today and yesterday.",
+  closingOrdersN: "{n} orders",
 };
 
 export type Dict = typeof en;
@@ -2186,6 +2197,17 @@ const ar: Dict = {
   toLoaded: "طلب طاولة {n} في نقطة البيع. استلم الدفع لإرساله إلى البار والمطبخ.",
   toSkipped: "بعض الأصناف لم تعد متوفرة ولم تتم إضافتها.",
   stationTable: "طاولة",
+  closing: "دخل اليوم",
+  closingIntro: "الدخل من كل القنوات لإغلاق الليل. الطلبات المستردة غير محسوبة.",
+  closingTotal: "إجمالي الدخل",
+  closingChannels: "حسب القناة",
+  closingPayments: "حسب طريقة الدفع",
+  closingTableQr: "طلبات الطاولة QR",
+  closingEmpty: "لا توجد مبيعات في هذا اليوم بعد.",
+  closingCheck: "طابق النقد مع الدرج، والبطاقة مع إيصال جهاز البطاقات، وكل تطبيق مع جهازه.",
+  closingRefresh: "تحديث",
+  closingStaffDays: "يمكنك رؤية اليوم وأمس.",
+  closingOrdersN: "{n} طلبات",
 };
 
 export const dictionaries: Record<Locale, Dict> = { en, ar };

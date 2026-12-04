@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export default function PosTabs({ labels }: { labels: { pos: string; bar: string; kitchen: string; orders: string; drawer: string } }) {
+export default function PosTabs({ labels }: { labels: { pos: string; bar: string; kitchen: string; orders: string; drawer: string; closing: string } }) {
   const path = usePathname();
   const tabs = [
     { href: "/pos", label: labels.pos },
@@ -11,6 +11,7 @@ export default function PosTabs({ labels }: { labels: { pos: string; bar: string
     { href: "/kitchen", label: labels.kitchen },
     { href: "/orders", label: labels.orders },
     { href: "/drawer", label: labels.drawer },
+    { href: "/closing", label: labels.closing },
   ];
   return (
     <nav className="seg min-w-0 overflow-x-auto">
