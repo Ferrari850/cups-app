@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { channelPrice, itemPrice, suggestedPrice, invoiceNo, type Channel, type PosItem } from "@/lib/pos";
+import { channelPrice, itemPrice, optionOn, optionPrice, suggestedPrice, invoiceNo, type Channel, type PosItem } from "@/lib/pos";
 import { costPct } from "@/lib/costing";
 
 // The same cases are checked against the database's channel_price() in supabase/tests/database.
@@ -59,5 +59,25 @@ describe("invoice numbers", () => {
   it("pads to six digits after the prefix", () => {
     expect(invoiceNo("INV-", 42)).toBe("INV-000042");
     expect(invoiceNo(null, 1234567)).toBe("1234567");
+  });
+});
+
+describe("add-on prices per channel (deals)", () => {
+  const talabat = { id: "tal", price_multiplier: 1.37, round_to: 0.5 };
+  const walkIn = { id: "walk", price_multiplier: 1, round_to: 0 };
+  const deal = { price_delta: 0, prices: { tal: 10 }, channel_only: true };
+  const oat = { price_delta: 3, prices: {}, channel_only: false };
+
+  it("uses the add-on's own channel price", () => {
+    expect(optionPrice(deal, talabat)).toBe(10);
+  });
+  it("falls back to the channel rule", () => {
+    expect(optionPrice(oat, talabat)).toBe(4.5);
+    expect(optionPrice(oat, walkIn)).toBe(3);
+  });
+  it("hides a channel-only deal elsewhere", () => {
+    expect(optionOn(deal, talabat)).toBe(true);
+    expect(optionOn(deal, walkIn)).toBe(false);
+    expect(optionOn(oat, walkIn)).toBe(true);
   });
 });

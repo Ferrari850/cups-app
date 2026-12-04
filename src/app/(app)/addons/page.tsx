@@ -8,30 +8,55 @@ import SubmitButton from "@/components/submit-button";
 import { Icon } from "@/components/icons";
 import { attachToCategory, deleteGroup, deleteOption, saveGroup, saveOption } from "./actions";
 
-type Opt = { id: string; group_id: string; name: string; name_ar: string | null; price_delta: number; item_id: string | null; quantity: number | null; no_stock: boolean };
+type Opt = {
+  id: string;
+  group_id: string;
+  name: string;
+  name_ar: string | null;
+  price_delta: number;
+  item_id: string | null;
+  quantity: number | null;
+  no_stock: boolean;
+  menu_item_id?: string | null;
+  channel_only?: boolean;
+};
 
 /** Add-ons (milk type, beans, extra acai…). Every add-on uses stock or is marked "no stock". */
 export default async function AddonsPage() {
   const { supabase, t, locale } = await requireManager();
-  const [groups, options, items, links, menu, choiceLinks] = await Promise.all([
+  const [groups, options, items, links, menu, choiceLinks, channels, optPrices, costs] = await Promise.all([
     supabase.from("modifier_groups").select("*").order("sort").order("name"),
     supabase.from("modifier_options").select("*").order("sort").order("name"),
     supabase.from("items").select("id, name, name_ar, base_unit, unit_cost").order("name"),
     supabase.from("menu_item_modifier_groups").select("group_id"),
-    supabase.from("menu_items").select("category"),
+    supabase.from("menu_items").select("id, name, name_ar, category, active").order("name"),
     // Recipe lines that use a group as the customer's choice (empty before that database update).
     supabase.from("recipe_lines").select("choice_group_id").not("choice_group_id", "is", null),
+    supabase.from("channels").select("id, name, name_ar").eq("active", true).order("sort"),
+    // Own add-on prices per channel (empty before that database update).
+    supabase.from("modifier_option_prices").select("option_id, channel_id, price"),
+    supabase.from("menu_item_costs").select("menu_item_id, portion_cost"),
   ]);
   if (missingTable(groups.error)) return <DbUpdateNeeded text={t.dbUpdateNeeded} />;
   const opts = (options.data ?? []) as Opt[];
   const itemById = new Map((items.data ?? []).map((i) => [i.id, i]));
+  const menuItems = (menu.data ?? []) as { id: string; name: string; name_ar: string | null; category: string | null; active: boolean }[];
+  const menuById = new Map(menuItems.map((m) => [m.id, m]));
+  const costByMenu = new Map((costs.data ?? []).map((c) => [c.menu_item_id as string, Number(c.portion_cost ?? 0)]));
+  const chans = (channels.data ?? []) as { id: string; name: string; name_ar: string | null }[];
+  const chanById = new Map(chans.map((c) => [c.id, c]));
+  const priceOf = new Map<string, Map<string, number>>();
+  for (const p of optPrices.error ? [] : optPrices.data ?? []) {
+    if (!priceOf.has(p.option_id)) priceOf.set(p.option_id, new Map());
+    priceOf.get(p.option_id)!.set(p.channel_id, Number(p.price));
+  }
   const usedBy = new Map<string, number>();
   const choiceUse = new Map<string, number>();
   for (const l of (choiceLinks.error ? [] : choiceLinks.data ?? []) as { choice_group_id: string }[]) {
     choiceUse.set(l.choice_group_id, (choiceUse.get(l.choice_group_id) ?? 0) + 1);
   }
   for (const l of links.data ?? []) usedBy.set(l.group_id, (usedBy.get(l.group_id) ?? 0) + 1);
-  const cats = [...new Set((menu.data ?? []).map((m) => m.category).filter(Boolean))] as string[];
+  const cats = [...new Set(menuItems.map((m) => m.category).filter(Boolean))] as string[];
   const unit = (u?: string) => (u === "g" ? t.unit_g : u === "ml" ? t.unit_ml : t.unit_pcs);
 
   const OptionFields = ({ o, groupId }: { o?: Opt; groupId: string }) => (
@@ -52,7 +77,38 @@ export default async function AddonsPage() {
           ))}
         </select>
         <input name="quantity" defaultValue={o?.quantity ?? ""} inputMode="decimal" placeholder={t.quantity} className="input num" />
+        <label className="col-span-2 text-sm">
+          {t.soldAsMenuItem}
+          <select name="menu_item_id" defaultValue={o?.menu_item_id ?? ""} className="input mt-1">
+            <option value="">{t.notAMenuItem}</option>
+            {menuItems.filter((m) => m.active || m.id === o?.menu_item_id).map((m) => (
+              <option key={m.id} value={m.id}>{localName(m, locale)}</option>
+            ))}
+          </select>
+        </label>
       </div>
+      {chans.length > 0 && (
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-semibold">{t.optionChannelPrices}</legend>
+          <p className="muted text-xs">{t.channelPricesHint}</p>
+          <div className="grid grid-cols-2 gap-2 @md:grid-cols-3">
+            {chans.map((c) => (
+              <label key={c.id} className="text-sm">
+                {localName(c, locale)}
+                <input
+                  name={`cp_${c.id}`}
+                  defaultValue={o ? priceOf.get(o.id)?.get(c.id) ?? "" : ""}
+                  inputMode="decimal"
+                  className="input num mt-1"
+                />
+              </label>
+            ))}
+          </div>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="channel_only" defaultChecked={o?.channel_only} /> {t.channelOnly}
+          </label>
+        </fieldset>
+      )}
     </>
   );
 
@@ -60,7 +116,8 @@ export default async function AddonsPage() {
     <>
       <PageHeader title={t.addons} back="/more" />
       <p className="muted mb-1">{t.addonsHint}</p>
-      <p className="muted mb-3 text-sm">{t.choiceAddonHint}</p>
+      <p className="muted mb-1 text-sm">{t.choiceAddonHint}</p>
+      <p className="muted mb-3 text-sm">{t.dealAddonHint}</p>
       <details className="card mb-4">
         <summary className="cursor-pointer font-semibold">+ {t.newAddonGroup}</summary>
         <form action={saveGroup} className="mt-3 grid grid-cols-2 gap-2">
@@ -93,17 +150,25 @@ export default async function AddonsPage() {
             <ul className="space-y-2">
               {opts.filter((o) => o.group_id === g.id).map((o) => {
                 const it = o.item_id ? itemById.get(o.item_id) : null;
-                const cost = it?.unit_cost != null && o.quantity ? Number(it.unit_cost) * Number(o.quantity) : null;
+                const deal = o.menu_item_id ? menuById.get(o.menu_item_id) : null;
+                const cost = deal
+                  ? costByMenu.get(deal.id) ?? null
+                  : it?.unit_cost != null && o.quantity ? Number(it.unit_cost) * Number(o.quantity) : null;
+                const own = [...(priceOf.get(o.id) ?? new Map<string, number>())].filter(([c]) => chanById.has(c));
                 return (
                   <li key={o.id} className="tile">
                     <details>
                       <summary className="flex cursor-pointer items-center justify-between gap-2">
                         <span className="font-semibold">
                           {localName(o, locale)}
-                          {!o.item_id && !o.no_stock && !choiceUse.has(o.group_id) && <span className="ms-1 text-warning-ink" title={t.addonNoStockWarn}>⚠</span>}
+                          {deal && <span className="badge-accent ms-1">{t.dealLabel}: {localName(deal, locale)}</span>}
+                          {!o.item_id && !o.no_stock && !deal && !choiceUse.has(o.group_id) && <span className="ms-1 text-warning-ink" title={t.addonNoStockWarn}>⚠</span>}
                         </span>
-                        <span className="num text-sm">
-                          +{fmtAED(o.price_delta, locale)}
+                        <span className="num text-end text-sm">
+                          {!o.channel_only && <>+{fmtAED(o.price_delta, locale)}</>}
+                          {own.map(([c, p]) => (
+                            <span key={c} className="block text-xs">{localName(chanById.get(c)!, locale)} {fmtAED(p, locale)}</span>
+                          ))}
                           {cost != null && <span className="muted ms-1 text-xs">({t.cost} {fmtAED(cost, locale)})</span>}
                         </span>
                       </summary>

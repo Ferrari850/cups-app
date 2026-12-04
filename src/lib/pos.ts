@@ -33,8 +33,28 @@ export type ModGroup = {
   name_ar: string | null;
   min_select: number;
   max_select: number;
-  options: { id: string; name: string; name_ar: string | null; price_delta: number }[];
+  options: ModOption[];
 };
+
+/** An add-on. `prices`: its own price per channel id; `channel_only`: offered only on those channels. */
+export type ModOption = {
+  id: string;
+  name: string;
+  name_ar: string | null;
+  price_delta: number;
+  prices?: Record<string, number>;
+  channel_only?: boolean;
+};
+
+/** False for an add-on that is only on other channels (e.g. a Talabat breakfast deal). */
+export function optionOn(o: Pick<ModOption, "prices" | "channel_only">, ch: Pick<Channel, "id">) {
+  return !o.channel_only || o.prices?.[ch.id] != null;
+}
+
+/** An add-on's price on a channel: its own price there, or its extra price through the channel rule. */
+export function optionPrice(o: Pick<ModOption, "price_delta" | "prices">, ch: Pick<Channel, "id" | "price_multiplier" | "round_to">) {
+  return o.prices?.[ch.id] ?? channelPrice(o.price_delta, ch) ?? 0;
+}
 
 export type Settings = {
   name: string;

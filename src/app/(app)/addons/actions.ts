@@ -35,7 +35,9 @@ export async function deleteGroup(form: FormData) {
 
 export async function saveOption(form: FormData) {
   const { supabase } = await requireManager();
-  const item_id = s(form.get("item_id"));
+  const menu_item_id = s(form.get("menu_item_id"));
+  // A deal drink is taken from stock with its own recipe, so it needs no stock item of its own.
+  const item_id = menu_item_id ? null : s(form.get("item_id"));
   const row = {
     group_id: String(form.get("group_id")),
     name: s(form.get("name")) ?? "?",
@@ -43,11 +45,27 @@ export async function saveOption(form: FormData) {
     price_delta: num(form.get("price_delta")) ?? 0,
     item_id,
     quantity: item_id ? num(form.get("quantity")) : null,
-    no_stock: form.get("no_stock") === "on",
+    no_stock: !!menu_item_id || form.get("no_stock") === "on",
+    menu_item_id,
+    channel_only: form.get("channel_only") === "on",
   };
-  const id = s(form.get("id"));
+  let id = s(form.get("id"));
   if (id) await supabase.from("modifier_options").update(row).eq("id", id);
-  else await supabase.from("modifier_options").insert(row);
+  else id = (await supabase.from("modifier_options").insert(row).select("id").single()).data?.id ?? null;
+
+  // Own price per channel (fields "cp_<channel id>"); an empty field goes back to the channel's rule.
+  if (id) {
+    const set: { option_id: string; channel_id: string; price: number }[] = [];
+    const clear: string[] = [];
+    for (const [k, v] of form.entries()) {
+      if (!k.startsWith("cp_")) continue;
+      const price = num(v);
+      if (price != null && Number.isFinite(price) && price >= 0) set.push({ option_id: id, channel_id: k.slice(3), price });
+      else clear.push(k.slice(3));
+    }
+    if (set.length) await supabase.from("modifier_option_prices").upsert(set);
+    if (clear.length) await supabase.from("modifier_option_prices").delete().eq("option_id", id).in("channel_id", clear);
+  }
   done();
 }
 
