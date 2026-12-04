@@ -6,7 +6,7 @@ import type { Dict } from "@/lib/i18n";
 import type { Locale } from "@/lib/format";
 import { fmtAED } from "@/lib/format";
 import { cashChange, parseAmount, splitPayments } from "@/lib/money";
-import { channelPrice, itemPrice, type Channel, type ModGroup, type PosItem, type Settings } from "@/lib/pos";
+import { itemPrice, optionOn, optionPrice, type Channel, type ModGroup, type PosItem, type Settings } from "@/lib/pos";
 import { eposPrint } from "@/lib/epos";
 import { Icon } from "@/components/icons";
 import { enterDraw, findCustomer, lookupPlate, setSoldOut, type PastOrder } from "./actions";
@@ -137,7 +137,16 @@ export default function Till({
 
   if (!ch) return <p className="card mt-4">{t.noChannels}</p>;
 
-  const optPrice = (id: string) => channelPrice(optById.get(id)?.price_delta ?? 0, ch) ?? 0;
+  const optPrice = (id: string) => {
+    const o = optById.get(id);
+    return o ? optionPrice(o, ch) : 0;
+  };
+  // The add-on groups an item offers on this channel (a Talabat-only deal is hidden elsewhere).
+  const groupsOf = (it: PosItem) =>
+    groups
+      .filter((g) => it.groups.includes(g.id))
+      .map((g) => ({ ...g, options: g.options.filter((o) => optionOn(o, ch)) }))
+      .filter((g) => g.options.length > 0);
   const unitPrice = (l: Pick<Line, "itemId" | "options" | "reward">) => {
     const it = byId.get(l.itemId);
     if (!it) return 0;
@@ -189,7 +198,7 @@ export default function Till({
     }
     if (it.sold_out || itemPrice(it, ch) == null) return;
     haptic("tap");
-    if (it.groups.length) setPicking({ item: it, options: [] });
+    if (groupsOf(it).length) setPicking({ item: it, options: [] });
     else addLine(it.id, []);
   }
 
@@ -276,6 +285,12 @@ export default function Till({
 
   function pay(mode: PayMode) {
     setError(null);
+    // A deal from another channel (e.g. Talabat's breakfast coffee) left on the order after switching.
+    const offChannel = lines.flatMap((l) => l.options.map((o) => optById.get(o))).find((o) => o && !optionOn(o, ch));
+    if (offChannel) {
+      haptic("error");
+      return setError(`${t.addonNotOnChannel}: ${nm(offChannel, locale)}`);
+    }
     let payments: { method: "cash" | "card" | "app"; amount: number }[] = [];
     let change = 0;
     if (mode === "app") payments = [{ method: "app", amount: total }];
@@ -510,7 +525,7 @@ export default function Till({
                 <span className={`mt-1 flex items-end justify-between gap-1 ${it.image_url ? "px-2" : ""}`}>
                   <span className="num text-sm font-semibold text-bean-800">{price != null ? fmtAED(price, locale) : t.noPriceSet}</span>
                   {it.sold_out && <span className="badge-danger">{t.soldOut}</span>}
-                  {!it.sold_out && it.groups.length > 0 && <span className="text-xs text-bean-500">+</span>}
+                  {!it.sold_out && groupsOf(it).length > 0 && <span className="text-xs text-bean-500">+</span>}
                 </span>
               </button>
             );
@@ -643,7 +658,7 @@ export default function Till({
                           {t.undoFree}
                         </button>
                       )}
-                      {it.groups.length > 0 && (
+                      {(groupsOf(it).length > 0 || l.options.length > 0) && (
                         <button
                           type="button"
                           className="btn-secondary btn-sm ms-auto"
@@ -720,9 +735,7 @@ export default function Till({
         <Sheet onClose={() => setPicking(null)} label={nm(picking.item, locale)} closeLabel={t.close}>
           <h2 className="h2 mb-3 pe-10">{nm(picking.item, locale)}</h2>
           <div className="max-h-[60dvh] space-y-4 overflow-y-auto">
-            {groups
-              .filter((g) => picking.item.groups.includes(g.id))
-              .map((g) => {
+            {groupsOf(picking.item).map((g) => {
                 const chosen = picking.options.filter((o) => optById.get(o)?.group.id === g.id);
                 return (
                   <div key={g.id}>
@@ -749,7 +762,7 @@ export default function Till({
                             className={`rounded-lg border p-3 text-start text-sm font-medium ${on ? "border-accent bg-accent text-on-accent" : "border-line bg-surface hover:bg-hover"}`}
                           >
                             {nm(o, locale)}
-                            {o.price_delta !== 0 && <span className="num block text-xs opacity-80">+{fmtAED(optPrice(o.id), locale)}</span>}
+                            {optPrice(o.id) !== 0 && <span className="num block text-xs opacity-80">+{fmtAED(optPrice(o.id), locale)}</span>}
                           </button>
                         );
                       })}
@@ -759,8 +772,8 @@ export default function Till({
               })}
           </div>
           {(() => {
-            const missing = groups.some(
-              (g) => picking.item.groups.includes(g.id) && picking.options.filter((o) => optById.get(o)?.group.id === g.id).length < g.min_select,
+            const missing = groupsOf(picking.item).some(
+              (g) => picking.options.filter((o) => optById.get(o)?.group.id === g.id).length < g.min_select,
             );
             return (
               <button
