@@ -11,6 +11,8 @@ export type Channel = {
   commission_pct: number;
   needs_car: boolean;
   is_app: boolean;
+  /** The app has its own loyalty free drink (Beanz): the POS can mark a drink as its reward. */
+  app_rewards?: boolean;
   active: boolean;
   sort: number;
 };

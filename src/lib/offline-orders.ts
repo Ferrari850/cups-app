@@ -18,7 +18,7 @@ import { walletNudge, welcomeCustomer } from "@/app/(pos)/pos/actions";
 
 export type OrderPayload = {
   channel_id: string;
-  lines: { menu_item_id: string; qty: number; options: string[]; note?: string; unit_price?: number; reward?: boolean }[];
+  lines: { menu_item_id: string; qty: number; options: string[]; note?: string; unit_price?: number; reward?: boolean; app_reward?: boolean }[];
   payments: { method: "cash" | "card" | "app"; amount: number }[];
   car_plate?: string;
   car_color?: string;
