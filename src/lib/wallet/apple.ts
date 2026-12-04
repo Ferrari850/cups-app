@@ -96,7 +96,7 @@ export function passJson(card: WalletCard, cfg: WalletConfig, webServiceURL: str
     webServiceURL,
     organizationName: card.cafe,
     description: `${card.cafe} ${tx.description}`,
-    logoText: card.cafe,
+    // No logoText: the logo already says the name, in Arabic.
     foregroundColor: rgb(CARD.fg),
     backgroundColor: rgb(CARD.bg),
     labelColor: rgb(CARD.label),

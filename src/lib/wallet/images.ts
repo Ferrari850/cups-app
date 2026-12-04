@@ -2,13 +2,14 @@ import "server-only";
 import { brand } from "@/lib/design-tokens";
 import sharp, { type OverlayOptions } from "sharp";
 import { BLUE_CUP, STEEL, WHITE_CUP } from "./card-art";
+import { LOGO } from "./logo-art";
 
 // Size of the cup pictures in card-art.ts (both the same).
 const CUP_W = 208;
 const CUP_H = 270;
 
 /**
- * Pictures on the Wallet card, drawn on the server: the cafe icon, and the stamp strip (a row of
+ * Pictures on the Wallet card, drawn on the server: the cafe logo, and the stamp strip (a row of
  * cups, filled for each stamp).
  */
 export const BRAND = { bg: brand.espresso, fg: brand.cream, soft: brand.foam };
@@ -51,16 +52,7 @@ export async function stripPng(filled: number, total: number, scale = 2, w = 375
   return sharp(STEEL).resize(W, H, { fit: "cover" }).composite(layers).png().toBuffer();
 }
 
-// The cup mark drawn on the wallet stamp card (kept here so it is part of the server bundle).
-const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#6e4524"/>
-  <path d="M136 200h208v92c0 57-46 104-104 104s-104-47-104-104z" fill="#faf6f1"/>
-  <path d="M344 224h22a46 46 0 0 1 0 92h-30" fill="none" stroke="#faf6f1" stroke-width="26" stroke-linecap="round"/>
-  <path d="M200 112c-14 18 14 30 0 52M256 104c-14 18 14 30 0 52M312 112c-14 18 14 30 0 52" fill="none" stroke="#e3d0b8" stroke-width="16" stroke-linecap="round"/>
-  <rect x="120" y="408" width="272" height="20" rx="10" fill="#e3d0b8"/>
-</svg>`;
-
-/** The cafe icon as a square PNG. */
-export async function iconPng(px: number, color = CARD.cupBlue) {
-  return sharp(Buffer.from(ICON_SVG.replace('fill="#6e4524"', `fill="${color}"`)), { density: 300 }).resize(px, px).png().toBuffer();
+/** The cafe logo (white Arabic wordmark on blue, as the app icon) as a square PNG. */
+export async function iconPng(px: number) {
+  return sharp(LOGO).resize(px, px).png().toBuffer();
 }

@@ -59,8 +59,11 @@ export async function ensureClass(cfg: WalletConfig, cafe: string, base: string)
   const cls = {
     id: classId(cfg),
     issuerName: cafe,
-    programName: `${cafe} stamp card`,
+    // The wide logo takes the place of the small logo and the issuer name, so the header shows the
+    // Arabic logo only, without the cafe name written next to it.
+    programName: "Stamp card · بطاقة الأختام",
     programLogo: { sourceUri: { uri: `${base}/icon-512.png` } },
+    wideProgramLogo: { sourceUri: { uri: `${base}/wallet/logo-wide.png` } },
     hexBackgroundColor: CARD.bg,
     reviewStatus: "UNDER_REVIEW",
     countryCode: "AE",
