@@ -57,6 +57,7 @@ export default function TableMenuApp({
   perReward,
   online = false,
   testPay = false,
+  drive = false,
 }: {
   t: Dict;
   locale: Locale;
@@ -69,6 +70,8 @@ export default function TableMenuApp({
   online?: boolean;
   /** Ziina test mode: say so, nothing is charged. */
   testPay?: boolean;
+  /** A drive-thru QR code: ask for the car. */
+  drive?: boolean;
 }) {
   const byId = useMemo(() => new Map(menu.items.map((i) => [i.id, i])), [menu.items]);
   const optById = useMemo(() => optionIndex(menu.groups), [menu.groups]);
@@ -76,6 +79,7 @@ export default function TableMenuApp({
   const [picking, setPicking] = useState<Picking | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [phone, setPhone] = useState("");
+  const [car, setCar] = useState({ plate: "", color: "" });
   const [note, setNote] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [sending, start] = useTransition();
@@ -105,6 +109,8 @@ export default function TableMenuApp({
       window.history.replaceState(window.history.state, "", window.location.pathname);
     }
     setPhone(store.get<string>("cups-table-phone") ?? "");
+    const savedCar = store.get<{ plate?: string; color?: string }>("cups-car");
+    if (savedCar) setCar({ plate: savedCar.plate ?? "", color: savedCar.color ?? "" });
     setLast(store.get<CartLine[]>("cups-table-last"));
     restored.current = true;
   }, [cartKey, trackKey, byId]);
@@ -173,6 +179,8 @@ export default function TableMenuApp({
         return t.tmErrOptions.replace("{name}", name);
       case "phone":
         return t.tmErrPhone;
+      case "plate":
+        return t.tdErrPlate;
       case "busy":
         return t.tmErrBusy;
       case "pay_unavailable":
@@ -193,6 +201,11 @@ export default function TableMenuApp({
   function send() {
     setErr(null);
     if (!navigator.onLine) return setErr(t.tmOffline);
+    if (drive && car.plate.replace(/[^\p{L}\p{N}]/gu, "").length < 2) {
+      haptic("error");
+      document.getElementById("car-plate")?.focus();
+      return setErr(t.tdErrPlate);
+    }
     start(async () => {
       const res = await sendTableOrder(token, {
         lines: cart.map((l) => ({ menu_item_id: l.item, qty: l.qty, options: l.options, note: l.note || undefined })),
@@ -200,6 +213,7 @@ export default function TableMenuApp({
         note,
         locale,
         pay: payOnline ? "online" : "counter",
+        ...(drive ? { car_plate: car.plate, car_color: car.color } : {}),
       }).catch(() => null);
       if (!res) {
         haptic("error");
@@ -213,6 +227,7 @@ export default function TableMenuApp({
       store.set(trackKey, { id: res.id, at: Date.now() });
       store.set("cups-table-last", cart);
       if (phone.trim()) store.set("cups-table-phone", phone.trim());
+      if (drive) store.set("cups-car", { plate: car.plate.trim().toUpperCase(), color: car.color.trim() });
       setLast(cart);
       setCart([]);
       setNote("");
@@ -372,6 +387,35 @@ export default function TableMenuApp({
               </section>
             );
           })()}
+
+          {drive && (
+            <fieldset className="mb-4 space-y-2 rounded-card border border-line p-3">
+              <legend className="flex items-center gap-2 px-1 font-semibold">
+                <Icon name="car" className="text-accent-ink" /> {t.tdCarTitle}
+              </legend>
+              <p className="text-sm text-bean-700">{t.tdCarHint}</p>
+              <div className="grid grid-cols-1 gap-2 @sm:grid-cols-2">
+                <label className="block">
+                  <span className="label">{t.tdPlate}</span>
+                  <input
+                    id="car-plate"
+                    value={car.plate}
+                    onChange={(e) => setCar({ ...car, plate: e.target.value.toUpperCase() })}
+                    required
+                    maxLength={15}
+                    autoComplete="off"
+                    autoCapitalize="characters"
+                    dir="ltr"
+                    className="input num text-lg font-bold tracking-wider"
+                  />
+                </label>
+                <label className="block">
+                  <span className="label">{t.tdColor} <span className="muted">({t.optional})</span></span>
+                  <input value={car.color} onChange={(e) => setCar({ ...car, color: e.target.value })} maxLength={30} className="input" />
+                </label>
+              </div>
+            </fieldset>
+          )}
 
           {loyalty && (
             <div className="mb-4 space-y-2 rounded-card bg-accent-soft p-3">

@@ -38,6 +38,22 @@ export const TABLE_ORDER_TTL_MS = 3 * 3600_000;
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
+/** Where a QR code stands: a table inside, or the drive-thru (lane, menu board or parking spot). */
+export type SpotKind = "table" | "drive_thru";
+export const spotKind = (k: unknown): SpotKind => (k === "drive_thru" ? "drive_thru" : "table");
+
+/** The channel drive-thru QR orders are priced with: Drive-thru, else the first one that asks for the car. */
+export function driveChannel<C extends Pick<Channel, "code" | "needs_car" | "is_app" | "active">>(channels: C[]): C | null {
+  const live = channels.filter((c) => c.active);
+  return live.find((c) => c.code === "drive_thru") ?? live.find((c) => c.needs_car && !c.is_app) ?? null;
+}
+
+/** Car plates as the POS keeps them: capitals, single spaces, 2 to 12 letters and digits. */
+export function normalizePlate(v: unknown): string | null {
+  const s = String(v ?? "").toUpperCase().replace(/\s+/g, " ").trim();
+  return /^[\p{L}\p{N}][\p{L}\p{N} -]{0,14}$/u.test(s) && s.replace(/[^\p{L}\p{N}]/gu, "").length >= 2 ? s : null;
+}
+
 /** The channel table orders are priced with: Walk-in (inside the cafe), else the first plain one. */
 export function dineInChannel<C extends Pick<Channel, "code" | "needs_car" | "is_app" | "active">>(channels: C[]): C | null {
   const live = channels.filter((c) => c.active);
@@ -137,6 +153,8 @@ export type TableOrderView = {
   /** Paid online but the order couldn't be sent by itself: staff will sort it out. */
   paidProblem?: boolean;
   paidOnline?: boolean;
+  /** A drive-thru order (the spot is in `table`). */
+  drive?: boolean;
   table: string;
   total: number;
   ticket?: number;

@@ -3,18 +3,31 @@
 import { normalizePhone } from "@/lib/customers";
 import { createServiceClient } from "@/lib/supabase/server";
 import { hereUrl, siteUrl, customerLink } from "@/lib/messaging";
-import { checkCart, TABLE_ORDER_TTL_MS, type SentLine, type TableOrderView } from "@/lib/table-order";
+import { checkCart, normalizePlate, TABLE_ORDER_TTL_MS, type SentLine, type TableOrderView } from "@/lib/table-order";
 import { createIntent, embedSrc, ziinaEmbed, ZIINA_MIN_AED } from "@/lib/ziina";
 import { getTable, loadMenu, onlinePayment, validId } from "./data";
 import { confirmPayment, type UnpaidRow } from "./payment";
 
-export type SendInput = { lines: SentLine[]; phone?: string; note?: string; locale?: "en" | "ar"; pay?: "counter" | "online" };
+export type SendInput = {
+  lines: SentLine[];
+  phone?: string;
+  note?: string;
+  locale?: "en" | "ar";
+  pay?: "counter" | "online";
+  /** Drive-thru: the customer's car (plate required). */
+  car_plate?: string;
+  car_color?: string;
+};
 export type SendResult =
   | { ok: true; id: string; total: number; payUrl?: string; embedUrl?: string }
-  | { ok: false; error: "closed" | "empty" | "too_big" | "quantity" | "unavailable" | "options" | "phone" | "busy" | "failed" | "pay_unavailable" | "pay_failed"; name?: string };
+  | { ok: false; error: "closed" | "empty" | "too_big" | "quantity" | "unavailable" | "options" | "phone" | "busy" | "failed" | "pay_unavailable" | "pay_failed" | "plate"; name?: string };
 
-/** Open table orders allowed per table at once, so a QR code can't flood the POS. */
+/**
+ * Open orders allowed per QR code at once, so a code can't flood the POS. A drive-thru code on the
+ * menu board is shared by every car in the lane, so it allows more.
+ */
 const PER_TABLE = 4;
+const PER_DRIVE = 15;
 
 /**
  * A customer at a table sends their order. No login: the table's QR link is the key. The server
@@ -26,10 +39,16 @@ export async function sendTableOrder(token: string, input: SendInput): Promise<S
   if (!got?.open) return { ok: false, error: "closed" };
   const { db, table } = got;
 
-  const menu = await loadMenu(); // fresh, not the cached copy: sold-out items must be refused now
+  const drive = table.kind === "drive_thru";
+  const menu = await loadMenu(table.kind); // fresh, not the cached copy: sold-out items must be refused now
   if (!menu) return { ok: false, error: "failed" };
   const check = checkCart(input?.lines ?? [], menu);
   if (!check.ok) return check;
+
+  // Drive-thru: the car the order is for.
+  const plate = drive ? normalizePlate(input.car_plate) : null;
+  if (drive && !plate) return { ok: false, error: "plate" };
+  const color = drive ? String(input.car_color ?? "").trim().slice(0, 30) || null : null;
 
   let phone: string | null = null;
   if (input.phone?.trim()) {
@@ -47,13 +66,15 @@ export async function sendTableOrder(token: string, input: SendInput): Promise<S
     .eq("table_id", table.id)
     .in("status", ["pending", "unpaid"])
     .gte("created_at", since);
-  if ((count ?? 0) >= PER_TABLE) return { ok: false, error: "busy" };
+  if ((count ?? 0) >= (drive ? PER_DRIVE : PER_TABLE)) return { ok: false, error: "busy" };
 
   const { data, error } = await db
     .from("table_orders")
     .insert({
       table_id: table.id,
       table_label: table.label,
+      // Only sent once the database knows drive-thru orders (migration 0023), so tables keep working before it.
+      ...(drive ? { kind: "drive_thru", channel_id: menu.channelId, car_plate: plate, car_color: color } : {}),
       lines: check.lines,
       total: check.total,
       phone,
@@ -68,7 +89,7 @@ export async function sendTableOrder(token: string, input: SendInput): Promise<S
   if (!online) return { ok: true, id: data.id, total: check.total };
 
   try {
-    const pay = await newPayment(db, { id: data.id, total: check.total, table_label: table.label }, token, got.settings?.name, input.locale);
+    const pay = await newPayment(db, { id: data.id, total: check.total, table_label: table.label, kind: table.kind }, token, got.settings?.name, input.locale);
     return { ok: true, id: data.id, total: check.total, ...pay };
   } catch (e) {
     console.error("ziina payment intent", e);
@@ -83,13 +104,13 @@ type Db = ReturnType<typeof createServiceClient>;
  * A Ziina payment for a table order: their page (the customer comes back to this table's page,
  * which checks the payment) and, when switched on, their payment box shown inside our page.
  */
-async function newPayment(db: Db, o: { id: string; total: number; table_label: string }, token: string, cafe?: string | null, locale?: string) {
+async function newPayment(db: Db, o: { id: string; total: number; table_label: string; kind?: string | null }, token: string, cafe?: string | null, locale?: string) {
   // Back to the address the customer is on (old printed QR cards keep the old one).
   const here = await hereUrl();
   const back = `${here}/t/${token}?o=${o.id}`;
   const intent = await createIntent({
     aed: o.total,
-    message: `${cafe || "CUPS"} · Table ${o.table_label}`,
+    message: `${cafe || "CUPS"} · ${o.kind === "drive_thru" ? "Drive-thru" : "Table"} ${o.table_label}`,
     successUrl: back,
     cancelUrl: `${back}&c=1`,
     failureUrl: `${back}&c=1`,
@@ -118,7 +139,7 @@ export async function retryPayment(token: string, id: string): Promise<{ payUrl:
   if (Date.now() - new Date(row.created_at).getTime() > TABLE_ORDER_TTL_MS) return null;
   if ((await confirmPayment(db, row as UnpaidRow)) !== "failed") return null;
   try {
-    return await newPayment(db, { id: row.id, total: Number(row.total), table_label: row.table_label }, token, got.settings?.name, row.locale);
+    return await newPayment(db, { id: row.id, total: Number(row.total), table_label: row.table_label, kind: table.kind }, token, got.settings?.name, row.locale);
   } catch (e) {
     console.error("ziina payment retry", e);
     return null;
@@ -149,18 +170,19 @@ export async function tableOrderStatus(id: string): Promise<TableOrderView | nul
   const db = createServiceClient();
   const { data: o } = await db
     .from("table_orders")
-    .select("id, status, table_label, total, created_at, order_id, pay_method, payment_ref, payment_url, payment_embed_url, paid_at, problem")
+    .select("*")
     .eq("id", id)
     .maybeSingle();
   if (!o) return null;
   const old = Date.now() - new Date(o.created_at).getTime() > TABLE_ORDER_TTL_MS;
+  const drive = o.kind === "drive_thru";
   if (o.status === "unpaid" && !old) {
     // Back from Ziina (or still paying): ask Ziina, and place the order if it is paid.
     const check = await confirmPayment(db, o as UnpaidRow);
     if (check === "paid" || check === "problem") return tableOrderStatus(id);
-    return { status: "unpaid", table: o.table_label, total: Number(o.total), payUrl: o.payment_url, embedUrl: o.payment_embed_url, payFailed: check === "failed" };
+    return { status: "unpaid", table: o.table_label, drive, total: Number(o.total), payUrl: o.payment_url, embedUrl: o.payment_embed_url, payFailed: check === "failed" };
   }
-  const view: TableOrderView = { status: o.status, table: o.table_label, total: Number(o.total), paidOnline: !!o.paid_at };
+  const view: TableOrderView = { status: o.status, table: o.table_label, drive, total: Number(o.total), paidOnline: !!o.paid_at };
   if (o.status === "pending" && o.paid_at && o.problem) view.paidProblem = true;
   else if ((o.status === "pending" || o.status === "unpaid") && old) view.status = "expired";
   if (o.status !== "accepted" || !o.order_id) return view;

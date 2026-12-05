@@ -18,25 +18,31 @@ export async function setTableOrdering(form: FormData) {
   done();
 }
 
-/** One table by name ("5", "Terrace 2"), or tables 1 to N at once (existing numbers are skipped). */
+/**
+ * One table or drive-thru spot by name ("5", "Terrace 2", "Lane 1"), or 1 to N at once (existing
+ * numbers are skipped). Tables and drive-thru spots are numbered separately.
+ */
 export async function addTables(form: FormData) {
   const { supabase } = await requireManager();
+  const drive = form.get("kind") === "drive_thru";
   const label = String(form.get("label") ?? "").trim().slice(0, 20);
   const upto = Math.min(60, Math.max(0, Math.floor(Number(form.get("upto") ?? 0)) || 0));
-  const { data: existing } = await supabase.from("dining_tables").select("label, sort");
-  const have = new Set((existing ?? []).map((r) => r.label.trim().toLowerCase()));
-  let sort = Math.max(0, ...(existing ?? []).map((r) => r.sort ?? 0));
-  const rows: { label: string; sort: number }[] = [];
+  const { data: all } = await supabase.from("dining_tables").select("*");
+  const existing = (all ?? []).filter((r) => (r.kind === "drive_thru") === drive);
+  const have = new Set(existing.map((r) => String(r.label).trim().toLowerCase()));
+  let sort = Math.max(0, ...existing.map((r) => r.sort ?? 0));
+  const rows: { label: string; sort: number; kind?: string }[] = [];
+  const dup = `/tables?error=duplicate${drive ? "&kind=drive_thru" : ""}`;
   if (label) {
-    if (have.has(label.toLowerCase())) redirect("/tables?error=duplicate");
+    if (have.has(label.toLowerCase())) redirect(dup);
     rows.push({ label, sort: Number(label) > 0 ? Number(label) : ++sort });
   } else {
     for (let i = 1; i <= upto; i++) if (!have.has(String(i))) rows.push({ label: String(i), sort: i });
   }
   if (!rows.length) return;
-  const { error } = await supabase.from("dining_tables").insert(rows);
+  const { error } = await supabase.from("dining_tables").insert(drive ? rows.map((r) => ({ ...r, kind: "drive_thru" })) : rows);
   if (error) {
-    if (error.code === "23505") redirect("/tables?error=duplicate");
+    if (error.code === "23505") redirect(dup);
     throw new Error(error.message);
   }
   done();
