@@ -41,7 +41,7 @@ export default function StampDone({
       </div>
       {freeDrinks(placed) > 0 && <p className="text-sm font-semibold text-success-ink">{t.freeDrinksLeft.replace("{n}", String(freeDrinks(placed)))}</p>}
       {placed.new && <p className="text-sm">{t.stampJoined}</p>}
-      <CardQr t={t} customerId={placed.id} />
+      <CardQr t={t} customerId={placed.id} auto large />
     </div>
   );
 }

@@ -10,6 +10,12 @@ import { useEffect, useRef } from "react";
  * disturbed. `consume()` is for a panel that navigates away: the new page then takes the
  * panel's place in history instead of piling up behind it.
  */
+// A panel that closes and another that opens in the same moment (e.g. the payment sheet giving
+// way to the "done" sheet) must not both touch history: the first one's Back would arrive after
+// the second one had added its entry and close it at once. So a closing panel waits a moment
+// before going Back, and a panel that opens meanwhile takes over its entry instead.
+let pendingBack: ReturnType<typeof setTimeout> | null = null;
+
 export function useBackClose(open: boolean, onClose: () => void) {
   const close = useRef(onClose);
   close.current = onClose;
@@ -21,7 +27,14 @@ export function useBackClose(open: boolean, onClose: () => void) {
     const me = { id, done: false };
     entry.current = me;
     try {
-      window.history.pushState({ ...(window.history.state ?? {}), cupsLayer: id }, "");
+      const state = { ...(window.history.state ?? {}), cupsLayer: id };
+      if (pendingBack !== null) {
+        clearTimeout(pendingBack);
+        pendingBack = null;
+        window.history.replaceState(state, "");
+      } else {
+        window.history.pushState(state, "");
+      }
     } catch {
       me.done = true;
     }
@@ -35,7 +48,11 @@ export function useBackClose(open: boolean, onClose: () => void) {
       window.removeEventListener("popstate", onPop);
       if (!me.done && window.history.state?.cupsLayer === id) {
         me.done = true;
-        window.history.back();
+        if (pendingBack !== null) clearTimeout(pendingBack);
+        pendingBack = setTimeout(() => {
+          pendingBack = null;
+          window.history.back();
+        }, 0);
       }
       me.done = true;
     };
