@@ -17,3 +17,15 @@ export async function refundOrder(_prev: { error?: string; ok?: boolean } | unde
   revalidatePath("/orders");
   return { ok: true };
 }
+
+/** Owner only: remove an order completely (test orders). The database checks the owner again. */
+export async function deleteOrder(_prev: { error?: string; ok?: boolean } | undefined, form: FormData) {
+  const { supabase, isOwner } = await getSession();
+  if (!isOwner) return { error: "owner" };
+  const id = String(form.get("id"));
+  const { error } = await supabase.rpc("delete_order", { p_order: id });
+  if (error) return { error: error.message.includes("owner_only") ? "owner" : error.message };
+  revalidatePath("/orders");
+  revalidatePath("/closing");
+  return { ok: true };
+}

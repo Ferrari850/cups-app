@@ -7,11 +7,12 @@ import { invoiceNo } from "@/lib/pos";
 import { RECEIPT_SELECT, type ReceiptOrder } from "@/lib/receipt";
 import RefundForm from "./refund-form";
 import WifiPrint from "./wifi-print";
+import DeleteOrder from "./delete-order";
 import ReceiptPrintButton from "@/components/receipt-print-button";
 
 export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { supabase, t, locale, isManager } = await getSession();
+  const { supabase, t, locale, isManager, isOwner } = await getSession();
   const [{ data }, { data: s }] = await Promise.all([
     supabase.from("orders").select(RECEIPT_SELECT).eq("id", id).maybeSingle(),
     supabase.from("cafe_settings").select("invoice_prefix, printer_ip").maybeSingle(),
@@ -79,6 +80,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         {s?.printer_ip ? <WifiPrint id={o.id} t={t} /> : <span />}
       </div>
       {o.status !== "cancelled" && <RefundForm id={o.id} t={t} isManager={isManager} />}
+      {isOwner && <DeleteOrder id={o.id} ticket={o.ticket_no} total={fmtAED(o.total, locale)} t={t} />}
     </div>
   );
 }
