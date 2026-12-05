@@ -72,6 +72,7 @@ const GROUPS: { id: string; key: Key; folded?: boolean; entries: Entry[] }[] = [
     entries: [
       { href: "/prices", key: "priceList", icon: "tag", staff: false, extra: "talabat" },
       { href: "/channels", key: "channels", icon: "store", staff: false, extra: "talabat delivery" },
+      { href: "/robot", key: "robot", icon: "monitor", staff: false, extra: "talabat beanz falik delivery tablet robot automatic android" },
       { href: "/addons", key: "addons", icon: "plusCircle", staff: false, extra: "milk extra" },
       { href: "/stations", key: "stations", icon: "monitor", staff: false },
       { href: "/settings", key: "posSettings", icon: "printer", staff: false, extra: "trn pin receipt" },

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reader_label">Cups Robot: قراءة طلبات التوصيل</string>
+    <string name="listener_label">Cups Robot: طلبات التوصيل الجديدة</string>
+    <string name="reader_description">يقرأ شاشات الطلبات في تطبيقات طلبات وبينز وفاليك المختارة في Cups Robot، ويرسل كل طلب إلى نقطة بيع Cups. لا يقرأ أي تطبيق آخر.</string>
+</resources>
