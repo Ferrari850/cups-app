@@ -7,9 +7,10 @@ import { DbUpdateNeeded } from "@/components/db-update";
 import { Empty, statusTone } from "@/components/ui";
 import DataGrid from "@/components/data-grid";
 import { gridLabels } from "@/lib/grid-labels";
+import { deleteOrders } from "./actions";
 
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
-  const { supabase, t, locale } = await getSession();
+  const { supabase, t, locale, isOwner } = await getSession();
   const today = dubaiDate();
   const sp = await searchParams;
   const day = sp.day && /^\d{4}-\d{2}-\d{2}$/.test(sp.day) ? sp.day : today;
@@ -54,6 +55,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           id="orders"
           labels={gridLabels(t)}
           exportName={`orders-${day}`}
+          actions={isOwner ? [{ id: "delete", label: t.deleteOrder, danger: true, confirm: t.deleteOrdersConfirm, confirmLabel: t.deleteOrdersYes, done: t.ordersDeleted, run: deleteOrders }] : undefined}
           cols={[
             { id: "no", label: "#", num: true, role: "media", sort: true },
             { id: "time", label: t.colTime, num: true, role: "sub", sort: true },
