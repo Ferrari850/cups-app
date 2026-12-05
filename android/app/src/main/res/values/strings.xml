@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cups Robot</string>
+    <string name="reader_label">Cups Robot: read delivery orders</string>
+    <string name="listener_label">Cups Robot: new delivery orders</string>
+    <string name="reader_description">Reads the order screens of the Talabat, Beanz and Falik partner apps picked in Cups Robot, and sends each order to the Cups POS. It reads no other app.</string>
+</resources>

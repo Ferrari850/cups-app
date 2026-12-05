@@ -11,6 +11,7 @@ import { eposPrint } from "@/lib/epos";
 import { Icon } from "@/components/icons";
 import { enterDraw, findCustomer, lookupPlate, setSoldOut, type PastOrder } from "./actions";
 import TableInbox, { type PendingTableOrder } from "./table-inbox";
+import DeliveryInbox from "./delivery-inbox";
 import StampBox, { type Member } from "./stamp-box";
 import StampDone from "./stamp-done";
 import { earnsStamps, freeDrinks, stampsFor } from "@/lib/customers";
@@ -469,6 +470,7 @@ export default function Till({
           activeId={table?.id ?? null}
           onOpen={openTableOrder}
         />
+        <DeliveryInbox t={t} locale={locale} channels={channels} items={items} groups={groups} />
         {!online && <p className="mb-2 rounded-2xl bg-warning-muted px-3 py-2 text-sm font-semibold text-warning-ink">{t.offline}</p>}
         {online && waiting > 0 && (
           <p className="notice-warning mb-2 px-3 py-2 text-sm font-semibold">{t.offlineWaiting.replace("{n}", String(waiting))}</p>

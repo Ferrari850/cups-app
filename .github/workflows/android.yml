@@ -1,0 +1,60 @@
+# Builds Cups Robot, the Android helper app for the delivery robot tablet (android/).
+# On a pull request: builds it, so a broken change is caught. On main: also publishes the app as a
+# GitHub release, which More > Delivery robot > Download links to (…/releases/latest).
+name: Cups Robot app
+
+on:
+  pull_request:
+    paths: ["android/**", ".github/workflows/android.yml"]
+  push:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the Android app
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: Build
+        env:
+          ROBOT_VERSION_CODE: ${{ github.run_number }}
+        run: gradle -p android :app:assembleRelease --no-daemon
+      - name: Name the file
+        run: cp android/app/build/outputs/apk/release/app-release.apk cups-robot.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cups-robot
+          path: cups-robot.apk
+
+  publish:
+    name: Publish for download
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: cups-robot
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "robot-1.0.${{ github.run_number }}" cups-robot.apk \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest \
+            --title "Cups Robot 1.0.${{ github.run_number }}" \
+            --notes "Android app for the delivery robot tablet. Install on the tablet, then pair it in Cups: More > Delivery robot."
