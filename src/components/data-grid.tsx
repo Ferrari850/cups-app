@@ -50,7 +50,18 @@ export type GridCol = {
 };
 export type GridRow = { id: string; href?: string; group?: string; cells: Record<string, GridCell> };
 export type GridResult = { ok: boolean; error?: string } | void;
-export type GridAction = { id: string; label: string; danger?: boolean; confirm?: string; run: (ids: string[]) => Promise<GridResult> };
+export type GridAction = {
+  id: string;
+  label: string;
+  danger?: boolean;
+  /** Asked in a sheet before the action runs; "{n}" becomes the number of ticked rows. */
+  confirm?: string;
+  /** The button in that sheet, e.g. "Yes, delete them". Defaults to the action's label. */
+  confirmLabel?: string;
+  /** Toast after it worked; "{n}" becomes the number of rows. Defaults to "Saved". */
+  done?: string;
+  run: (ids: string[]) => Promise<GridResult>;
+};
 export type GridLabels = {
   filter: string;
   sort: string;
@@ -231,6 +242,7 @@ export default function DataGrid({
   const [selecting, setSelecting] = useState(false);
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [sheet, setSheet] = useState<"sort" | "actions" | null>(null);
+  const [ask, setAsk] = useState<GridAction | null>(null);
   const [colMenu, setColMenu] = useState(false);
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [pending, start] = useTransition();
@@ -290,15 +302,16 @@ export default function DataGrid({
     return () => window.removeEventListener("keydown", onKey);
   }, [sel.size, sheet, clearSel]);
 
-  const run = (a: GridAction) => {
+  const run = (a: GridAction, confirmed = false) => {
     const ids = [...sel];
-    if (a.confirm && !window.confirm(a.confirm)) return;
     setSheet(null);
+    if (a.confirm && !confirmed) return setAsk(a);
+    setAsk(null);
     start(async () => {
       const r = await a.run(ids);
       if (r && !r.ok) toast(r.error ?? labels.error, "error");
       else {
-        toast(labels.saved);
+        toast(a.done ? a.done.replace("{n}", String(ids.length)) : labels.saved);
         clearSel();
         router.refresh();
       }
@@ -596,6 +609,20 @@ export default function DataGrid({
                 />
               )),
             )}
+          </div>
+        </Sheet>
+      )}
+      {ask && (
+        <Sheet onClose={() => setAsk(null)} label={ask.label} closeLabel={labels.close}>
+          <h2 className="h2 mb-2 pe-10">{ask.label}</h2>
+          <p className={`mb-4 text-sm ${ask.danger ? "text-danger-ink" : ""}`}>{ask.confirm?.replace("{n}", String(sel.size))}</p>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" className="btn-secondary" onClick={() => setAsk(null)}>
+              {labels.cancel}
+            </button>
+            <button type="button" className={ask.danger ? "btn-danger-solid" : "btn-primary"} disabled={pending} onClick={() => run(ask, true)}>
+              {(ask.confirmLabel ?? ask.label).replace("{n}", String(sel.size))}
+            </button>
           </div>
         </Sheet>
       )}

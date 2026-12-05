@@ -29,3 +29,19 @@ export async function deleteOrder(_prev: { error?: string; ok?: boolean } | unde
   revalidatePath("/closing");
   return { ok: true };
 }
+
+/** Owner only: remove several orders at once from the Orders list (test orders). */
+export async function deleteOrders(ids: string[]) {
+  const { supabase, isOwner, t } = await getSession();
+  if (!isOwner) return { ok: false, error: t.ownerOnly };
+  for (const id of ids) {
+    const { error } = await supabase.rpc("delete_order", { p_order: id });
+    if (error && !error.message.includes("order_not_found")) {
+      revalidatePath("/orders");
+      return { ok: false, error: error.message.includes("owner_only") ? t.ownerOnly : error.message };
+    }
+  }
+  revalidatePath("/orders");
+  revalidatePath("/closing");
+  return { ok: true };
+}
