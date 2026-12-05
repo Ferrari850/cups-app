@@ -7,17 +7,20 @@ import { Badge, Empty, Notice, PageHeader } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import SubmitButton from "@/components/submit-button";
 import { ziinaEmbed, ziinaReady, ziinaTest } from "@/lib/ziina";
+import type { Dict } from "@/lib/i18n";
+import { spotName } from "@/lib/spot-words";
+import type { SpotKind } from "@/lib/table-order";
 import { addTables, connectZiinaUpdates, deleteTable, newTableLink, setOnlinePayment, setTableActive, setTableOrdering } from "./actions";
 
-type Row = { id: string; label: string; token: string; active: boolean; sort: number };
+type Row = { id: string; label: string; token: string; active: boolean; sort: number; kind?: string | null };
 
-/** Tables in the cafe, each with a QR code customers scan to order (migration 0016). */
-export default async function TablesPage({ searchParams }: { searchParams: Promise<{ error?: string; ziina?: string }> }) {
+/** Tables in the cafe and drive-thru spots, each with a QR code customers scan to order (0016, 0023). */
+export default async function TablesPage({ searchParams }: { searchParams: Promise<{ error?: string; ziina?: string; kind?: string }> }) {
   const { supabase, t } = await requireManager();
   const sp = await searchParams;
   const since = new Date(Date.now() - TABLE_ORDER_TTL_MS).toISOString();
   const [tables, settings, pending] = await Promise.all([
-    supabase.from("dining_tables").select("id, label, token, active, sort").order("sort").order("label"),
+    supabase.from("dining_tables").select("*").order("sort").order("label"),
     supabase.from("cafe_settings").select("*").maybeSingle(),
     supabase.from("table_orders").select("table_id").eq("status", "pending").gte("created_at", since),
   ]);
@@ -81,63 +84,85 @@ export default async function TablesPage({ searchParams }: { searchParams: Promi
         )}
       </section>
 
-      {sp.error === "duplicate" && <Notice tone="warning" className="mb-4">{t.tqDuplicate}</Notice>}
+      <Spots t={t} kind="table" rows={rows.filter((r) => r.kind !== "drive_thru")} waiting={waiting} duplicate={sp.error === "duplicate" && sp.kind !== "drive_thru"} />
+      <Spots t={t} kind="drive_thru" rows={rows.filter((r) => r.kind === "drive_thru")} waiting={waiting} duplicate={sp.error === "duplicate" && sp.kind === "drive_thru"} />
+    </div>
+  );
+}
 
-      <div className="mb-6 grid grid-cols-1 gap-3 @2xl:grid-cols-2">
+/** One kind of QR code (tables, or drive-thru spots): add them, and each one's link and actions. */
+function Spots({ t, kind, rows, waiting, duplicate }: { t: Dict; kind: SpotKind; rows: Row[]; waiting: Map<string, number>; duplicate: boolean }) {
+  const drive = kind === "drive_thru";
+  const id = drive ? "drive-h" : "tables-h";
+  return (
+    <section aria-labelledby={id} className="mb-8">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
+        <h2 id={id} className="h2 flex items-center gap-2">
+          <Icon name={drive ? "car" : "qr"} className="text-accent-ink" /> {drive ? t.tdSpots : t.tqTables} · <span className="num">{rows.length}</span>
+        </h2>
+        {rows.length > 0 && (
+          <Link href={`/tables/print?kind=${kind}`} className="btn-ghost btn-sm">
+            <Icon name="printer" size="sm" /> {t.tqPrint}
+          </Link>
+        )}
+      </div>
+      {drive && <p className="muted mb-3 max-w-2xl px-1 text-sm">{t.tdHint}</p>}
+      {duplicate && <Notice tone="warning" className="mb-3">{drive ? t.tdDuplicate : t.tqDuplicate}</Notice>}
+
+      <div className="mb-3 grid grid-cols-1 gap-3 @2xl:grid-cols-2">
         <form action={addTables} className="card flex items-end gap-2">
+          <input type="hidden" name="kind" value={kind} />
           <label className="block min-w-0 flex-1">
-            <span className="label">{t.tqAddTable}</span>
-            <input name="label" required maxLength={20} placeholder={t.tqTableName} className="input" />
+            <span className="label">{drive ? t.tdAdd : t.tqAddTable}</span>
+            <input name="label" required maxLength={20} placeholder={drive ? t.tdName : t.tqTableName} className="input" />
           </label>
           <SubmitButton className="btn-primary">{t.add}</SubmitButton>
         </form>
         <form action={addTables} className="card flex items-end gap-2">
+          <input type="hidden" name="kind" value={kind} />
           <label className="block min-w-0 flex-1">
-            <span className="label">{t.tqAddMany}</span>
-            <input name="upto" type="number" inputMode="numeric" min={1} max={60} required defaultValue={rows.length ? undefined : 10} className="input num" />
+            <span className="label">{drive ? t.tdAddMany : t.tqAddMany}</span>
+            <input name="upto" type="number" inputMode="numeric" min={1} max={60} required defaultValue={rows.length ? undefined : drive ? 1 : 10} className="input num" />
           </label>
           <SubmitButton className="btn-secondary">{t.add}</SubmitButton>
         </form>
       </div>
 
       {rows.length === 0 ? (
-        <Empty title={t.tqNoTables}>{t.tqNoTablesHint}</Empty>
+        <Empty title={drive ? t.tdNone : t.tqNoTables}>{drive ? t.tdNoneHint : t.tqNoTablesHint}</Empty>
       ) : (
-        <section aria-labelledby="tables-h">
-          <h2 id="tables-h" className="eyebrow mb-2 px-1">{t.tqTables} · <span className="num">{rows.length}</span></h2>
-          <ul className="list">
-            {rows.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-(--row-py)">
-                <div className="flex min-w-0 flex-1 basis-40 items-center gap-2">
-                  <span className={`font-semibold ${r.active ? "" : "text-bean-500"}`}>{t.tqTable.replace("{n}", r.label)}</span>
-                  {!r.active && <Badge>{t.tqTableOff}</Badge>}
-                  {(waiting.get(r.id) ?? 0) > 0 && <Badge tone="info">{t.tqPending} · <span className="num">{waiting.get(r.id)}</span></Badge>}
-                </div>
-                <div className="flex flex-wrap items-center gap-1">
-                  <a href={`/t/${r.token}`} target="_blank" rel="noopener" className="icon-btn" aria-label={t.tqOpenLink} data-tip={t.tqOpenLink}>
-                    <Icon name="globe" size="sm" />
-                  </a>
-                  <form action={setTableActive}>
-                    <input type="hidden" name="id" value={r.id} />
-                    <input type="hidden" name="active" value={r.active ? "0" : "1"} />
-                    <SubmitButton className="btn-ghost btn-sm">{r.active ? t.tqTurnOff : t.tqTurnOn}</SubmitButton>
-                  </form>
-                  <form action={newTableLink}>
-                    <input type="hidden" name="id" value={r.id} />
-                    <SubmitButton className="btn-ghost btn-sm" confirmText={t.tqNewLinkSure}>{t.tqNewLink}</SubmitButton>
-                  </form>
-                  <form action={deleteTable}>
-                    <input type="hidden" name="id" value={r.id} />
-                    <SubmitButton className="icon-btn text-danger-ink" confirmText={t.tqDeleteSure} label={t.delete}>
-                      <Icon name="trash" size="sm" />
-                    </SubmitButton>
-                  </form>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <ul className="list">
+          {rows.map((r) => (
+            <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-(--row-py)">
+              <div className="flex min-w-0 flex-1 basis-40 items-center gap-2">
+                <span className={`font-semibold ${r.active ? "" : "text-bean-500"}`}>{spotName(t, kind, r.label)}</span>
+                {!r.active && <Badge>{t.tqTableOff}</Badge>}
+                {(waiting.get(r.id) ?? 0) > 0 && <Badge tone="info">{t.tqPending} · <span className="num">{waiting.get(r.id)}</span></Badge>}
+              </div>
+              <div className="flex flex-wrap items-center gap-1">
+                <a href={`/t/${r.token}`} target="_blank" rel="noopener" className="icon-btn" aria-label={drive ? t.tdOpenLink : t.tqOpenLink} data-tip={drive ? t.tdOpenLink : t.tqOpenLink}>
+                  <Icon name="globe" size="sm" />
+                </a>
+                <form action={setTableActive}>
+                  <input type="hidden" name="id" value={r.id} />
+                  <input type="hidden" name="active" value={r.active ? "0" : "1"} />
+                  <SubmitButton className="btn-ghost btn-sm">{r.active ? t.tqTurnOff : t.tqTurnOn}</SubmitButton>
+                </form>
+                <form action={newTableLink}>
+                  <input type="hidden" name="id" value={r.id} />
+                  <SubmitButton className="btn-ghost btn-sm" confirmText={drive ? t.tdNewLinkSure : t.tqNewLinkSure}>{t.tqNewLink}</SubmitButton>
+                </form>
+                <form action={deleteTable}>
+                  <input type="hidden" name="id" value={r.id} />
+                  <SubmitButton className="icon-btn text-danger-ink" confirmText={drive ? t.tdDeleteSure : t.tqDeleteSure} label={t.delete}>
+                    <Icon name="trash" size="sm" />
+                  </SubmitButton>
+                </form>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
-    </div>
+    </section>
   );
 }

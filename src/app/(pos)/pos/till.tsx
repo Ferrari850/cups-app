@@ -43,6 +43,7 @@ export default function Till({
   settings,
   drawerOpen,
   tableChannelId = null,
+  driveChannelId = null,
 }: {
   t: Dict;
   locale: Locale;
@@ -54,6 +55,8 @@ export default function Till({
   drawerOpen: boolean;
   /** The channel table (QR) orders are priced on: Walk-in. */
   tableChannelId?: string | null;
+  /** The channel drive-thru QR orders are priced on: Drive-thru. */
+  driveChannelId?: string | null;
 }) {
   const [channelId, setChannelId] = useState(channels[0]?.id ?? "");
   const ch = channels.find((c) => c.id === channelId) ?? channels[0];
@@ -77,7 +80,7 @@ export default function Till({
   // Stamp card: the customer's phone and what the database knows about them.
   const [member, setMember] = useState<Member | null>(null);
   // A table order (QR) opened in the POS: paying it sends it to the bar and kitchen with the table.
-  const [table, setTable] = useState<{ id: string; label: string } | null>(null);
+  const [table, setTable] = useState<{ id: string; label: string; drive: boolean } | null>(null);
   const loyaltyOn = settings?.loyalty_enabled !== undefined && !!settings.loyalty_enabled;
   const [paying, setPaying] = useState<PayMode | null>(null);
   const [tendered, setTendered] = useState("");
@@ -214,21 +217,26 @@ export default function Till({
     else addLine(it.id, []);
   }
 
-  /** A customer's order from their table: onto the POS, priced as dine-in, ready to take payment. */
+  /**
+   * A customer's QR order: onto the POS, priced as dine-in (table) or drive-thru with the car
+   * filled in, ready to take payment.
+   */
   function openTableOrder(o: PendingTableOrder) {
     const ok = o.lines.filter((l) => {
       const it = byId.get(l.menu_item_id);
       return it && !it.sold_out && l.options.every((x) => optById.has(x));
     });
     if (ok.length < o.lines.length) toast(t.toSkipped, "info");
-    if (tableChannelId && channels.some((c) => c.id === tableChannelId)) chooseChannel(tableChannelId);
+    const drive = o.kind === "drive_thru";
+    const priceOn = drive ? [o.channel_id, driveChannelId].find((id) => id && channels.some((c) => c.id === id)) : tableChannelId;
+    if (priceOn && channels.some((c) => c.id === priceOn)) chooseChannel(priceOn);
     setLines(ok.map((l) => ({ key: crypto.randomUUID(), itemId: l.menu_item_id, options: [...l.options].sort(), qty: l.qty, note: l.note ?? "" })));
-    setCar({ car_plate: "", car_color: "", parking_spot: "" });
+    setCar(drive ? { car_plate: o.car_plate ?? "", car_color: o.car_color ?? "", parking_spot: o.table_label } : { car_plate: "", car_color: "", parking_spot: "" });
     setCust({ customer_name: "", customer_phone: "", external_ref: "", notes: o.note ?? "" });
     setUsual([]);
     setPaying(null);
     setError(null);
-    setTable({ id: o.id, label: o.table_label });
+    setTable({ id: o.id, label: o.table_label, drive });
     const phone = o.phone;
     if (loyaltyOn && phone) {
       setMember({ phone });
@@ -238,7 +246,7 @@ export default function Till({
           .catch(() => undefined);
       }
     } else setMember(null);
-    toast(t.toLoaded.replace("{n}", o.table_label), "info");
+    toast((drive ? t.tdLoaded : t.toLoaded).replace("{n}", o.table_label), "info");
   }
 
   function releasePrint() {
@@ -415,7 +423,7 @@ export default function Till({
       car_plate: ch.needs_car ? s(car.car_plate.toUpperCase()) : null,
       car_color: ch.needs_car ? s(car.car_color) : null,
       parking_spot: ch.needs_car ? s(car.parking_spot) : null,
-      table_no: table?.label ?? null,
+      table_no: table && !table.drive ? table.label : null,
       customer_name: s(cust.customer_name) ?? (drawFilled ? s(draw.name) : null),
       customer_phone: drawFilled ? s(draw.phone) : s(cust.customer_phone),
       in_draw: drawFilled,
@@ -559,9 +567,9 @@ export default function Till({
 
           {table && (
             <p className="notice-info flex items-center justify-between gap-2 px-3 py-2 text-sm font-semibold">
-              <span>{t.toFromTable.replace("{n}", table.label)}</span>
+              <span>{(table.drive ? t.tdFrom : t.toFromTable).replace("{n}", table.label)}</span>
               <button type="button" className="btn-ghost btn-sm shrink-0" onClick={() => setTable(null)}>
-                {t.toDetach}
+                {t.toQrDetach}
               </button>
             </p>
           )}

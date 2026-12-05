@@ -32,7 +32,7 @@ const GROUPS: { id: string; key: Key; folded?: boolean; entries: Entry[] }[] = [
     key: "navGroupCustomers",
     entries: [
       { href: "/customers", key: "customers", icon: "heart", staff: false, extra: "stamp card loyalty birthday" },
-      { href: "/tables", key: "tablesNav", icon: "qr", staff: false, extra: "qr code table order dine in self order menu" },
+      { href: "/tables", key: "tablesNav", icon: "qr", staff: false, extra: "qr code table order dine in self order menu drive thru car" },
       { href: "/draw", key: "prizeDraw", icon: "gift", staff: false },
     ],
   },

@@ -3,9 +3,9 @@ import { unstable_cache } from "next/cache";
 import { createServiceClient } from "@/lib/supabase/server";
 import type { Channel, Settings } from "@/lib/pos";
 import { ziinaReady } from "@/lib/ziina";
-import { dineInChannel, priceOn, type TableMenu, type TableMenuGroup, type TableMenuItem } from "@/lib/table-order";
+import { dineInChannel, driveChannel, priceOn, spotKind, type SpotKind, type TableMenu, type TableMenuGroup, type TableMenuItem } from "@/lib/table-order";
 
-export type DiningTable = { id: string; label: string; token: string; active: boolean };
+export type DiningTable = { id: string; label: string; token: string; active: boolean; kind: SpotKind };
 
 /** Table links are 16 url-safe characters (migration 0016). Anything else is not looked up. */
 export const validTableToken = (t: string) => /^[A-Za-z0-9_-]{8,64}$/.test(t);
@@ -16,19 +16,23 @@ export async function getTable(token: string) {
   if (!validTableToken(token)) return null;
   const db = createServiceClient();
   const [{ data: table, error }, { data: settings }] = await Promise.all([
-    db.from("dining_tables").select("id, label, token, active").eq("token", token).maybeSingle(),
+    db.from("dining_tables").select("*").eq("token", token).maybeSingle(),
     db.from("cafe_settings").select("*").maybeSingle(),
   ]);
   if (error || !table) return null;
   const s = settings as (Settings & { table_ordering?: boolean; online_payment?: boolean }) | null;
-  return { db, table: table as DiningTable, settings: s, open: !!table.active && s?.table_ordering !== false };
+  const spot: DiningTable = { id: table.id, label: table.label, token: table.token, active: !!table.active, kind: spotKind(table.kind) };
+  return { db, table: spot, settings: s, open: spot.active && s?.table_ordering !== false };
 }
 
 /** Customers can pay on their phone: Ziina is set up (Vercel ZIINA_API_KEY) and the owner hasn't turned it off. */
 export const onlinePayment = (s: { online_payment?: boolean } | null | undefined) => ziinaReady() && s?.online_payment !== false;
 
-/** The menu a table sees: items on sale with a dine-in price, their add-ons, and best sellers. */
-export async function loadMenu(): Promise<TableMenu | null> {
+/**
+ * The menu a QR code shows: items on sale with their price on the spot's channel (dine-in for a
+ * table, drive-thru for the drive-thru), their add-ons, and best sellers.
+ */
+export async function loadMenu(kind: SpotKind = "table"): Promise<TableMenu | null> {
   const db = createServiceClient();
   const [ch, menu, fixed, groups, options, links, popular, optPrices] = await Promise.all([
     db.from("channels").select("*").order("sort"),
@@ -40,7 +44,7 @@ export async function loadMenu(): Promise<TableMenu | null> {
     db.rpc("popular_menu_items", { p_days: 30 }),
     db.from("modifier_option_prices").select("option_id, channel_id, price"),
   ]);
-  const channel = dineInChannel((ch.data ?? []) as Channel[]);
+  const channel = (kind === "drive_thru" ? driveChannel : dineInChannel)((ch.data ?? []) as Channel[]);
   if (!channel || menu.error) return null;
 
   const fixedBy = new Map<string, number>();
