@@ -127,7 +127,7 @@ export default function DeliveryInbox({
                   className={r.id === current.id ? "chip chip-on" : "chip"}
                   onClick={() => setOpen(r.id)}
                 >
-                  {chById.get(r.channel_id)?.name} <span className="num">#{r.platform_ref}</span>
+                  {chById.get(r.channel_id)?.name} <bdi dir="ltr" className="num">#{r.platform_ref}</bdi>
                 </button>
               ))}
             </div>
@@ -249,11 +249,11 @@ export function Review({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="text-lg font-semibold">
-            {ch?.name} <span className="num">#{row.platform_ref}</span>
+            {ch?.name} <bdi dir="ltr" className="num">#{row.platform_ref}</bdi>
           </div>
           <div className="text-xs text-bean-600">
             {t.toMinAgo.replace("{n}", String(mins))}
-            {row.customer_name && <> · {row.customer_name}</>}
+            {row.customer_name && <> · <bdi>{row.customer_name}</bdi></>}
           </div>
         </div>
         {row.cancelled && <Badge tone="danger" dot>{t.drCancelled}</Badge>}
@@ -275,7 +275,7 @@ export function Review({
             <li key={i} className="rounded-card border border-line bg-surface p-3">
               <div className="mb-2 flex items-baseline justify-between gap-2">
                 <div className="min-w-0 font-semibold">
-                  <span className="num">{l.qty}×</span> <span dir="auto">{l.source}</span>
+                  <bdi dir="ltr" className="num">{l.qty}×</bdi> <bdi>{l.source}</bdi>
                   {l.app_reward && <Badge tone="success" className="ms-2">{t.drFree}</Badge>}
                 </div>
                 {l.line_total != null && <span className="num shrink-0 text-sm text-bean-600">{fmtAED(l.line_total, locale)}</span>}
@@ -301,9 +301,10 @@ export function Review({
                 const aid = `${selId}-a${j}`;
                 return (
                   <div key={j} className="mt-2">
-                    <label htmlFor={aid} className="label" dir="auto">
-                      {t.drAddonFor.replace("{name}", a.source)}
-                      {a.price != null && a.price > 0 && <span className="num"> (+{fmtAED(a.price, locale)})</span>}
+                    <label htmlFor={aid} className="label">
+                      {t.drAddonFor.split("{name}")[0]}
+                      <bdi>{a.source}</bdi>
+                      {a.price != null && a.price > 0 && <bdi className="num"> (+{fmtAED(a.price, locale)})</bdi>}
                     </label>
                     <select
                       id={aid}

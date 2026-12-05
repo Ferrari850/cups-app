@@ -107,7 +107,7 @@ export default async function RobotPage() {
               <li key={o.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-(--row-py)">
                 <div className="min-w-0 flex-1 basis-48">
                   <div className="font-semibold">
-                    {chName.get(o.channel_id)} <span className="num">#{o.platform_ref}</span>
+                    {chName.get(o.channel_id)} <bdi dir="ltr" className="num">#{o.platform_ref}</bdi>
                   </div>
                   <div className="text-xs text-bean-600">
                     <span className="num">{fmtDate(o.created_at, locale, { day: "numeric", month: "short" })} {fmtTime(o.created_at, locale)}</span>
@@ -145,7 +145,7 @@ export default async function RobotPage() {
               <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-(--row-py)">
                 <div className="min-w-0 flex-1 basis-48 text-sm">
                   <span className="text-bean-600">{chName.get(a.channel_id)} · </span>
-                  <span dir="auto" className="font-semibold">{a.source}</span>
+                  <bdi className="font-semibold">{a.source}</bdi>
                   <Icon name="chevron" size="xs" className="mx-1 inline rtl:rotate-180" />
                   {a.kind === "item" ? itemName.get(a.menu_item_id ?? "") : a.kind === "option" ? optName.get(a.option_id ?? "") : t.drAsNoteShort}
                 </div>
