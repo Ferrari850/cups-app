@@ -120,6 +120,11 @@ export default function StampBox({
         </>
       )}
       {c?.found && online && <CardQr t={t} customerId={c.id} className="block" />}
+      {c && !c.found && (
+        <p className="flex items-center gap-1.5 text-xs text-bean-600">
+          <Icon size="sm" name="qr" /> {t.stampQrAfterPay}
+        </p>
+      )}
       {willEarn > 0 && <p className="text-sm font-semibold text-accent-ink">{t.stampsThisOrder.replace("{n}", String(willEarn))}</p>}
       {isManager && c?.found && online && (
         <div className="flex items-center gap-2">
